@@ -98,6 +98,8 @@ class MutableTypesetter : Typesetter {
         nativeTypesetter: Long, typefaces: HashMap<Long, Typeface>, holders: HashMap<Long, ReplacementHolder>
     ) : super(nativeTypesetter, typefaces, holders, null)
 
+    private var isEditing = false
+
     override val isMutable: Boolean
         get() = true
 
@@ -115,16 +117,28 @@ class MutableTypesetter : Typesetter {
         get() = HashMap(holders)
 
     /**
-     * Begins a batch of edits, which Core handles together when [endEditing] is called.
+     * Begins a batch of edits, which Core handles together when [endEditing] is called. Batches do
+     * not nest.
+     *
+     * @throws IllegalStateException if this typesetter is already in a batch.
      */
     fun beginEditing() {
+        // Core requires that the typesetter is not in a batch, and has no way to tell it.
+        check(!isEditing) { "The typesetter is already in an editing batch." }
+
         nBeginEditing(nativeTypesetter)
+        isEditing = true
     }
 
     /**
      * Ends a batch of edits.
+     *
+     * @throws IllegalStateException if this typesetter is not in a batch.
      */
     fun endEditing() {
+        check(isEditing) { "The typesetter is not in an editing batch." }
+
+        isEditing = false
         nEndEditing(nativeTypesetter)
     }
 
