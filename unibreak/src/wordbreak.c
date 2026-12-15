@@ -161,6 +161,10 @@ static void set_wordbreaks(
      * it'll be Numeric all the way.
      */
     enum WordBreakClass wbcSeqStart = WBP_Undefined;
+    /* Whether the last character was ZWJ, for WB3c.  WB4 makes a ZWJ
+     * inherit the class of the character before it, so wbcLast cannot
+     * tell. */
+    bool isLastZwj = false;
     utf32_t ch;
     size_t posNext = 0;
     size_t posCur = 0;
@@ -170,26 +174,34 @@ static void set_wordbreaks(
     (void)lang;
 
     /* Init brks. */
-    memset(brks, WORDBREAK_BREAK, len);
+    if (len == 0)
+    {
+        return;
+    }
+    memset(brks, WORDBREAK_INSIDEACHAR, len);
 
     ch = get_next_char(s, len, &posNext);
 
     while (ch != EOS)
     {
         enum WordBreakClass wbcCur;
+        bool isZwj;
         wbcCur = get_char_wb_class(ch);
+        isZwj = (wbcCur == WBP_ZWJ);
 
         /* WB3c: ZWJ × Extended_Pictographic, regardless of the word break
-         * class of the extended pictograph. */
-        if (wbcLast == WBP_ZWJ && ub_is_extended_pictographic(ch))
+         * class of the extended pictograph.  Force only the boundary
+         * between the ZWJ and the pictograph here, and let the pictograph
+         * fall through to the switch on its own word break class.  Some
+         * extended pictographs are also ALetter (e.g. U+24C2) and must
+         * still satisfy WB6/WB7 (and never WB11/WB12), so a pending
+         * sequence has to be resolved by the normal rules, not joined or
+         * broken unconditionally.  set_brks_to() never overwrites an
+         * existing WORDBREAK_NOBREAK, so the ZWJ × pictograph boundary is
+         * preserved. */
+        if (isLastZwj && ub_is_extended_pictographic(ch))
         {
-            set_brks_to(s, brks, posLast, posCur, len,
-                        WORDBREAK_NOBREAK, get_next_char);
-            posLast = posCur;
-            wbcLast = wbcCur;
-            posCur = posNext;
-            ch = get_next_char(s, len, &posNext);
-            continue;
+            brks[posCur - 1] = WORDBREAK_NOBREAK;
         }
 
         switch (wbcCur)
@@ -240,8 +252,7 @@ static void set_wordbreaks(
                 brks[posCur - 1] = WORDBREAK_NOBREAK;
                 /* WB3c and WB3d precede 4, so no intervening Extend
                  * chars allowed. */
-                if (wbcCur != WBP_ZWJ && wbcSeqStart != WBP_ZWJ &&
-                    wbcSeqStart != WBP_WSegSpace)
+                if (wbcSeqStart != WBP_ZWJ && wbcSeqStart != WBP_WSegSpace)
                 {
                     /* "inherit" the previous class. */
                     wbcCur = wbcLast;
@@ -455,6 +466,7 @@ static void set_wordbreaks(
         }
 
         wbcLast = wbcCur;
+        isLastZwj = isZwj;
         posCur = posNext;
         ch = get_next_char(s, len, &posNext);
     }
@@ -466,6 +478,9 @@ static void set_wordbreaks(
 
 /**
  * Sets the word breaking information for a UTF-8 input string.
+ *
+ * Code units belonging to an incomplete UTF-8 sequence are marked
+ * #WORDBREAK_INSIDEACHAR.
  *
  * @param[in]  s     input UTF-8 string
  * @param[in]  len   length of the input
@@ -486,6 +501,9 @@ void set_wordbreaks_utf8(
 
 /**
  * Sets the word breaking information for a UTF-16 input string.
+ *
+ * Code units belonging to an incomplete UTF-16 sequence are marked
+ * #WORDBREAK_INSIDEACHAR.
  *
  * @param[in]  s     input UTF-16 string
  * @param[in]  len   length of the input

@@ -197,7 +197,7 @@ struct HBUINT32VAR
     else if (b0 < 0xF0)
       return ((b0 & 0x0F) << 24) | (v[1] << 16) | (v[2] << 8) | v[3];
     else
-      return (v[1] << 24) | (v[2] << 16) | (v[3] << 8) | v[4];
+      return (uint32_t (v[1]) << 24) | (v[2] << 16) | (v[3] << 8) | v[4];
   }
 
   static unsigned serialize_unsafe (unsigned char *buf, uint32_t v)
@@ -346,19 +346,26 @@ struct CheckSum : HBUINT32
 {
   CheckSum& operator = (uint32_t i) { HBUINT32::operator= (i); return *this; }
 
-  /* This is reference implementation from the spec. */
+  /* This is reference implementation from the spec, extended to handle a
+   * trailing partial word. */
   static uint32_t CalcTableChecksum (const HBUINT32 *Table, uint32_t Length)
   {
     uint32_t Sum = 0L;
-    assert (0 == (Length & 3));
     const HBUINT32 *EndPtr = Table + Length / HBUINT32::static_size;
 
     while (Table < EndPtr)
       Sum += *Table++;
+
+    uint32_t remainder = Length & (HBUINT32::static_size - 1);
+    if (remainder)
+    {
+      const uint8_t *p = (const uint8_t *) EndPtr;
+      for (uint32_t i = 0; i < remainder; i++)
+	Sum += (uint32_t) p[i] << (24 - 8 * i);
+    }
     return Sum;
   }
 
-  /* Note: data should be 4byte aligned and have 4byte padding at the end. */
   void set_for_data (const void *data, unsigned int length)
   { *this = CalcTableChecksum ((const HBUINT32 *) data, length); }
 
@@ -1322,7 +1329,8 @@ struct CFFIndex
 
     /* serialize CFFIndex header */
     if (unlikely (!c->extend_min (this))) return_trace (false);
-    this->count = hb_len (it);
+    if (unlikely (!c->check_assign (this->count, hb_len (it), HB_SERIALIZE_ERROR_ARRAY_OVERFLOW)))
+      return_trace (false);
     if (!this->count) return_trace (true);
     if (unlikely (!c->extend (this->offSize))) return_trace (false);
     this->offSize = off_size;
@@ -1732,6 +1740,34 @@ struct TupleValues
     return encoded_len;
   }
 
+  static bool count_values (const unsigned char *p,
+			    const unsigned char *end,
+			    unsigned *count_out /* OUT */)
+  {
+    uint64_t total = 0;
+    while (p < end)
+    {
+      unsigned control = *p++;
+      unsigned run_count = (control & VALUE_RUN_COUNT_MASK) + 1;
+      unsigned width = 0;
+      switch (control & VALUES_SIZE_MASK)
+      {
+	case VALUES_ARE_ZEROS: break;
+	case VALUES_ARE_BYTES: width = HBINT8::static_size; break;
+	case VALUES_ARE_WORDS: width = HBINT16::static_size; break;
+	case VALUES_ARE_LONGS: width = HBINT32::static_size; break;
+      }
+      if (unlikely ((size_t) (end - p) < (size_t) run_count * width))
+	return false;
+      p += run_count * width;
+      total += run_count;
+      if (unlikely (total > (uint64_t) INT_MAX))
+	return false;
+    }
+    *count_out = (unsigned) total;
+    return true;
+  }
+
   template <typename T>
 #ifndef HB_OPTIMIZE_SIZE
   HB_ALWAYS_INLINE
@@ -1743,21 +1779,25 @@ struct TupleValues
 			 unsigned start = 0)
   {
     unsigned i = 0;
-    unsigned count = consume_all ? UINT_MAX : values.length;
+    unsigned count = values.length;
     if (consume_all)
-      values.alloc ((end - p) / 2);
+    {
+      if (unlikely (values.length))
+	values.shrink (0);
+      if (unlikely (!count_values ((const unsigned char *) p,
+				   (const unsigned char *) end,
+				   &count) ||
+		    !values.resize_dirty (count)))
+	return false;
+    }
     while (i < count)
     {
-      if (unlikely (p + 1 > end)) return consume_all;
+      if (unlikely (p >= end)) return false;
       unsigned control = *p++;
       unsigned run_count = (control & VALUE_RUN_COUNT_MASK) + 1;
-      if (consume_all)
-      {
-        if (unlikely (!values.resize_dirty  (values.length + run_count)))
-	  return false;
-      }
-      unsigned stop = i + run_count;
-      if (unlikely (stop > count)) return false;
+      unsigned stop;
+      if (unlikely (hb_unsigned_add_overflows (i, run_count, &stop) || stop > count))
+	return false;
 
       unsigned skip = i < start ? hb_min (start - i, run_count) : 0;
       i += skip;
@@ -1769,7 +1809,7 @@ struct TupleValues
       }
       else if ((control & VALUES_SIZE_MASK) ==  VALUES_ARE_WORDS)
       {
-        if (unlikely (p + run_count * HBINT16::static_size > end)) return false;
+        if (unlikely (unsigned (end - p) < run_count * HBINT16::static_size)) return false;
 	p += skip * HBINT16::static_size;
 #ifndef HB_OPTIMIZE_SIZE
         for (; i + 3 < stop; i += 4)
@@ -1792,7 +1832,7 @@ struct TupleValues
       }
       else if ((control & VALUES_SIZE_MASK) ==  VALUES_ARE_LONGS)
       {
-        if (unlikely (p + run_count * HBINT32::static_size > end)) return false;
+        if (unlikely (unsigned (end - p) < run_count * HBINT32::static_size)) return false;
 	p += skip * HBINT32::static_size;
         for (; i < stop; i++)
         {
@@ -1802,7 +1842,7 @@ struct TupleValues
       }
       else if ((control & VALUES_SIZE_MASK) ==  VALUES_ARE_BYTES)
       {
-        if (unlikely (p + run_count > end)) return false;
+        if (unlikely (unsigned (end - p) < run_count)) return false;
 	p += skip * HBINT8::static_size;
 #ifndef HB_OPTIMIZE_SIZE
 	for (; i + 3 < stop; i += 4)
@@ -1887,8 +1927,9 @@ struct TupleValues
 	default: assert (false);
       }
 
-      if (unlikely (p + run_count * width > endp))
+      if (unlikely (unsigned (endp - p) < run_count * width))
       {
+	p = endp;
 	run_count = 0;
 	current_value = 0;
 	return false;
@@ -1984,8 +2025,9 @@ struct TupleValues
 	default: assert (false);
       }
 
-      if (unlikely (p + run_count * width > end))
+      if (unlikely (unsigned (end - p) < run_count * width))
       {
+	p = end;
 	run_count = 0;
 	return false;
       }
@@ -2008,11 +2050,11 @@ struct TupleValues
     }
 
     private:
-    template <bool scaled>
-    void _add_to (hb_array_t<float> out, float scale = 1.0f)
+    template <bool scaled, typename T>
+    void _add_to (hb_array_t<T> out, T scale = T (1))
     {
       unsigned n = out.length;
-      float *arrayZ = out.arrayZ;
+      T *arrayZ = out.arrayZ;
 
       for (unsigned i = 0; i < n;)
       {
@@ -2080,7 +2122,8 @@ struct TupleValues
     }
 
     public:
-    void add_to (hb_array_t<float> out, float scale = 1.0f)
+    template <typename T>
+    void add_to (hb_array_t<T> out, float scale = 1.0f)
     {
 #ifndef HB_OPTIMIZE_SIZE
       // The following branch is supposed to speed things up by avoiding
@@ -2090,13 +2133,16 @@ struct TupleValues
         _add_to<false> (out);
       else
 #endif
-        _add_to<true> (out, scale);
+        _add_to<true> (out, (T) scale);
     }
   };
 };
 
 struct TupleList : CFF2Index
 {
+  hb_ubytes_t bytes_at (unsigned i) const
+  { return CFF2Index::operator [] (i); }
+
   TupleValues::iter_t operator [] (unsigned i) const
   {
     auto bytes = CFF2Index::operator [] (i);

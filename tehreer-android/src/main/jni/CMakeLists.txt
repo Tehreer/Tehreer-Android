@@ -51,6 +51,7 @@ set(FT_FILE_LIST
     cff/cff.c
     cid/type1cid.c
     gzip/ftgzip.c
+    hvf/hvf.c
     lzw/ftlzw.c
     pcf/pcf.c
     pfr/pfr.c
@@ -95,7 +96,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         API/SBScriptLocator.c
         API/SBText.c
         API/SBTextConfig.c
-        API/SBTextIterators.c
         Core/List.c
         Core/Memory.c
         Core/Object.c

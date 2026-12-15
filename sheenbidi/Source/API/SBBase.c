@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2025 Muhammad Tayyab Akram
+ * Copyright (C) 2016-2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -88,8 +88,8 @@ SB_INTERNAL SBBoolean SBUIntegerVerifyRange(SBUInteger actualLength,
 
 SBUInt32 SBScriptGetOpenTypeTag(SBScript script)
 {
-    /* Reference: https://docs.microsoft.com/en-us/typography/opentype/spec/scripttags */
-    /* Dated: 05/31/2024 */
+    /* Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/scripttags */
+    /* Dated: 12/08/2026 */
 
     switch (script) {
     case SBScriptADLM:
@@ -222,6 +222,8 @@ SBUInt32 SBScriptGetOpenTypeTag(SBScript script)
         return TAG('p', 'r', 't', 'i');
     case SBScriptJAVA:
         return TAG('j', 'a', 'v', 'a');
+    case SBScriptJURC:
+        return TAG('j', 'u', 'r', 'c');
     case SBScriptKTHI:
         return TAG('k', 't', 'h', 'i');
  /* case SBScriptKNDA:
@@ -366,6 +368,8 @@ SBUInt32 SBScriptGetOpenTypeTag(SBScript script)
         return TAG('p', 'h', 'a', 'g');
     case SBScriptPHNX:
         return TAG('p', 'h', 'n', 'x');
+    case SBScriptPCUN:
+        return TAG('p', 'c', 'u', 'n');
     case SBScriptPHLP:
         return TAG('p', 'h', 'l', 'p');
     case SBScriptRJNG:
@@ -376,6 +380,8 @@ SBUInt32 SBScriptGetOpenTypeTag(SBScript script)
         return TAG('s', 'a', 'm', 'r');
     case SBScriptSAUR:
         return TAG('s', 'a', 'u', 'r');
+    case SBScriptSEAL:
+        return TAG('s', 'e', 'a', 'l');
     case SBScriptSHRD:
         return TAG('s', 'h', 'r', 'd');
     case SBScriptSHAW:
@@ -414,6 +420,8 @@ SBUInt32 SBScriptGetOpenTypeTag(SBScript script)
         return TAG('l', 'a', 'n', 'a');
     case SBScriptTAVT:
         return TAG('t', 'a', 'v', 't');
+    case SBScriptTAYO:
+        return TAG('t', 'a', 'y', 'o');
     case SBScriptTAKR:
         return TAG('t', 'a', 'k', 'r');
  /* case SBScriptTAML:
@@ -424,8 +432,6 @@ SBUInt32 SBScriptGetOpenTypeTag(SBScript script)
         return TAG('t', 'n', 's', 'a');
     case SBScriptTANG:
         return TAG('t', 'a', 'n', 'g');
-    case SBScriptTAYO:
-        return TAG('t', 'a', 'y', 'o');
  /* case SBScriptTELU:
         return TAG('t', 'e', 'l', 'u'); */
     case SBScriptTELU:
@@ -588,12 +594,16 @@ SBUInt32 SBScriptGetUnicodeTag(SBScript script)
         return TAG('H', 'm', 'n', 'g');
     case SBScriptHMNP:
         return TAG('H', 'm', 'n', 'p');
+ /* case SBScript____:
+        return TAG('H', 'r', 'k', 't'); */
     case SBScriptHUNG:
         return TAG('H', 'u', 'n', 'g');
     case SBScriptITAL:
         return TAG('I', 't', 'a', 'l');
     case SBScriptJAVA:
         return TAG('J', 'a', 'v', 'a');
+    case SBScriptJURC:
+        return TAG('J', 'u', 'r', 'c');
     case SBScriptKALI:
         return TAG('K', 'a', 'l', 'i');
     case SBScriptKANA:
@@ -700,6 +710,8 @@ SBUInt32 SBScriptGetUnicodeTag(SBScript script)
         return TAG('P', 'a', 'l', 'm');
     case SBScriptPAUC:
         return TAG('P', 'a', 'u', 'c');
+    case SBScriptPCUN:
+        return TAG('P', 'c', 'u', 'n');
     case SBScriptPERM:
         return TAG('P', 'e', 'r', 'm');
     case SBScriptPHAG:
@@ -726,6 +738,8 @@ SBUInt32 SBScriptGetUnicodeTag(SBScript script)
         return TAG('S', 'a', 'r', 'b');
     case SBScriptSAUR:
         return TAG('S', 'a', 'u', 'r');
+    case SBScriptSEAL:
+        return TAG('S', 'e', 'a', 'l');
     case SBScriptSGNW:
         return TAG('S', 'g', 'n', 'w');
     case SBScriptSHAW:

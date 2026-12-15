@@ -65,7 +65,8 @@ struct BaseCoordFormat1
   DEFINE_SIZE_STATIC (4);
 };
 
-struct BaseCoordFormat2
+template <typename Types>
+struct BaseCoordFormat2_4
 {
   hb_position_t get_coord (hb_font_t *font, hb_direction_t direction) const
   {
@@ -95,13 +96,14 @@ struct BaseCoordFormat2
   }
 
   protected:
-  HBUINT16	format;		/* Format identifier--format = 2 */
+  HBUINT16	format;		/* Format identifier--format = 2 or 4 */
   FWORD		coordinate;	/* X or Y value, in design units */
-  HBGlyphID16	referenceGlyph;	/* Glyph ID of control glyph */
+  typename Types::HBGlyphID
+		referenceGlyph;	/* Glyph ID of control glyph */
   HBUINT16	coordPoint;	/* Index of contour point on the
 				 * reference glyph */
   public:
-  DEFINE_SIZE_STATIC (8);
+  DEFINE_SIZE_STATIC (6 + Types::HBGlyphID::static_size);
 };
 
 struct BaseCoordFormat3
@@ -181,6 +183,9 @@ struct BaseCoord
     case 1: hb_barrier (); return u.format1.get_coord (font, direction);
     case 2: hb_barrier (); return u.format2.get_coord (font, direction);
     case 3: hb_barrier (); return u.format3.get_coord (font, var_store, direction);
+#ifndef HB_NO_BEYOND_64K
+    case 4: hb_barrier (); return u.format4.get_coord (font, direction);
+#endif
     default:return 0;
     }
   }
@@ -202,6 +207,9 @@ struct BaseCoord
     case 1: hb_barrier (); return_trace (c->dispatch (u.format1, std::forward<Ts> (ds)...));
     case 2: hb_barrier (); return_trace (c->dispatch (u.format2, std::forward<Ts> (ds)...));
     case 3: hb_barrier (); return_trace (c->dispatch (u.format3, std::forward<Ts> (ds)...));
+#ifndef HB_NO_BEYOND_64K
+    case 4: hb_barrier (); return_trace (c->dispatch (u.format4, std::forward<Ts> (ds)...));
+#endif
     default:return_trace (c->default_return_value ());
     }
   }
@@ -215,6 +223,9 @@ struct BaseCoord
     case 1: hb_barrier (); return_trace (u.format1.sanitize (c));
     case 2: hb_barrier (); return_trace (u.format2.sanitize (c));
     case 3: hb_barrier (); return_trace (u.format3.sanitize (c));
+#ifndef HB_NO_BEYOND_64K
+    case 4: hb_barrier (); return_trace (u.format4.sanitize (c));
+#endif
     default:return_trace (false);
     }
   }
@@ -223,8 +234,13 @@ struct BaseCoord
   union {
   struct { HBUINT16 v; }	format;
   BaseCoordFormat1	format1;
-  BaseCoordFormat2	format2;
+  BaseCoordFormat2_4<Layout::SmallTypes>
+			format2;
   BaseCoordFormat3	format3;
+#ifndef HB_NO_BEYOND_64K
+  BaseCoordFormat2_4<Layout::MediumTypes>
+			format4;
+#endif
   } u;
   public:
   DEFINE_SIZE_UNION (2, format.v);
@@ -463,10 +479,18 @@ struct BaseLangSysRecord
 
 struct BaseScript
 {
-  const MinMax &get_min_max (hb_tag_t language_tag) const
+  void get_min_max (hb_tag_t language_tag, hb_tag_t feature_tag,
+		    const BaseCoord **min, const BaseCoord **max) const
   {
+    (this+defaultMinMax).get_min_max (feature_tag, min, max);
     const BaseLangSysRecord& record = baseLangSysRecords.bsearch (language_tag);
-    return record.has_data () ? record.get_min_max (this) : this+defaultMinMax;
+    if (record.has_data ())
+    {
+      const BaseCoord *lang_min, *lang_max;
+      record.get_min_max (this).get_min_max (feature_tag, &lang_min, &lang_max);
+      if (lang_min->has_data ()) *min = lang_min;
+      if (lang_max->has_data ()) *max = lang_max;
+    }
   }
 
   const BaseCoord &get_base_coord (int baseline_tag_index) const
@@ -586,6 +610,9 @@ struct BaseScriptRecord
 
 struct BaseScriptList
 {
+  bool has_script (hb_tag_t script) const
+  { return baseScriptRecords.bsearch (script).has_data (); }
+
   const BaseScript &get_base_script (hb_tag_t script) const
   {
     const BaseScriptRecord *record = &baseScriptRecords.bsearch (script);
@@ -640,6 +667,15 @@ struct BaseScriptList
 
 struct Axis
 {
+  hb_tag_t select_script (hb_array_t<const hb_tag_t> script_tags) const
+  {
+    for (hb_tag_t tag : script_tags)
+      if ((this+baseScriptList).has_script (tag))
+        return tag;
+    /* Keep the Unicode script available to baseline synthesis on a miss. */
+    return script_tags.length ? script_tags[script_tags.length - 1] : HB_OT_TAG_DEFAULT_SCRIPT;
+  }
+
   bool get_baseline (hb_tag_t          baseline_tag,
 		     hb_tag_t          script_tag,
 		     hb_tag_t          language_tag,
@@ -679,7 +715,7 @@ struct Axis
       return false;
     }
 
-    base_script.get_min_max (language_tag).get_min_max (feature_tag, min_coord, max_coord);
+    base_script.get_min_max (language_tag, feature_tag, min_coord, max_coord);
 
     return true;
   }
@@ -827,7 +863,9 @@ struct BASE
   {
     const BaseCoord *min_coord, *max_coord;
     if (!get_axis (direction).get_min_max (script_tag, language_tag, feature_tag,
-					   &min_coord, &max_coord))
+					   &min_coord, &max_coord) ||
+	(min && (!min_coord || !min_coord->has_data ())) ||
+	(max && (!max_coord || !max_coord->has_data ())))
       return false;
 
     const ItemVariationStore &var_store = get_var_store ();

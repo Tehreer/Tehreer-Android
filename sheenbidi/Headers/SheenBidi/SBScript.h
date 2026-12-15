@@ -247,7 +247,12 @@ enum {
     SBScriptBERF = 0xAC,    /**< Beria_Erfe */
     SBScriptSIDT = 0xAD,    /**< Sidetic */
     SBScriptTAYO = 0xAE,    /**< Tai_Yo */
-    SBScriptTOLS = 0xAF     /**< Tolong_Siki */
+    SBScriptTOLS = 0xAF,    /**< Tolong_Siki */
+
+    /* Unicode 18.0 */
+    SBScriptJURC = 0xB0,    /**< Jurchen */
+    SBScriptPCUN = 0xB1,    /**< Proto_Cuneiform */
+    SBScriptSEAL = 0xB2     /**< Seal */
 };
 
 /**
@@ -258,7 +263,7 @@ typedef SBUInt8 SBScript;
 /**
  * Returns the OpenType tag of a script as a `SBUInt32` in big-endian byte order. The association
  * between the Unicode Script property and OpenType script tags is taken from the specification:
- * https://docs.microsoft.com/en-us/typography/opentype/spec/scripttags.
+ * https://learn.microsoft.com/en-us/typography/opentype/spec/scripttags.
  *
  * If more than one tag is associated with a script, the latest one is returned. For example, the
  * Devanagari script has two tags, `deva` and `dev2`; in this case, `dev2` is returned.

@@ -13,22 +13,22 @@ struct MarkLigPosFormat1_2
 {
   protected:
   HBUINT16      format;                 /* Format identifier--format = 1 */
-  typename Types::template OffsetTo<Coverage>
+  typename Types::template LOffsetTo<Coverage>
                 markCoverage;           /* Offset to Mark Coverage table--from
                                          * beginning of MarkLigPos subtable */
-  typename Types::template OffsetTo<Coverage>
+  typename Types::template LOffsetTo<Coverage>
                 ligatureCoverage;       /* Offset to Ligature Coverage
                                          * table--from beginning of MarkLigPos
                                          * subtable */
   HBUINT16      classCount;             /* Number of defined mark classes */
-  typename Types::template OffsetTo<MarkArray>
+  typename Types::template LOffsetTo<MarkArray<Types>>
                 markArray;              /* Offset to MarkArray table--from
                                          * beginning of MarkLigPos subtable */
-  typename Types::template OffsetTo<LigatureArray>
+  typename Types::template LOffsetTo<LigatureArray<Types>>
                 ligatureArray;          /* Offset to LigatureArray table--from
                                          * beginning of MarkLigPos subtable */
   public:
-  DEFINE_SIZE_STATIC (4 + 4 * Types::size);
+  DEFINE_SIZE_STATIC (4 + 4 * Types::LOffset::static_size);
 
   bool sanitize (hb_sanitize_context_t *c) const
   {
@@ -50,38 +50,13 @@ struct MarkLigPosFormat1_2
 
   void collect_variation_indices (hb_collect_variation_indices_context_t *c) const
   {
-    + hb_zip (this+markCoverage, this+markArray)
-    | hb_filter (c->glyph_set, hb_first)
-    | hb_map (hb_second)
-    | hb_apply ([&] (const MarkRecord& record) { record.collect_variation_indices (c, &(this+markArray)); })
-    ;
+    (this+markArray).collect_variation_indices (c, this+markCoverage);
 
     hb_map_t klass_mapping;
     Markclass_closure_and_remap_indexes (this+markCoverage, this+markArray, *c->glyph_set, &klass_mapping);
 
-    unsigned ligcount = (this+ligatureArray).len;
-    auto lig_iter =
-    + hb_zip (this+ligatureCoverage, hb_range (ligcount))
-    | hb_filter (c->glyph_set, hb_first)
-    | hb_map (hb_second)
-    ;
-
-    const LigatureArray& lig_array = this+ligatureArray;
-    for (const unsigned i : lig_iter)
-    {
-      hb_sorted_vector_t<unsigned> lig_indexes;
-      unsigned row_count = lig_array[i].rows;
-      for (unsigned row : + hb_range (row_count))
-      {
-        + hb_range ((unsigned) classCount)
-        | hb_filter (klass_mapping)
-        | hb_map ([&] (const unsigned col) { return row * (unsigned) classCount + col; })
-        | hb_sink (lig_indexes)
-        ;
-      }
-
-      lig_array[i].collect_variation_indices (c, lig_indexes.iter ());
-    }
+    (this+ligatureArray).collect_variation_indices (c, this+ligatureCoverage,
+                                                   classCount, klass_mapping);
   }
 
   void collect_glyphs (hb_collect_glyphs_context_t *c) const
@@ -134,11 +109,21 @@ struct MarkLigPosFormat1_2
 	    NOT_COVERED == (this+ligatureCoverage).get_coverage  (buffer->info[j - 1].codepoint))
 	  match = skippy_iter.SKIP;
       }
-      if (match == skippy_iter.MATCH)
+      if (match != skippy_iter.SKIP)
       {
-	c->last_base = (signed) j - 1;
+	c->last_base = match == skippy_iter.MATCH ? (signed) j - 1 : -1;
 	break;
       }
+    }
+    /* The cache above only amortizes the search while buffer->idx moves
+     * forward.  A (Chain)Context lookup recursing to us out-of-order
+     * resets it and we rescan from scratch; charge the work so that a
+     * font cannot do that unboundedly. */
+    buffer->max_ops -= buffer->idx - j;
+    if (unlikely (buffer->max_ops < 0))
+    {
+      buffer->successful = false;
+      return_trace (false);
     }
     c->last_base_until = buffer->idx;
     if (c->last_base == -1)
@@ -159,8 +144,8 @@ struct MarkLigPosFormat1_2
       return_trace (false);
     }
 
-    const LigatureArray& lig_array = this+ligatureArray;
-    const LigatureAttach& lig_attach = lig_array[lig_index];
+    const LigatureArray<Types>& lig_array = this+ligatureArray;
+    const AnchorMatrix<Types, HBUINT16>& lig_attach = lig_array[lig_index];
 
     /* Find component to attach to */
     unsigned int comp_count = lig_attach.rows;
@@ -203,7 +188,7 @@ struct MarkLigPosFormat1_2
     out->classCount = klass_mapping.get_population ();
 
     auto mark_iter =
-    + hb_zip (this+markCoverage, this+markArray)
+    + hb_zip (this+markCoverage, hb_range ((unsigned) (this+markArray).len))
     | hb_filter (glyphset, hb_first)
     ;
 

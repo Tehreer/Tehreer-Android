@@ -19,14 +19,12 @@
 #if SB_TEXT_API_SUPPORTED
 
 #include <stddef.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include <SheenBidi/SBCodepointSequence.h>
 #include <SheenBidi/SBParagraph.h>
 #include <SheenBidi/SBScriptLocator.h>
 
-#include <API/SBAssert.h>
 #include <API/SBCodepointSequence.h>
 #include <API/SBParagraph.h>
 #include <API/SBScriptLocator.h>
@@ -37,23 +35,13 @@
 #include "TextAnalysis.h"
 
 /* =========================================================================
- * Copy-array helper (shared by GetScripts/GetResolvedLevels)
- * ========================================================================= */
-
-enum {
-    CopyArrayScripts = 0,
-    CopyArrayLevels = 1
-};
-typedef SBUInt8 CopyArrayKind;
-
-/* =========================================================================
  * Text Paragraph Implementation
  * ========================================================================= */
 
-static void InitializeTextParagraph(TextParagraphRef paragraph)
+static void InitializeTextParagraph(TextParagraphRef paragraph, SBUInteger index, SBUInteger length)
 {
-    paragraph->index = SBInvalidIndex;
-    paragraph->length = 0;
+    paragraph->index = index;
+    paragraph->length = length;
     paragraph->needsReanalysis = SBTrue;
     paragraph->bidiParagraph = NULL;
     paragraph->userInfo = NULL;
@@ -61,360 +49,304 @@ static void InitializeTextParagraph(TextParagraphRef paragraph)
     ListInitialize(&paragraph->scripts, sizeof(SBScript));
 }
 
+static void ReleaseParagraphUserInfo(TextAnalysisRef analysis, TextParagraphRef paragraph)
+{
+    SBParagraphUserInfoReleaseFunc releaseFunc = analysis->userInfoProtocol.release;
+
+    if (paragraph->userInfo && releaseFunc) {
+        releaseFunc(paragraph->userInfo);
+    }
+
+    paragraph->userInfo = NULL;
+}
+
 static void FinalizeTextParagraph(TextAnalysisRef analysis, TextParagraphRef paragraph)
 {
-    SBParagraphRef bidiParagraph = paragraph->bidiParagraph;
-
-    if (bidiParagraph) {
-        SBParagraphRelease(bidiParagraph);
+    if (paragraph->bidiParagraph) {
+        SBParagraphRelease(paragraph->bidiParagraph);
     }
 
-    if (paragraph->userInfo) {
-        if (analysis->userInfoCallbacks.release) {
-            analysis->userInfoCallbacks.release(paragraph->userInfo);
-        }
-        paragraph->userInfo = NULL;
-    }
-
+    ReleaseParagraphUserInfo(analysis, paragraph);
     ListFinalize(&paragraph->scripts);
 }
 
-/**
- * Invokes the registered provider callback for a paragraph whose userInfo is NULL, storing
- * (and retaining) whatever it returns. No-op if the paragraph already has a userInfo, or if no
- * provider is registered.
- */
-static void ProvideParagraphUserInfoIfNeeded(TextAnalysisRef analysis, TextParagraphRef paragraph)
+static void RemoveTextParagraphs(TextAnalysisRef analysis, SBUInteger startIndex,
+    SBUInteger paragraphCount)
 {
-    if (!paragraph->userInfo && analysis->userInfoProvider) {
-        const void *provided = analysis->userInfoProvider(analysis->ownerText,
-            paragraph->index, paragraph->length, analysis->userInfoProviderContext);
-
-        if (provided) {
-            if (analysis->userInfoCallbacks.retain) {
-                provided = analysis->userInfoCallbacks.retain(provided);
-            }
-            paragraph->userInfo = provided;
-        }
-    }
-}
-
-/**
- * Comparison function for binary search to locate a paragraph containing a specific code unit.
- */
-static int ParagraphIndexComparison(const void *key, const void *element)
-{
-    const SBUInteger *codeUnitIndex = key;
-    const TextParagraph *paragraph = element;
-    SBUInteger paragraphStart;
-    SBUInteger paragraphEnd;
-
-    paragraphStart = paragraph->index;
-    paragraphEnd = paragraphStart + paragraph->length;
-
-    if (*codeUnitIndex < paragraphStart) {
-        return -1;
-    }
-    if (*codeUnitIndex >= paragraphEnd) {
-        return 1;
-    }
-
-    return 0;
-}
-
-SB_INTERNAL SBUInteger TextAnalysisGetCodeUnitParagraphIndex(TextAnalysisRef analysis,
-    SBUInteger codeUnitIndex)
-{
-    TextParagraph *array = analysis->paragraphs.items;
-    SBUInteger count = analysis->paragraphs.count;
-    void *item = NULL;
-
-    if (array) {
-        item = bsearch(&codeUnitIndex, array, count, sizeof(TextParagraph), ParagraphIndexComparison);
-    }
-
-    if (item) {
-        return (SBUInteger)((TextParagraph *)item - array);
-    }
-
-    return SBInvalidIndex;
-}
-
-SB_INTERNAL void TextAnalysisGetBoundaryParagraphs(TextAnalysisRef analysis, SBUInteger codeUnitCount,
-    SBUInteger rangeStart, SBUInteger rangeEnd,
-    TextParagraphRef *firstParagraph, TextParagraphRef *lastParagraph)
-{
-    SBAssert(firstParagraph && lastParagraph);
-
-    *firstParagraph = NULL;
-    *lastParagraph = NULL;
-
-    /* Find the first paragraph intersecting the range */
-    if (rangeStart < codeUnitCount) {
-        SBUInteger paragraphIndex;
-        SBUInteger paragraphStart;
-        SBUInteger paragraphEnd;
-
-        paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, rangeStart);
-        *firstParagraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
-
-        paragraphStart = (*firstParagraph)->index;
-        paragraphEnd = paragraphStart + (*firstParagraph)->length;
-
-        /* If the range doesn't extend beyond the first paragraph, they're the same */
-        if (paragraphEnd >= rangeEnd) {
-            *lastParagraph = *firstParagraph;
-            return;
-        }
-    }
-
-    /* Find the last paragraph if it's different from the first */
-    if (rangeEnd <= codeUnitCount) {
-        SBUInteger paragraphIndex;
-
-        paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, rangeEnd - 1);
-        *lastParagraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
-    }
-}
-
-/* =========================================================================
- * Paragraph Segmentation
- * ========================================================================= */
-
-static TextParagraphRef InsertEmptyParagraph(TextAnalysisRef analysis, SBUInteger listIndex)
-{
-    SBBoolean succeeded;
-    TextParagraph paragraph;
-
-    InitializeTextParagraph(&paragraph);
-    succeeded = ListInsert(&analysis->paragraphs, listIndex, &paragraph);
-
-    return (succeeded ? ListGetRef(&analysis->paragraphs, listIndex) : NULL);
-}
-
-static void RemoveParagraphRange(TextAnalysisRef analysis, SBUInteger index, SBUInteger length)
-{
-    SBUInteger endIndex = index + length;
+    SBUInteger endIndex = startIndex + paragraphCount;
     SBUInteger paragraphIndex;
 
-    /* Finalize each paragraph's resources */
-    for (paragraphIndex = index; paragraphIndex < endIndex; paragraphIndex++) {
+    for (paragraphIndex = startIndex; paragraphIndex < endIndex; paragraphIndex++) {
         TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+
         FinalizeTextParagraph(analysis, paragraph);
     }
 
-    ListRemoveRange(&analysis->paragraphs, index, length);
+    ListRemoveRange(&analysis->paragraphs, startIndex, paragraphCount);
 }
-
-/**
- * Adjusts the start index of all paragraphs from a given position onward by a delta.
- */
-static void ShiftParagraphRanges(TextAnalysisRef analysis, SBUInteger listIndex, SBInteger indexDelta)
-{
-    while (listIndex < analysis->paragraphs.count) {
-        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, listIndex);
-        paragraph->index += indexDelta;
-        listIndex += 1;
-    }
-}
-
-/* =========================================================================
- * Replacement / Flush
- * ========================================================================= */
 
 /*
- * Re-segments the paragraph list after a code-unit replacement.
- *
- * Strategy: identify the contiguous block of existing paragraphs whose boundaries the edit can
- * affect, discard exactly that block, re-scan the corresponding span of the (already updated) buffer
- * to regenerate fresh paragraphs, and shift the untouched survivors that follow.
- *
- * Correctness hinges on choosing the affected block precisely:
- *
- *   - First affected paragraph: the one containing `replaceStart - 1` (or the list head). Probing the
- *     code unit *before* the edit captures the case where the edit deletes a paragraph separator and
- *     merges the edited paragraph with its predecessor.
- *
- *   - First surviving paragraph: the first existing paragraph that starts strictly after `oldEnd`. Its
- *     leading separator sits at or beyond `oldEnd`, i.e. outside the replaced range `[replaceStart,
- *     oldEnd)`, so that separator (and hence the survivor's content and internal boundaries) is
- *     unaffected and only needs its start index shifted by `lengthDelta`. Because that separator still
- *     exists in the new buffer, the re-scan of the affected span naturally terminates exactly at the
- *     survivor's shifted start, keeping the two regions perfectly aligned.
+ * Returns the list index of the paragraph starting at a code unit, or `SBInvalidIndex`.
  */
-static void UpdateParagraphsForTextReplacement(TextAnalysisRef analysis, TextBufferRef buffer,
-    BidiTypesBufferRef bidiTypesBuffer, SBUInteger replaceStart, SBUInteger oldLength, SBUInteger newLength)
+static SBUInteger GetStartingParagraphIndex(TextAnalysisRef analysis, SBUInteger codeUnitIndex)
 {
-    SBUInteger oldEnd = replaceStart + oldLength;
-    SBInteger lengthDelta = (SBInteger)(newLength - oldLength);
-    SBUInteger paragraphCount = analysis->paragraphs.count;
-    SBUInteger firstIndex;
-    SBUInteger survivorIndex;
-    SBUInteger rescanStart;
-    SBUInteger listIndex;
-    SBUInteger scanIndex;
-    SBCodepointSequence sequence;
-    TextParagraphRef paragraph;
+    SBUInteger startingIndex = SBInvalidIndex;
+    SBUInteger paragraphIndex;
 
-    /* Locate the first affected paragraph (see the note above for why replaceStart - 1 is probed). */
-    firstIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, replaceStart > 0 ? replaceStart - 1 : 0);
-    if (firstIndex == SBInvalidIndex) {
-        firstIndex = paragraphCount;
-    }
+    paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, codeUnitIndex);
 
-    if (firstIndex < paragraphCount) {
-        paragraph = ListGetRef(&analysis->paragraphs, firstIndex);
-        rescanStart = paragraph->index;
-    } else {
-        rescanStart = replaceStart;
-    }
+    if (paragraphIndex != SBInvalidIndex) {
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
 
-    /* Discard the paragraphs that start within the replaced range; they must be regenerated. Any
-     * paragraph starting after the range is a potential survivor and is handled by the re-scan below. */
-    for (survivorIndex = firstIndex; survivorIndex < paragraphCount; survivorIndex++) {
-        paragraph = ListGetRef(&analysis->paragraphs, survivorIndex);
-        if (paragraph->index > oldEnd) {
-            break;
+        if (paragraph->index == codeUnitIndex) {
+            startingIndex = paragraphIndex;
         }
     }
-    RemoveParagraphRange(analysis, firstIndex, survivorIndex - firstIndex);
 
-    TextBufferGetCodepointSequence(buffer, &sequence);
+    return startingIndex;
+}
 
-    /*
-     * Re-scan the affected span, regenerating paragraphs. A surviving paragraph after the edited
-     * region can be reused only when a freshly-computed boundary lands exactly on its (shifted) start;
-     * this is always the case for well-formed text. If a regenerated paragraph instead overruns a
-     * survivor's start - which can happen when an edit alters how later code units decode (e.g. a
-     * malformed multi-byte sequence) so that a previous boundary no longer exists - that survivor is
-     * absorbed and removed. Re-scanning therefore continues until it re-aligns with a survivor or
-     * reaches the end of the text, guaranteeing a gap-free, overlap-free segmentation in all cases.
-     */
-    listIndex = firstIndex;
-    scanIndex = rescanStart;
+/*
+ * Scans paragraph boundaries from a code unit index up to the first one at or after the end of the
+ * edit where a paragraph started before the edit too, and returns it along with the list index of
+ * that paragraph, or the paragraph count at the end of the text. The code units from there on are
+ * the same and decode the same, so the paragraphs after it stay valid. The paragraphs MUST still
+ * be as they were before the edit.
+ */
+static SBUInteger FindRescanEnd(TextAnalysisRef analysis,
+    const SBCodepointSequence *codepointSequence, const SBBidiType *bidiTypes,
+    SBUInteger scanIndex, SBUInteger editEndIndex, SBUInteger oldLength, SBUInteger newLength,
+    SBUInteger *endParagraphIndex)
+{
+    SBUInteger stringLength = codepointSequence->stringLength;
 
-    while (scanIndex < sequence.stringLength) {
-        SBUInteger separatorLength;
-        SBUInteger paraLength;
+    *endParagraphIndex = analysis->paragraphs.count;
 
-        /* Re-align with, or absorb, the next survivor. */
-        if (listIndex < analysis->paragraphs.count) {
-            TextParagraphRef survivor = ListGetRef(&analysis->paragraphs, listIndex);
-            SBUInteger survivorStart = (SBUInteger)(survivor->index + lengthDelta);
+    while (scanIndex < stringLength) {
+        SBUInteger remainingLength = stringLength - scanIndex;
+        SBUInteger paragraphLength;
 
-            if (scanIndex == survivorStart) {
+        SBCodepointSequenceGetParagraphBoundary(codepointSequence, bidiTypes, scanIndex,
+            remainingLength, &paragraphLength, NULL);
+
+        scanIndex += paragraphLength;
+
+        if (scanIndex >= editEndIndex) {
+            SBUInteger oldIndex = scanIndex - newLength + oldLength;
+            SBUInteger paragraphIndex = GetStartingParagraphIndex(analysis, oldIndex);
+
+            if (paragraphIndex != SBInvalidIndex) {
+                *endParagraphIndex = paragraphIndex;
                 break;
             }
-            if (survivorStart < scanIndex) {
-                RemoveParagraphRange(analysis, listIndex, 1);
-                continue;
-            }
         }
-
-        SBCodepointSequenceGetParagraphBoundary(&sequence, BidiTypesBufferGetPtr(bidiTypesBuffer, 0),
-            scanIndex, sequence.stringLength - scanIndex, &paraLength, &separatorLength);
-
-        paragraph = InsertEmptyParagraph(analysis, listIndex);
-        paragraph->index = scanIndex;
-        paragraph->length = paraLength;
-        paragraph->needsReanalysis = SBTrue;
-
-        scanIndex += paraLength;
-        listIndex += 1;
     }
 
-    /* Absorb any survivors overrun by the final regenerated paragraph (e.g. when the re-scan ran to
-     * the end of the text without re-aligning on a survivor boundary). */
-    while (listIndex < analysis->paragraphs.count) {
-        TextParagraphRef survivor = ListGetRef(&analysis->paragraphs, listIndex);
-        SBUInteger survivorStart = (SBUInteger)(survivor->index + lengthDelta);
-
-        if (survivorStart >= scanIndex) {
-            break;
-        }
-        RemoveParagraphRange(analysis, listIndex, 1);
-    }
-
-    /* Shift the untouched survivors that follow the regenerated region. */
-    if (lengthDelta != 0) {
-        ShiftParagraphRanges(analysis, listIndex, lengthDelta);
-    }
+    return scanIndex;
 }
 
-SB_INTERNAL void TextAnalysisReplaceRange(TextAnalysisRef analysis, TextBufferRef buffer,
-    BidiTypesBufferRef bidiTypesBuffer, SBUInteger replaceStart, SBUInteger oldLength, SBUInteger newLength)
+/*
+ * Scans the paragraphs of a range of code units and inserts them at a list index.
+ */
+static void InsertScannedParagraphs(TextAnalysisRef analysis,
+    const SBCodepointSequence *codepointSequence, const SBBidiType *bidiTypes,
+    SBUInteger paragraphIndex, SBUInteger scanIndex, SBUInteger endIndex)
 {
-    UpdateParagraphsForTextReplacement(analysis, buffer, bidiTypesBuffer, replaceStart, oldLength, newLength);
+    while (scanIndex < endIndex) {
+        SBUInteger remainingLength = endIndex - scanIndex;
+        SBUInteger paragraphLength;
+        TextParagraph paragraph;
+
+        SBCodepointSequenceGetParagraphBoundary(codepointSequence, bidiTypes, scanIndex,
+            remainingLength, &paragraphLength, NULL);
+
+        InitializeTextParagraph(&paragraph, scanIndex, paragraphLength);
+        ListInsert(&analysis->paragraphs, paragraphIndex, &paragraph);
+
+        scanIndex += paragraphLength;
+        paragraphIndex += 1;
+    }
 }
 
-static void GenerateBidiParagraph(TextAnalysisRef analysis, TextBufferRef buffer,
+static void ShiftParagraphs(TextAnalysisRef analysis, SBUInteger paragraphIndex,
+    SBUInteger oldLength, SBUInteger newLength)
+{
+    SBUInteger paragraphCount = analysis->paragraphs.count;
+
+    for (; paragraphIndex < paragraphCount; paragraphIndex++) {
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+
+        paragraph->index = paragraph->index - oldLength + newLength;
+    }
+}
+
+/*
+ * Rescans the paragraphs that an edit can change, from the one holding the code unit before the
+ * edit, as deleting its separator merges it with the edited one, and replaces them at once.
+ */
+static void UpdateParagraphs(TextAnalysisRef analysis, TextBufferRef textBuffer,
+    BidiTypesBufferRef bidiTypesBuffer, SBUInteger index, SBUInteger oldLength,
+    SBUInteger newLength)
+{
+    SBUInteger precedingIndex = (index > 0 ? index - 1 : 0);
+    SBUInteger scanIndex = index;
+    SBUInteger editEndIndex = index + newLength;
+    SBUInteger startParagraphIndex;
+    SBUInteger endParagraphIndex;
+    SBUInteger endIndex;
+    const SBBidiType *bidiTypes;
+    SBCodepointSequence codepointSequence;
+
+    startParagraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, precedingIndex);
+    bidiTypes = BidiTypesBufferGetPtr(bidiTypesBuffer, 0);
+    TextBufferGetCodepointSequence(textBuffer, &codepointSequence);
+
+    if (startParagraphIndex == SBInvalidIndex) {
+        startParagraphIndex = analysis->paragraphs.count;
+    } else {
+        TextParagraphRef startParagraph = ListGetRef(&analysis->paragraphs, startParagraphIndex);
+
+        scanIndex = startParagraph->index;
+    }
+
+    endIndex = FindRescanEnd(analysis, &codepointSequence, bidiTypes, scanIndex, editEndIndex,
+        oldLength, newLength, &endParagraphIndex);
+
+    RemoveTextParagraphs(analysis, startParagraphIndex, endParagraphIndex - startParagraphIndex);
+    ShiftParagraphs(analysis, startParagraphIndex, oldLength, newLength);
+    InsertScannedParagraphs(analysis, &codepointSequence, bidiTypes, startParagraphIndex,
+        scanIndex, endIndex);
+}
+
+static const void *RetainParagraphUserInfo(TextAnalysisRef analysis, const void *userInfo)
+{
+    SBParagraphUserInfoRetainFunc retainFunc = analysis->userInfoProtocol.retain;
+    const void *retainedInfo = userInfo;
+
+    if (userInfo && retainFunc) {
+        retainedInfo = retainFunc(userInfo);
+    }
+
+    return retainedInfo;
+}
+
+static void ProvideParagraphUserInfo(TextAnalysisRef analysis, TextParagraphRef paragraph)
+{
+    SBParagraphUserInfoProvideFunc provideFunc = analysis->userInfoProtocol.provide;
+
+    if (!paragraph->userInfo && provideFunc) {
+        const void *userInfo = provideFunc(analysis->ownerText, paragraph->index, paragraph->length,
+            analysis->userInfoContext);
+
+        paragraph->userInfo = RetainParagraphUserInfo(analysis, userInfo);
+    }
+}
+
+static void AnalyzeBidiLevels(TextAnalysisRef analysis, TextBufferRef textBuffer,
     BidiTypesBufferRef bidiTypesBuffer, TextParagraphRef paragraph)
 {
+    const SBBidiType *bidiTypes = BidiTypesBufferGetPtr(bidiTypesBuffer, 0);
     SBCodepointSequence codepointSequence;
-    const SBBidiType *bidiTypes;
 
-    TextBufferGetCodepointSequence(buffer, &codepointSequence);
-    bidiTypes = BidiTypesBufferGetPtr(bidiTypesBuffer, 0);
+    TextBufferGetCodepointSequence(textBuffer, &codepointSequence);
 
     if (paragraph->bidiParagraph) {
-        /* Release old bidi paragraph */
         SBParagraphRelease(paragraph->bidiParagraph);
-        paragraph->bidiParagraph = NULL;
     }
 
-    paragraph->bidiParagraph = SBParagraphCreateWithCodepointSequence(
-        &codepointSequence, bidiTypes, paragraph->index, paragraph->length, analysis->baseLevel);
+    paragraph->bidiParagraph = SBParagraphCreateWithCodepointSequence(&codepointSequence, bidiTypes,
+        paragraph->index, paragraph->length, analysis->baseLevel);
 }
 
-static void PopulateParagraphScripts(TextAnalysisRef analysis, TextBufferRef buffer,
+static void AnalyzeScripts(TextAnalysisRef analysis, TextBufferRef textBuffer,
     TextParagraphRef paragraph)
 {
-    SBScriptLocatorRef scriptLocator;
+    SBScriptLocatorRef scriptLocator = analysis->scriptLocator;
+    const SBScriptAgent *scriptAgent = &scriptLocator->agent;
     SBCodepointSequence codepointSequence;
-    const SBScriptAgent *scriptAgent;
 
-    scriptLocator = analysis->scriptLocator;
-
-    codepointSequence.stringEncoding = buffer->encoding;
-    codepointSequence.stringBuffer = TextBufferGetCodeUnitsPtr(buffer, paragraph->index);
+    codepointSequence.stringEncoding = textBuffer->encoding;
+    codepointSequence.stringBuffer = TextBufferGetCodeUnitsPtr(textBuffer, paragraph->index);
     codepointSequence.stringLength = paragraph->length;
 
     ListRemoveAll(&paragraph->scripts);
     ListReserveRange(&paragraph->scripts, 0, paragraph->length);
 
-    scriptAgent = &scriptLocator->agent;
     SBScriptLocatorLoadCodepoints(scriptLocator, &codepointSequence);
 
     while (SBScriptLocatorMoveNext(scriptLocator)) {
-        SBUInteger runStart = scriptAgent->offset;
-        SBUInteger runEnd = runStart + scriptAgent->length;
-        SBScript runScript = scriptAgent->script;
+        SBUInteger runEnd = scriptAgent->offset + scriptAgent->length;
+        SBUInteger codeUnitIndex;
 
-        while (runStart < runEnd) {
-            ListSetVal(&paragraph->scripts, runStart, runScript);
-            runStart += 1;
+        for (codeUnitIndex = scriptAgent->offset; codeUnitIndex < runEnd; codeUnitIndex++) {
+            ListSetVal(&paragraph->scripts, codeUnitIndex, scriptAgent->script);
         }
     }
 }
 
-SB_INTERNAL void TextAnalysisFlush(TextAnalysisRef analysis, TextBufferRef buffer,
-    BidiTypesBufferRef bidiTypesBuffer)
+/* =========================================================================
+ * Lifecycle
+ * ========================================================================= */
+
+SB_INTERNAL void TextAnalysisInitialize(TextAnalysisRef analysis, SBTextRef ownerText,
+    SBLevel baseLevel, const SBParagraphUserInfoProtocol *userInfoProtocol, void *userInfoContext)
 {
-    SBUInteger paragraphCount = analysis->paragraphs.count;
+    analysis->ownerText = ownerText;
+    analysis->baseLevel = baseLevel;
+    analysis->scriptLocator = SBScriptLocatorCreate();
+
+    if (userInfoProtocol) {
+        analysis->userInfoProtocol = *userInfoProtocol;
+    } else {
+        analysis->userInfoProtocol.provide = NULL;
+        analysis->userInfoProtocol.retain = NULL;
+        analysis->userInfoProtocol.release = NULL;
+    }
+
+    analysis->userInfoContext = userInfoContext;
+    analysis->isUserInfoDeferred = SBFalse;
+
+    ListInitialize(&analysis->paragraphs, sizeof(TextParagraph));
+}
+
+SB_INTERNAL void TextAnalysisCopyParagraphs(TextAnalysisRef analysis,
+    const TextAnalysis *sourceAnalysis)
+{
+    SBUInteger paragraphCount = sourceAnalysis->paragraphs.count;
     SBUInteger paragraphIndex;
 
+    RemoveTextParagraphs(analysis, 0, analysis->paragraphs.count);
+
     for (paragraphIndex = 0; paragraphIndex < paragraphCount; paragraphIndex++) {
-        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+        const TextParagraph *sourceParagraph;
+        TextParagraph paragraph;
 
-        if (paragraph->needsReanalysis) {
-            GenerateBidiParagraph(analysis, buffer, bidiTypesBuffer, paragraph);
-            PopulateParagraphScripts(analysis, buffer, paragraph);
+        sourceParagraph = ListGetRef(&sourceAnalysis->paragraphs, paragraphIndex);
+        InitializeTextParagraph(&paragraph, sourceParagraph->index, sourceParagraph->length);
 
-            paragraph->needsReanalysis = SBFalse;
+        if (!sourceParagraph->needsReanalysis) {
+            SBUInteger scriptCount = sourceParagraph->scripts.count;
+            SBUInteger byteCount = scriptCount * sizeof(SBScript);
+
+            paragraph.needsReanalysis = SBFalse;
+            paragraph.bidiParagraph = SBParagraphRetain(sourceParagraph->bidiParagraph);
+            paragraph.userInfo = RetainParagraphUserInfo(analysis, sourceParagraph->userInfo);
+
+            ListReserveRange(&paragraph.scripts, 0, scriptCount);
+            memcpy(paragraph.scripts.items, sourceParagraph->scripts.items, byteCount);
         }
 
-        /* The user info of a paragraph is invalidated by an attribute change as well. */
-        ProvideParagraphUserInfoIfNeeded(analysis, paragraph);
+        ListAdd(&analysis->paragraphs, &paragraph);
+    }
+}
+
+SB_INTERNAL void TextAnalysisFinalize(TextAnalysisRef analysis)
+{
+    RemoveTextParagraphs(analysis, 0, analysis->paragraphs.count);
+    ListFinalize(&analysis->paragraphs);
+
+    if (analysis->scriptLocator) {
+        SBScriptLocatorRelease(analysis->scriptLocator);
     }
 }
 
@@ -422,101 +354,112 @@ SB_INTERNAL void TextAnalysisFlush(TextAnalysisRef analysis, TextBufferRef buffe
  * Queries
  * ========================================================================= */
 
-static void CopyPerParagraphArray(TextAnalysisRef analysis, SBUInteger index, SBUInteger length,
-    CopyArrayKind kind, void *buffer)
+SB_INTERNAL SBUInteger TextAnalysisGetCodeUnitParagraphIndex(TextAnalysisRef analysis,
+    SBUInteger codeUnitIndex)
 {
-    SBUInteger rangeStart = index;
-    SBUInteger rangeEnd = index + length;
-    SBUInteger paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, rangeStart);
-    SBUInt8 *cursor = buffer;
+    SBUInteger lowIndex = 0;
+    SBUInteger highIndex = analysis->paragraphs.count;
+    SBUInteger paragraphIndex = SBInvalidIndex;
 
-    while (rangeStart < rangeEnd) {
-        const TextParagraph *textParagraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
-        SBUInteger copyStart = textParagraph->index;
-        SBUInteger copyEnd = copyStart + textParagraph->length;
-        SBUInteger copyCount;
-        SBUInteger byteCount;
-        const void *source;
+    while (lowIndex < highIndex) {
+        SBUInteger midIndex = lowIndex + (highIndex - lowIndex) / 2;
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, midIndex);
 
-        /* Clamp copy range to requested range */
-        if (copyStart < rangeStart) {
-            copyStart = rangeStart;
-        }
-        if (copyEnd > rangeEnd) {
-            copyEnd = rangeEnd;
-        }
-
-        copyCount = copyEnd - copyStart;
-
-        if (kind == CopyArrayScripts) {
-            source = ListGetRef(&textParagraph->scripts, copyStart - textParagraph->index);
-            byteCount = copyCount * sizeof(SBScript);
+        if (codeUnitIndex < paragraph->index) {
+            highIndex = midIndex;
+        } else if (codeUnitIndex >= paragraph->index + paragraph->length) {
+            lowIndex = midIndex + 1;
         } else {
-            SBParagraphRef bidiParagraph = textParagraph->bidiParagraph;
-
-            source = &bidiParagraph->fixedLevels[copyStart - textParagraph->index];
-            byteCount = copyCount * sizeof(SBLevel);
+            paragraphIndex = midIndex;
+            break;
         }
+    }
 
-        memcpy(cursor, source, byteCount);
+    return paragraphIndex;
+}
 
-        cursor += byteCount;
-        rangeStart = copyEnd;
+SB_INTERNAL void TextAnalysisGetScripts(TextAnalysisRef analysis, SBUInteger index,
+    SBUInteger length, SBScript *outputScripts)
+{
+    SBUInteger endIndex = index + length;
+    SBUInteger paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, index);
+
+    while (index < endIndex) {
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+        SBUInteger paragraphEnd;
+        SBUInteger copyLength;
+        const SBScript *sourceScripts;
+
+        paragraphEnd = paragraph->index + paragraph->length;
+        copyLength = (endIndex < paragraphEnd ? endIndex : paragraphEnd) - index;
+        sourceScripts = ListGetRef(&paragraph->scripts, index - paragraph->index);
+
+        memcpy(outputScripts, sourceScripts, copyLength * sizeof(SBScript));
+
+        outputScripts += copyLength;
+        index += copyLength;
         paragraphIndex += 1;
     }
 }
 
-SB_INTERNAL void TextAnalysisGetScripts(TextAnalysisRef analysis, SBUInteger index, SBUInteger length,
-    SBScript *buffer)
-{
-    CopyPerParagraphArray(analysis, index, length, CopyArrayScripts, buffer);
-}
-
 SB_INTERNAL void TextAnalysisGetResolvedLevels(TextAnalysisRef analysis, SBUInteger index,
-    SBUInteger length, SBLevel *buffer)
+    SBUInteger length, SBLevel *outputLevels)
 {
-    CopyPerParagraphArray(analysis, index, length, CopyArrayLevels, buffer);
+    SBUInteger endIndex = index + length;
+    SBUInteger paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, index);
+
+    while (index < endIndex) {
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+        SBUInteger paragraphEnd;
+        SBUInteger copyLength;
+        const SBLevel *sourceLevels;
+
+        paragraphEnd = paragraph->index + paragraph->length;
+        copyLength = (endIndex < paragraphEnd ? endIndex : paragraphEnd) - index;
+        sourceLevels = &paragraph->bidiParagraph->fixedLevels[index - paragraph->index];
+
+        memcpy(outputLevels, sourceLevels, copyLength * sizeof(SBLevel));
+
+        outputLevels += copyLength;
+        index += copyLength;
+        paragraphIndex += 1;
+    }
 }
 
 SB_INTERNAL void TextAnalysisGetCodeUnitParagraphInfo(TextAnalysisRef analysis, SBUInteger index,
     SBParagraphInfo *paragraphInfo)
 {
     SBUInteger paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, index);
-    const TextParagraph *textParagraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
-    SBParagraphRef bidiParagraph = textParagraph->bidiParagraph;
+    TextParagraphRef paragraph;
 
-    paragraphInfo->index = textParagraph->index;
-    paragraphInfo->length = textParagraph->length;
-    paragraphInfo->baseLevel = bidiParagraph->baseLevel;
-    paragraphInfo->userInfo = textParagraph->userInfo;
+    paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+
+    paragraphInfo->offset = paragraph->index;
+    paragraphInfo->length = paragraph->length;
+    paragraphInfo->baseLevel = paragraph->bidiParagraph->baseLevel;
+    paragraphInfo->userInfo = paragraph->userInfo;
 }
 
 SB_INTERNAL void TextAnalysisInvalidateParagraphUserInfo(TextAnalysisRef analysis, SBUInteger index,
     SBUInteger length)
 {
-    SBUInteger firstIndex;
-    SBUInteger lastIndex;
-    SBUInteger paragraphIndex;
+    if (length > 0) {
+        SBUInteger lastIndex = index + length - 1;
+        SBBoolean isDeferred = analysis->isUserInfoDeferred;
+        SBUInteger paragraphIndex;
+        SBUInteger lastParagraphIndex;
 
-    if (length == 0) {
-        return;
-    }
+        paragraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, index);
+        lastParagraphIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, lastIndex);
 
-    firstIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, index);
-    lastIndex = TextAnalysisGetCodeUnitParagraphIndex(analysis, index + length - 1);
+        for (; paragraphIndex <= lastParagraphIndex; paragraphIndex++) {
+            TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
 
-    for (paragraphIndex = firstIndex; paragraphIndex <= lastIndex; paragraphIndex++) {
-        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+            ReleaseParagraphUserInfo(analysis, paragraph);
 
-        if (paragraph->userInfo) {
-            if (analysis->userInfoCallbacks.release) {
-                analysis->userInfoCallbacks.release(paragraph->userInfo);
+            if (!isDeferred) {
+                ProvideParagraphUserInfo(analysis, paragraph);
             }
-            paragraph->userInfo = NULL;
-        }
-
-        if (!analysis->isUserInfoDeferred) {
-            ProvideParagraphUserInfoIfNeeded(analysis, paragraph);
         }
     }
 }
@@ -527,85 +470,50 @@ SB_INTERNAL void TextAnalysisSetUserInfoDeferred(TextAnalysisRef analysis, SBBoo
 }
 
 /* =========================================================================
- * Lifecycle
+ * Replacement / Flush
  * ========================================================================= */
 
-SB_INTERNAL void TextAnalysisInitialize(TextAnalysisRef analysis, SBTextRef ownerText,
-    SBLevel baseLevel, const SBParagraphUserInfoCallbacks *userInfoCallbacks,
-    SBParagraphUserInfoProviderCallback userInfoProvider, void *userInfoProviderContext)
+SB_INTERNAL void TextAnalysisReplaceRange(TextAnalysisRef analysis, TextBufferRef textBuffer,
+    BidiTypesBufferRef bidiTypesBuffer, SBUInteger index, SBUInteger oldLength,
+    SBUInteger newLength)
 {
-    analysis->ownerText = ownerText;
-    analysis->baseLevel = baseLevel;
-    analysis->scriptLocator = SBScriptLocatorCreate();
-
-    if (userInfoCallbacks) {
-        analysis->userInfoCallbacks = *userInfoCallbacks;
-    } else {
-        analysis->userInfoCallbacks.retain = NULL;
-        analysis->userInfoCallbacks.release = NULL;
-    }
-
-    analysis->userInfoProvider = userInfoProvider;
-    analysis->userInfoProviderContext = userInfoProviderContext;
-    analysis->isUserInfoDeferred = SBFalse;
-
-    ListInitialize(&analysis->paragraphs, sizeof(TextParagraph));
+    UpdateParagraphs(analysis, textBuffer, bidiTypesBuffer, index, oldLength, newLength);
 }
 
-SB_INTERNAL void TextAnalysisCopyParagraphs(TextAnalysisRef analysis, const TextAnalysis *source)
+SB_INTERNAL void TextAnalysisInsertRange(TextAnalysisRef analysis, TextBufferRef textBuffer,
+    BidiTypesBufferRef bidiTypesBuffer, SBUInteger index, SBUInteger length)
 {
-    SBUInteger paragraphCount;
+    UpdateParagraphs(analysis, textBuffer, bidiTypesBuffer, index, 0, length);
+}
+
+SB_INTERNAL void TextAnalysisDeleteRange(TextAnalysisRef analysis, TextBufferRef textBuffer,
+    BidiTypesBufferRef bidiTypesBuffer, SBUInteger index, SBUInteger length)
+{
+    UpdateParagraphs(analysis, textBuffer, bidiTypesBuffer, index, length, 0);
+}
+
+SB_INTERNAL void TextAnalysisFlush(TextAnalysisRef analysis, TextBufferRef textBuffer,
+    BidiTypesBufferRef bidiTypesBuffer)
+{
+    SBUInteger paragraphCount = analysis->paragraphs.count;
     SBUInteger paragraphIndex;
-
-    /* Clear any existing paragraphs, releasing their owned resources first */
-    RemoveParagraphRange(analysis, 0, analysis->paragraphs.count);
-
-    paragraphCount = source->paragraphs.count;
-    ListReserveRange(&analysis->paragraphs, 0, paragraphCount);
 
     for (paragraphIndex = 0; paragraphIndex < paragraphCount; paragraphIndex++) {
-        const TextParagraph *sourceParagraph = ListGetRef(&source->paragraphs, paragraphIndex);
-        TextParagraphRef destParagraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
 
-        destParagraph->index = sourceParagraph->index;
-        destParagraph->length = sourceParagraph->length;
-        ListInitialize(&destParagraph->scripts, sizeof(SBScript));
+        if (paragraph->needsReanalysis) {
+            AnalyzeBidiLevels(analysis, textBuffer, bidiTypesBuffer, paragraph);
+            AnalyzeScripts(analysis, textBuffer, paragraph);
 
-        if (sourceParagraph->needsReanalysis) {
-            destParagraph->needsReanalysis = SBTrue;
-            destParagraph->bidiParagraph = NULL;
-            destParagraph->userInfo = NULL;
-        } else {
-            SBUInteger scriptCount = sourceParagraph->scripts.count;
-            SBUInteger byteCount;
-
-            destParagraph->needsReanalysis = SBFalse;
-            destParagraph->bidiParagraph = SBParagraphRetain(sourceParagraph->bidiParagraph);
-
-            destParagraph->userInfo = sourceParagraph->userInfo;
-            if (destParagraph->userInfo && analysis->userInfoCallbacks.retain) {
-                destParagraph->userInfo = analysis->userInfoCallbacks.retain(destParagraph->userInfo);
-            }
-
-            ListReserveRange(&destParagraph->scripts, 0, scriptCount);
-            byteCount = scriptCount * sizeof(SBScript);
-            memcpy(destParagraph->scripts.items, sourceParagraph->scripts.items, byteCount);
+            paragraph->needsReanalysis = SBFalse;
         }
     }
-}
 
-SB_INTERNAL void TextAnalysisFinalize(TextAnalysisRef analysis)
-{
-    SBUInteger paragraphIndex;
+    /* Provide user infos only after the whole text is analyzed, as the provider may query it */
+    for (paragraphIndex = 0; paragraphIndex < paragraphCount; paragraphIndex++) {
+        TextParagraphRef paragraph = ListGetRef(&analysis->paragraphs, paragraphIndex);
 
-    for (paragraphIndex = 0; paragraphIndex < analysis->paragraphs.count; paragraphIndex++) {
-        FinalizeTextParagraph(analysis, ListGetRef(&analysis->paragraphs, paragraphIndex));
-    }
-
-    ListFinalize(&analysis->paragraphs);
-
-    if (analysis->scriptLocator) {
-        SBScriptLocatorRelease(analysis->scriptLocator);
+        ProvideParagraphUserInfo(analysis, paragraph);
     }
 }
 

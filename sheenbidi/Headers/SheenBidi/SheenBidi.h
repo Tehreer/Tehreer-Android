@@ -20,6 +20,7 @@
 #include <SheenBidi/SBAlgorithm.h>
 #include <SheenBidi/SBAllocator.h>
 #include <SheenBidi/SBAttributeInfo.h>
+#include <SheenBidi/SBAttributeList.h>
 #include <SheenBidi/SBAttributeRegistry.h>
 #include <SheenBidi/SBBase.h>
 #include <SheenBidi/SBBidiType.h>
@@ -34,7 +35,6 @@
 #include <SheenBidi/SBScriptLocator.h>
 #include <SheenBidi/SBText.h>
 #include <SheenBidi/SBTextConfig.h>
-#include <SheenBidi/SBTextIterators.h>
 #include <SheenBidi/SBTextType.h>
 #include <SheenBidi/SBVersion.h>
 

@@ -39,6 +39,7 @@ struct hb_shape_plan_key_t
   unsigned int             num_user_features;
 
 #ifndef HB_NO_OT_SHAPE
+  bool                     default_coords;
   hb_ot_shape_plan_key_t   ot;
 #endif
 
@@ -52,9 +53,17 @@ struct hb_shape_plan_key_t
 			 unsigned int                   num_user_features,
 			 const int                     *coords,
 			 unsigned int                   num_coords,
-			 const char * const            *shaper_list);
+			 const char * const            *shaper_list,
+			 const hb_shape_plan_key_t     *cached = nullptr);
 
-  HB_INTERNAL void fini () { hb_free ((void *) user_features); user_features = nullptr; }
+  HB_INTERNAL void fini ()
+  {
+    hb_free ((void *) user_features);
+    user_features = nullptr;
+#ifndef HB_NO_OT_SHAPE
+    ot.fini ();
+#endif
+  }
 
   HB_INTERNAL bool user_features_match (const hb_shape_plan_key_t *other);
 
@@ -75,5 +84,15 @@ struct hb_shape_plan_t
 #endif
 };
 
+
+HB_INTERNAL hb_shape_plan_t *
+_hb_shape_plan_get_cached (hb_face_t                     *face,
+                           const hb_segment_properties_t *props,
+                           const hb_feature_t            *user_features,
+                           unsigned int                   num_user_features,
+                           const int                     *coords,
+                           unsigned int                   num_coords,
+                           const char * const            *shaper_list,
+                           hb_shape_plan_t              **uncached_plan);
 
 #endif /* HB_SHAPE_PLAN_HH */

@@ -37,9 +37,6 @@
 HB_INTERNAL const char *
 hb_vector_decimal_point_get (void);
 
-static const double _hb_vector_buf_pow10[13] = {1., 1e1, 1e2, 1e3, 1e4, 1e5, 1e6,
-						1e7, 1e8, 1e9, 1e10, 1e11, 1e12};
-
 struct hb_vector_buf_t : hb_vector_t<char>
 {
   unsigned precision = 2;
@@ -50,6 +47,12 @@ struct hb_vector_buf_t : hb_vector_t<char>
    * cleanly.  Bounds output that the outline work budget cannot see, most
    * importantly sweep-gradient meshes and embedded bitmaps. */
   bool overflowed = false;
+
+  /* Bytes already held by the buffers this one will be appended to (the
+   * enclosing paint groups).  They are part of the same document, so they
+   * count towards the cap; otherwise every open buffer gets a cap of its
+   * own and the limit multiplies with the nesting depth. */
+  unsigned base = 0;
 
   /* Hides (does not override -- the base method is not virtual) the base
    * in_error(); every emission site uses hb_vector_buf_t directly, so the
@@ -73,6 +76,7 @@ struct hb_vector_buf_t : hb_vector_t<char>
       return true;
     unsigned new_len;
     if (unlikely (hb_unsigned_add_overflows (length, add, &new_len) ||
+		  hb_unsigned_add_overflows (new_len, base, &new_len) ||
 		  new_len > HB_VECTOR_MAX_DOCUMENT_SIZE))
     {
       overflowed = true;
@@ -143,7 +147,7 @@ struct hb_vector_buf_t : hb_vector_t<char>
      * matches snprintf "%.pf" output digit-for-digit, while skipping
      * the (much slower) printf floating-point formatting and any
      * locale decimal-point fix-up. */
-    double scaled = (double) v * _hb_vector_buf_pow10[p];
+    double scaled = (double) v * hb_pow10 (p);
     if (likely (fabs (scaled) < 9.0e18))
     {
       double fl = floor (scaled);

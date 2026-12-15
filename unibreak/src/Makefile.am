@@ -7,7 +7,7 @@ include_HEADERS = \
 lib_LTLIBRARIES = libunibreak.la
 
 libunibreak_la_CFLAGS = -W -Wall
-libunibreak_la_LDFLAGS = -no-undefined -version-info 8:0:0
+libunibreak_la_LDFLAGS = -no-undefined -version-info 8:1:0
 libunibreak_la_SOURCES = \
 	unibreakbase.c \
 	unibreakdef.c \
@@ -48,7 +48,9 @@ EXTRA_DIST = \
 	test_skips.h \
 	LineBreakTest.txt \
 	WordBreakTest.txt \
-	GraphemeBreakTest.txt
+	GraphemeBreakTest.txt \
+	LineBreakExtraTest.txt \
+	WordBreakExtraTest.txt
 
 install-exec-hook:
 	- [ -f $(DESTDIR)/${libdir}/libunibreak.a ] && \
@@ -118,17 +120,27 @@ update-test:
 
 # Tests
 
-check_PROGRAMS = tests
+check_PROGRAMS = tests tests_incomplete
 
 tests_SOURCES = tests.c
 tests_CPPFLAGS = -I$(srcdir)
 tests_LDADD = libunibreak.la
 tests_DEPENDENCIES = libunibreak.la
 
+tests_incomplete_SOURCES = tests_incomplete.c
+tests_incomplete_CPPFLAGS = -I$(srcdir)
+tests_incomplete_LDADD = libunibreak.la
+tests_incomplete_DEPENDENCIES = libunibreak.la
+
 check: $(check_PROGRAMS)
 	@[ -f LineBreakTest.txt ]     || $(LN_S) ${srcdir}/LineBreakTest.txt .
 	@[ -f WordBreakTest.txt ]     || $(LN_S) ${srcdir}/WordBreakTest.txt .
 	@[ -f GraphemeBreakTest.txt ] || $(LN_S) ${srcdir}/GraphemeBreakTest.txt .
+	@[ -f LineBreakExtraTest.txt ] || $(LN_S) ${srcdir}/LineBreakExtraTest.txt .
+	@[ -f WordBreakExtraTest.txt ] || $(LN_S) ${srcdir}/WordBreakExtraTest.txt .
 	./tests line
+	./tests line LineBreakExtraTest.txt
 	./tests word
+	./tests word WordBreakExtraTest.txt
 	./tests grapheme
+	./tests_incomplete

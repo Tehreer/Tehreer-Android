@@ -22,37 +22,31 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <API/SBAttributeInfo.h>
 #include <Core/Object.h>
 
 #include "SBAttributeRegistry.h"
 
-static int AttributeInfoComparison(const void *first, const void *second)
+static int NameEntryComparison(const void *firstEntry, const void *secondEntry)
 {
-    const SBAttributeInfo *info1 = first;
-    const SBAttributeInfo *info2 = second;
+    const AttributeNameEntry *firstNameEntry = firstEntry;
+    const AttributeNameEntry *secondNameEntry = secondEntry;
 
-    return strcmp(info1->name, info2->name);
+    return strcmp(firstNameEntry->name, secondNameEntry->name);
 }
 
-static int AttributeNameComparison(const void *key, const void *array)
-{
-    const char *name = key;
-    const SBAttributeInfo *attributeInfo = array;
-
-    return strcmp(name, attributeInfo->name);
-}
-
-static SBUInteger CountCombinedNamesLength(
-    const SBAttributeInfo *attributeInfos, SBUInteger attributeCount)
+/**
+ * Returns the combined length of all names, each with its terminating null character.
+ */
+static SBUInteger CountCombinedNamesLength(const SBAttributeInfo *attributeInfos,
+    SBUInteger attributeCount)
 {
     SBUInteger combinedLength = 0;
-    SBUInteger index;
+    SBUInteger attributeIndex;
 
-    for (index = 0; index < attributeCount; index++) {
-        const SBAttributeInfo *currentInfo = &attributeInfos[index];
-        SBUInteger nameLength = strlen(currentInfo->name) + 1;
-        combinedLength += nameLength;
+    for (attributeIndex = 0; attributeIndex < attributeCount; attributeIndex++) {
+        SBUInteger nameLength = strlen(attributeInfos[attributeIndex].name);
+
+        combinedLength += nameLength + 1;
     }
 
     return combinedLength;
@@ -60,11 +54,12 @@ static SBUInteger CountCombinedNamesLength(
 
 #define ATTRIBUTE_REGISTRY  0
 #define ATTRIBUTE_INFOS     1
-#define ATTRIBUTE_NAMES     2
-#define COUNT               3
+#define NAME_ENTRIES        2
+#define ATTRIBUTE_NAMES     3
+#define COUNT               4
 
-static SBAttributeRegistry *AllocateAttributeRegistry(
-    SBUInteger attributeCount, SBUInteger namesLength, char **namesPointer)
+static SBAttributeRegistry *AllocateAttributeRegistry(SBUInteger attributeCount,
+    SBUInteger namesLength, char **namesPointer)
 {
     void *pointers[COUNT] = { NULL };
     SBUInteger sizes[COUNT] = { 0 };
@@ -72,12 +67,14 @@ static SBAttributeRegistry *AllocateAttributeRegistry(
 
     sizes[ATTRIBUTE_REGISTRY] = sizeof(SBAttributeRegistry);
     sizes[ATTRIBUTE_INFOS]    = sizeof(SBAttributeInfo) * attributeCount;
+    sizes[NAME_ENTRIES]       = sizeof(AttributeNameEntry) * attributeCount;
     sizes[ATTRIBUTE_NAMES]    = namesLength;
 
     attributeRegistry = ObjectCreate(sizes, COUNT, pointers, NULL);
 
     if (attributeRegistry) {
         attributeRegistry->attributeInfos = pointers[ATTRIBUTE_INFOS];
+        attributeRegistry->nameEntries = pointers[NAME_ENTRIES];
         *namesPointer = pointers[ATTRIBUTE_NAMES];
     }
 
@@ -86,62 +83,62 @@ static SBAttributeRegistry *AllocateAttributeRegistry(
 
 #undef ATTRIBUTE_REGISTRY
 #undef ATTRIBUTE_INFOS
+#undef NAME_ENTRIES
 #undef ATTRIBUTE_NAMES
 #undef COUNT
-
-static SBAttributeInfo *GetAttributeInfoForID(SBAttributeRegistryRef registry, SBAttributeID id)
-{
-    SBUInteger index = SBAttributeIDGetIndex(id);
-
-    if (index < registry->count) {
-        return &registry->attributeInfos[index];
-    }
-
-    return NULL;
-}
 
 SB_INTERNAL const void *SBAttributeRegistryRetainAttribute(SBAttributeRegistryRef registry,
     const void *attributeValue)
 {
-    SBAttributeValueRetainCallback retain = registry->_valueCallbacks.retain;
+    SBAttributeValueRetainFunc retainFunc = registry->_valueProtocol.retain;
+    const void *retainedValue = attributeValue;
 
-    if (retain) {
-        return retain(attributeValue);
+    if (retainFunc) {
+        retainedValue = retainFunc(attributeValue);
     }
 
-    return attributeValue;
+    return retainedValue;
 }
 
 SB_INTERNAL void SBAttributeRegistryReleaseAttribute(SBAttributeRegistryRef registry,
     const void *attributeValue)
 {
-    SBAttributeValueReleaseCallback release = registry->_valueCallbacks.release;
+    SBAttributeValueReleaseFunc releaseFunc = registry->_valueProtocol.release;
 
-    if (release) {
-        release(attributeValue);
+    if (releaseFunc) {
+        releaseFunc(attributeValue);
     }
 }
 
 SB_INTERNAL SBBoolean SBAttributeRegistryIsEqualAttribute(SBAttributeRegistryRef registry,
-    SBAttributeID attributeID, const void *first, const void *second)
+    const void *firstValue, const void *secondValue)
 {
-    SBAttributeValueEqualCallback equal = registry->_valueCallbacks.equal;
+    SBAttributeValueEqualFunc equalFunc = registry->_valueProtocol.equal;
+    SBBoolean isEqual;
 
-    if (equal) {
-        return equal(first, second);
+    if (equalFunc) {
+        isEqual = equalFunc(firstValue, secondValue);
+    } else {
+        isEqual = (memcmp(firstValue, secondValue, registry->valueSize) == 0);
     }
 
-    return SBAttributeItemIsEqualValue(attributeID, first, second);
+    return isEqual;
 }
 
 SB_INTERNAL const SBAttributeInfo *SBAttributeRegistryGetInfoReference(
     SBAttributeRegistryRef registry, SBAttributeID attributeID)
 {
-    return GetAttributeInfoForID(registry, attributeID);
+    const SBAttributeInfo *attributeInfo = NULL;
+
+    if (attributeID != SBAttributeIDNone && attributeID <= registry->count) {
+        attributeInfo = &registry->attributeInfos[attributeID - 1];
+    }
+
+    return attributeInfo;
 }
 
 SBAttributeRegistryRef SBAttributeRegistryCreate(const SBAttributeInfo *attributeInfos,
-    SBUInteger count, SBUInt8 valueSize, const SBAttributeValueCallbacks *valueCallbacks)
+    SBUInteger count, SBUInt8 valueSize, const SBAttributeValueProtocol *valueProtocol)
 {
     SBUInteger namesLength = CountCombinedNamesLength(attributeInfos, count);
     char *namesPointer;
@@ -150,30 +147,40 @@ SBAttributeRegistryRef SBAttributeRegistryCreate(const SBAttributeInfo *attribut
     attributeRegistry = AllocateAttributeRegistry(count, namesLength, &namesPointer);
 
     if (attributeRegistry) {
-        SBAttributeInfo *destination = attributeRegistry->attributeInfos;
-        SBUInteger index;
+        SBAttributeInfo *storedInfos = attributeRegistry->attributeInfos;
+        AttributeNameEntry *nameEntries = attributeRegistry->nameEntries;
+        SBUInteger attributeIndex;
 
-        for (index = 0; index < count; index++) {
-            destination[index].name = namesPointer;
-            destination[index].group = attributeInfos[index].group;
-            destination[index].scope = attributeInfos[index].scope;
+        for (attributeIndex = 0; attributeIndex < count; attributeIndex++) {
+            const SBAttributeInfo *sourceInfo = &attributeInfos[attributeIndex];
+            SBUInteger nameLength = strlen(sourceInfo->name);
 
-            strcpy(namesPointer, attributeInfos[index].name);
-            namesPointer += strlen(attributeInfos[index].name) + 1;
+            memcpy(namesPointer, sourceInfo->name, nameLength + 1);
+
+            storedInfos[attributeIndex].name = namesPointer;
+            storedInfos[attributeIndex].group = sourceInfo->group;
+            storedInfos[attributeIndex].scope = sourceInfo->scope;
+
+            nameEntries[attributeIndex].name = namesPointer;
+            nameEntries[attributeIndex].attributeID = attributeIndex + 1;
+
+            namesPointer += nameLength + 1;
         }
 
         attributeRegistry->count = count;
         attributeRegistry->valueSize = valueSize;
 
-        if (valueCallbacks) {
-            attributeRegistry->_valueCallbacks = *valueCallbacks;
+        if (valueProtocol) {
+            attributeRegistry->_valueProtocol = *valueProtocol;
         } else {
-            attributeRegistry->_valueCallbacks.equal = NULL;
-            attributeRegistry->_valueCallbacks.release = NULL;
-            attributeRegistry->_valueCallbacks.retain = NULL;
+            attributeRegistry->_valueProtocol.equal = NULL;
+            attributeRegistry->_valueProtocol.retain = NULL;
+            attributeRegistry->_valueProtocol.release = NULL;
         }
 
-        qsort(attributeRegistry->attributeInfos, count, sizeof(SBAttributeInfo), AttributeInfoComparison);
+        if (count > 0) {
+            qsort(nameEntries, count, sizeof(AttributeNameEntry), NameEntryComparison);
+        }
     }
 
     return attributeRegistry;
@@ -182,32 +189,40 @@ SBAttributeRegistryRef SBAttributeRegistryCreate(const SBAttributeInfo *attribut
 SBBoolean SBAttributeRegistryGetAttributeInfo(SBAttributeRegistryRef registry,
     SBAttributeID attributeID, SBAttributeInfo *attributeInfo)
 {
-    SBBoolean idExists = SBFalse;
+    SBBoolean isFound = SBFalse;
+    const SBAttributeInfo *storedInfo = SBAttributeRegistryGetInfoReference(registry, attributeID);
 
-    if (SBAttributeIDIsValid(attributeID)) {
-        SBUInteger index = SBAttributeIDGetIndex(attributeID);
-
-        *attributeInfo = registry->attributeInfos[index];
-        idExists = SBTrue;
+    if (storedInfo) {
+        *attributeInfo = *storedInfo;
+        isFound = SBTrue;
     }
 
-    return idExists;
+    return isFound;
 }
 
-SBAttributeID SBAttributeRegistryGetAttributeID(
-    SBAttributeRegistryRef registry, const char *name)
+SBAttributeID SBAttributeRegistryGetAttributeID(SBAttributeRegistryRef registry, const char *name)
 {
-    SBAttributeInfo *attributeInfo = bsearch(name, registry->attributeInfos, registry->count,
-        sizeof(SBAttributeInfo), AttributeNameComparison);
+    const AttributeNameEntry *nameEntries = registry->nameEntries;
+    SBUInteger lowIndex = 0;
+    SBUInteger highIndex = registry->count;
+    SBAttributeID attributeID = SBAttributeIDNone;
 
-    if (attributeInfo) {
-        SBUInteger index = attributeInfo - registry->attributeInfos;
-        SBUInt8 size = registry->valueSize;
+    /* Binary search over the entries, which are sorted by name */
+    while (lowIndex < highIndex) {
+        SBUInteger midIndex = lowIndex + (highIndex - lowIndex) / 2;
+        int comparison = strcmp(name, nameEntries[midIndex].name);
 
-        return SBAttributeIDMake(index, size);
+        if (comparison < 0) {
+            highIndex = midIndex;
+        } else if (comparison > 0) {
+            lowIndex = midIndex + 1;
+        } else {
+            attributeID = nameEntries[midIndex].attributeID;
+            break;
+        }
     }
 
-    return SBAttributeIDNone;
+    return attributeID;
 }
 
 SBAttributeRegistryRef SBAttributeRegistryRetain(SBAttributeRegistryRef registry)

@@ -12,15 +12,15 @@ struct SingleSubstFormat2_4
 {
   protected:
   HBUINT16      format;                 /* Format identifier--format = 2 */
-  typename Types::template OffsetTo<Coverage>
+  typename Types::template LOffsetTo<Coverage>
                 coverage;               /* Offset to Coverage table--from
                                          * beginning of Substitution table */
-  Array16Of<typename Types::HBGlyphID>
+  typename Types::template ArrayOf<typename Types::HBGlyphID>
                 substitute;             /* Array of substitute
                                          * GlyphIDs--ordered by Coverage Index */
 
   public:
-  DEFINE_SIZE_ARRAY (4 + Types::size, substitute);
+  DEFINE_SIZE_ARRAY (2 + Types::LOffset::static_size + Types::HBUINT::static_size, substitute);
 
   bool sanitize (hb_sanitize_context_t *c) const
   {
@@ -66,6 +66,7 @@ struct SingleSubstFormat2_4
 
     if (substitute.len > glyph_set.get_population () * 4)
     {
+      if (unlikely (!c->spend_budget (HB_BUDGET_1, glyph_set.get_population ()))) return;
       for (auto g : glyph_set)
       {
 	unsigned i = cov.get_coverage (g);
@@ -77,6 +78,7 @@ struct SingleSubstFormat2_4
       return;
     }
 
+    if (unlikely (!c->spend_budget (HB_BUDGET_1, substitute.len))) return;
     + hb_zip (cov, substitute)
     | hb_filter (glyph_set, hb_first)
     | hb_map (hb_second)

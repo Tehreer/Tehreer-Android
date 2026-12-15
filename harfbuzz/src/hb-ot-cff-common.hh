@@ -56,6 +56,14 @@ static inline const Type& StructAtOffsetOrNull (const void *P, int offset, hb_sa
   return obj;
 }
 
+/* Charstring work budget of one subset of the table in blob. */
+static inline int64_t
+get_subset_budget (const hb_blob_t *blob)
+{
+  return hb_max ((int64_t) HB_BUDGET_SUBSET_CFF,
+		 (int64_t) HB_BUDGET_SUBSET_CFF_PER_BYTE * blob->length);
+}
+
 
 struct code_pair_t
 {
@@ -183,13 +191,15 @@ struct FDArray : CFFIndex<COUNT>
 
 /* FDSelect */
 struct FDSelect0 {
-  bool sanitize (hb_sanitize_context_t *c, unsigned int fdcount) const
+  bool sanitize (hb_sanitize_context_t *c, unsigned int fdcount,
+                 unsigned int glyph_count = HB_CODEPOINT_INVALID) const
   {
     TRACE_SANITIZE (this);
     if (unlikely (!(c->check_struct (this))))
       return_trace (false);
     hb_barrier ();
-    if (unlikely (!c->check_array (fds, c->get_num_glyphs ())))
+    if (unlikely (!c->check_array (fds, glyph_count == HB_CODEPOINT_INVALID ?
+                                     c->get_num_glyphs () : glyph_count)))
       return_trace (false);
 
     return_trace (true);
@@ -232,7 +242,8 @@ struct FDSelect3_4
   size_t get_size () const
   { return hb_unsigned_add_saturate ((size_t) GID_TYPE::static_size * 2, ranges.get_size ()); }
 
-  bool sanitize (hb_sanitize_context_t *c, unsigned int fdcount) const
+  bool sanitize (hb_sanitize_context_t *c, unsigned int fdcount,
+                 unsigned int min_glyphs = HB_CODEPOINT_INVALID) const
   {
     TRACE_SANITIZE (this);
     if (unlikely (!(c->check_struct (this) &&
@@ -248,7 +259,10 @@ struct FDSelect3_4
 
     if (unlikely (!(sentinel().sanitize (c) &&
 		   hb_barrier () &&
-		   (sentinel() == c->get_num_glyphs ()))))
+                   sentinel() > ranges[nRanges () - 1].first &&
+                   sentinel() <= c->get_num_glyphs () &&
+                   sentinel() >= (min_glyphs == HB_CODEPOINT_INVALID ?
+                                  c->get_num_glyphs () : min_glyphs))))
       return_trace (false);
 
     return_trace (true);
@@ -274,7 +288,7 @@ struct FDSelect3_4
   {
     auto *range = hb_bsearch (glyph, &ranges[0], nRanges () - 1, sizeof (ranges[0]), _cmp_range);
     unsigned fd = range ? range->fd : ranges[nRanges () - 1].fd;
-    hb_codepoint_t end = range ? range[1].first : ranges[nRanges () - 1].first;
+    hb_codepoint_t end = range ? range[1].first : sentinel ();
     return {fd, end};
   }
 

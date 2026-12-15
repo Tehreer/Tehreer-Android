@@ -233,7 +233,7 @@ HB_WASM_API (bool_t, font_get_glyph_extents) (HB_WASM_EXEC_ENV
 HB_WASM_API (void, font_glyph_to_string) (HB_WASM_EXEC_ENV
 					  ptr_d(font_t, font),
 					  codepoint_t glyph,
-					  char *s, uint32_t size);
+					  ptr_d(char, s), uint32_t size);
 
 
 typedef struct
@@ -317,7 +317,7 @@ HB_WASM_API (bool_t, shape_with) (HB_WASM_EXEC_ENV
 				  ptr_d(buffer_t, buffer),
 				  ptr_d(const feature_t, features),
 				  uint32_t num_features,
-				  const char *shaper);
+				  ptr_d(const char, shaper));
 
 /* Implement these in your shaper. */
 
