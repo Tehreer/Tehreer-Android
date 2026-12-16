@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [master, develop]
+    branches: [main, develop]
     paths-ignore:
       - '*.md'
   pull_request:
