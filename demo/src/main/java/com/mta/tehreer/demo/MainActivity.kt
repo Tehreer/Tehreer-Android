@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023 Muhammad Tayyab Akram
+ * Copyright (C) 2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,62 +16,89 @@
 
 package com.mta.tehreer.demo
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
+import com.mta.tehreer.demo.screens.BidiScreen
+import com.mta.tehreer.demo.screens.GlyphInfoScreen
+import com.mta.tehreer.demo.screens.GlyphsScreen
+import com.mta.tehreer.demo.screens.HomeScreen
+import com.mta.tehreer.demo.screens.StyledTextScreen
+import com.mta.tehreer.demo.screens.LicensesScreen
+import com.mta.tehreer.demo.screens.ShapingScreen
+import com.mta.tehreer.demo.screens.ScrollableTextScreen
+import com.mta.tehreer.demo.screens.TypefaceInfoScreen
+import com.mta.tehreer.demo.screens.VariableFontsScreen
+import com.mta.tehreer.demo.ui.DemoTheme
 
-class MainActivity : AppCompatActivity() {
+/** The screens of the demo that the home screen lists. */
+enum class Destination(val title: String, val summary: String) {
+    Home("Tehreer Demo", ""),
+    Bidi("Bidirectional Algorithm", "Resolve embedding levels and visual runs"),
+    TypefaceInfo("Typeface Information", "Names and metrics of a loaded typeface"),
+    Glyphs("Typeface Glyphs", "Browse every glyph by its glyph ID"),
+    Shaping("OpenType Shaping", "Inspect glyph IDs, offsets and advances"),
+    StyledText("Styled Text", "Mixed-script text with tappable links"),
+    ScrollableText("Scrollable Text", "Long, colour-annotated text that scrolls"),
+    VariableFonts("Variable Fonts", "Axes, instances and colour palettes"),
+    Licenses("Open Source Licenses", "The libraries that Tehreer is built from")
+}
+
+/** The screen of one glyph of a font, which the glyph grid opens. */
+data class GlyphInfo(val fontId: String, val glyphId: Int)
+
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        enableEdgeToEdge()
 
-        val bidiAlgorithmButton = findViewById<Button>(R.id.button_bidi_algorithm)
-        bidiAlgorithmButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, BidiAlgorithmActivity::class.java)
-            startActivity(intent)
-        }
-
-        val typefaceInfoButton = findViewById<Button>(R.id.button_typeface_info)
-        typefaceInfoButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, TypefaceInfoActivity::class.java)
-            startActivity(intent)
-        }
-
-        val typefaceGlyphsButton = findViewById<Button>(R.id.button_typeface_glyphs)
-        typefaceGlyphsButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, TypefaceGlyphsActivity::class.java)
-            startActivity(intent)
-        }
-
-        val opentypeShapingButton = findViewById<Button>(R.id.button_opentype_shaping)
-        opentypeShapingButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, OpenTypeShapingActivity::class.java)
-            startActivity(intent)
-        }
-
-        val labelWidgetButton = findViewById<Button>(R.id.button_label_widget)
-        labelWidgetButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, LabelWidgetActivity::class.java)
-            startActivity(intent)
-        }
-
-        val textViewWidgetButton = findViewById<Button>(R.id.button_text_view_widget)
-        textViewWidgetButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, TextViewWidgetActivity::class.java)
-            startActivity(intent)
-        }
-
-        val variableFontsButton = findViewById<Button>(R.id.button_variable_fonts)
-        variableFontsButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, VariableFontsActivity::class.java)
-            startActivity(intent)
-        }
-
-        val openSourceLicensesButton = findViewById<Button>(R.id.button_open_source_licenses)
-        openSourceLicensesButton.setOnClickListener {
-            val intent = Intent(this@MainActivity, OpenSourceLicensesActivity::class.java)
-            startActivity(intent)
+        setContent {
+            DemoTheme {
+                DemoApp()
+            }
         }
     }
+}
+
+@Composable
+private fun DemoApp() {
+    val backStack = remember { mutableStateListOf<Any>(Destination.Home) }
+    val goBack: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = goBack,
+        entryProvider = { key ->
+            NavEntry(key) {
+                when (key) {
+                    is GlyphInfo -> GlyphInfoScreen(
+                        key,
+                        onGlyph = { backStack[backStack.lastIndex] = key.copy(glyphId = it) },
+                        onBack = goBack
+                    )
+                    is Destination -> when (key) {
+                    Destination.Home -> HomeScreen(onOpen = { backStack.add(it) })
+                    Destination.Bidi -> BidiScreen(onBack = goBack)
+                    Destination.TypefaceInfo -> TypefaceInfoScreen(onBack = goBack)
+                    Destination.Glyphs -> GlyphsScreen(
+                        onOpenGlyph = { font, glyphId -> backStack.add(GlyphInfo(font.id, glyphId)) },
+                        onBack = goBack
+                    )
+                    Destination.Shaping -> ShapingScreen(onBack = goBack)
+                    Destination.StyledText -> StyledTextScreen(onBack = goBack)
+                    Destination.ScrollableText -> ScrollableTextScreen(onBack = goBack)
+                    Destination.VariableFonts -> VariableFontsScreen(onBack = goBack)
+                    Destination.Licenses -> LicensesScreen(onBack = goBack)
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    )
 }

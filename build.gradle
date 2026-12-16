@@ -3,7 +3,7 @@
 buildscript {
     ext {
         kotlinVersion = "2.4.10"
-        composeVersion = "1.11.4"
+        composeVersion = "1.13.1"
     }
 
     repositories {
