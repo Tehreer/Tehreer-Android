@@ -1,0 +1,39 @@
+Tehreer Android
+Copyright 2016-2026 Muhammad Tayyab Akram
+
+This product includes software developed by Muhammad Tayyab Akram
+(https://github.com/Tehreer).
+
+This product includes Tehreer Core, which is in the tehreer-core directory.
+Its own notices are in tehreer-core/NOTICE.
+
+This product is built with the following third-party software, which is
+included in the repository and linked into the library. Each component remains
+under its own license.
+
+FreeType
+  Copyright The FreeType Project (https://freetype.org)
+  Licensed under the FreeType License or the GNU General Public License,
+  version 2. See freetype/LICENSE.TXT.
+
+HarfBuzz
+  Copyright Google, Inc. and other HarfBuzz contributors
+  (https://github.com/harfbuzz/harfbuzz)
+  Licensed under the "Old MIT" license. See harfbuzz/COPYING.
+
+SheenBidi
+  Copyright Muhammad Tayyab Akram (https://github.com/Tehreer/SheenBidi)
+  Licensed under the Apache License, Version 2.0. See sheenbidi/LICENSE.
+
+libunibreak
+  Copyright Wu Yongwei, Tom Hacohen, Petr Filipsky and Andreas Roever
+  (https://github.com/adah1972/libunibreak)
+  Licensed under the libunibreak license, a zlib-style license. See
+  unibreak/LICENCE.
+
+The demo app and the tests also include fonts that are not part of the
+library. Each font remains under its own license, which is listed in
+demo/src/main/assets/OpenSourceLicenses.html:
+
+  AlQalam Taj Nastaleeq, Mehr Nastaliq Web, Nafees Web Naskh, Noorehuda,
+  Rocher Color, Decovar, League Mono and Sudo.
