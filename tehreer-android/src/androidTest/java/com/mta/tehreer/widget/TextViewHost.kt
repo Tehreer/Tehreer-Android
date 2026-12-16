@@ -138,19 +138,26 @@ internal class TextViewHost(
         view.layout(0, 0, width, height)
     }
 
-    /** Shows [text] and waits until its lines are on screen. */
+    /**
+     * Shows [text] and waits until its lines are on screen. The frame of the text that was shown
+     * before is not taken for them, as it is still there until the new one is laid out.
+     */
     fun show(text: Spanned) {
+        val previousFrame = onMain { view.composedFrame }
+
         onMain { view.spanned = text }
-        awaitLines()
+        awaitLines(previousFrame)
     }
 
-    fun awaitLines() {
+    fun awaitLines(previousFrame: Any? = null) {
         val deadline = SystemClock.uptimeMillis() + 20_000
 
         while (SystemClock.uptimeMillis() < deadline) {
             val isReady = onMain {
                 relayout()
-                view.composedFrame != null && lineViews().isNotEmpty()
+                val frame = view.composedFrame
+
+                frame != null && frame !== previousFrame && lineViews().isNotEmpty()
             }
 
             if (isReady) {

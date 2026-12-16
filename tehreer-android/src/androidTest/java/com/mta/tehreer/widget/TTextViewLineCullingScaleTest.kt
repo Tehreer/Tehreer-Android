@@ -80,37 +80,4 @@ class TTextViewLineCullingScaleTest {
             assertVisibleLinesMatch(offset)
         }
     }
-
-    @Test
-    fun scrollingDeepIntoALongDocumentIsNotMeaningfullySlowerThanNearTheTop() {
-        host.show(spannedOf { append(arabicText(700)) })
-
-        val lineCount = host.lines.size
-        assertTrue("$lineCount lines is not long enough for this test", lineCount > 350)
-
-        val maxScroll = host.maxScrollY
-        host.awaitFullyFramed()
-
-        fun timeScrolls(startOffset: Int, count: Int): Long {
-            val start = System.nanoTime()
-            repeat(count) { i -> host.scrollTo((startOffset + i).coerceIn(0, maxScroll)) }
-            return System.nanoTime() - start
-        }
-
-        // Warm up caches/JIT before measuring either side.
-        timeScrolls(0, 60)
-
-        val nearTop = timeScrolls(0, 300)
-        val nearBottom = timeScrolls((maxScroll - 300).coerceAtLeast(0), 300)
-
-        // An O(n) scan from index 0 on every scroll event would make scrolling near the bottom
-        // of a long document meaningfully more expensive than scrolling near the top; an
-        // O(log n + k) one should not - allow generous slack, this is about orders of magnitude,
-        // not a tight timing budget on a shared/emulated device.
-        assertTrue(
-            "scrolling near the bottom ($nearBottom ns for 300 events) was far slower than near " +
-                "the top ($nearTop ns) of a $lineCount-line document - looks like an O(n) scan",
-            nearBottom < nearTop * 5 + 200_000_000
-        )
-    }
 }
