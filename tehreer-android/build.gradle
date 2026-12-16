@@ -29,14 +29,17 @@ ext {
 
     scmConnection = 'scm:git:github.com/Tehreer/Tehreer-Android.git'
     scmDeveloperConnection = 'scm:git:ssh://github.com/Tehreer/Tehreer-Android.git'
-    scmUrl = 'https://github.com/Tehreer/Tehreer-Android/tree/master'
+    scmUrl = 'https://github.com/Tehreer/Tehreer-Android/tree/main'
 
     mavenName = 'sonatype'
     mavenUrl = 'https://oss.sonatype.org/service/local/staging/deploy/maven2/'
 }
 
 Properties properties = new Properties()
-properties.load(project.rootProject.file('local.properties').newDataInputStream())
+File localProperties = project.rootProject.file('local.properties')
+if (localProperties.exists()) {
+    localProperties.withInputStream { properties.load(it) }
+}
 
 ext['signing.keyId'] = properties.getProperty('signing.keyId')
 ext['signing.password'] = properties.getProperty('signing.password')
