@@ -44,14 +44,26 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: '3.4'
           bundler-cache: true
 
-      - name: Install NDK and CMake
+      # CMake picks the launchers up from the environment. The cache is saved on every run under a new key and
+      # restored from the latest one, so that only the sources that changed are compiled again.
+      - name: Set up ccache
         run: |
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "ndk;28.2.13676358" "cmake;3.22.1"
+          sudo apt-get install -y --no-install-recommends ccache
+          ccache --set-config=max_size=500M
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-
 
       - name: Build and Test
         uses: reactivecircus/android-emulator-runner@v2
