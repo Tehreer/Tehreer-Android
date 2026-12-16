@@ -41,10 +41,10 @@ internal class StyledTextManager {
         get() = resolver.typesetter
 
     fun setupProperties(properties: TextProperties) {
-        val typesetter = getUpdatedTypesetter(properties)
+        val typesetter = properties.source.createTypesetter()
 
-        properties.updateFrameResolver(resolver)
-        properties.updateRenderer(renderer)
+        properties.frame.apply(resolver)
+        properties.renderer.apply(renderer)
 
         resolver.typesetter = typesetter
         resolver.fitsHorizontally = true
@@ -91,16 +91,6 @@ internal class StyledTextManager {
             ceil(resolvedFrame.width).toInt(),
             ceil(resolvedFrame.height).toInt()
         )
-    }
-
-    private fun getUpdatedTypesetter(properties: TextProperties): Typesetter? {
-        return when (val src = properties.textSource()) {
-            is TextSource.None -> null
-            is TextSource.TypesetterSource -> src.typesetter
-            is TextSource.SpannedSource -> {
-                Typesetter(src.spanned, src.defaultSpans)
-            }
-        }
     }
 
     private fun updateTextFrame(containerWidth: Float, containerHeight: Float) {

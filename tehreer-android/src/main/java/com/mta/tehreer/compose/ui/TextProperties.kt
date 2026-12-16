@@ -18,10 +18,9 @@ package com.mta.tehreer.compose.ui
 
 import android.text.Spanned
 import android.text.SpannedString
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.DrawStyle
+import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.StrokeCap
 import com.mta.tehreer.graphics.StrokeJoin
 import com.mta.tehreer.graphics.Typeface
@@ -33,66 +32,71 @@ import com.mta.tehreer.layout.Typesetter
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
 
+/*
+ * What [StyledText] and [ScrollableText] have in common: where the text comes from, how its frame
+ * is resolved and how it is drawn.
+ */
+
+/** Where the text of a text composable comes from. */
 internal sealed class TextSource {
+    /** There is nothing to show. */
     object None : TextSource()
+
+    /** A spanned text with the spans that apply where it has none of its own. */
     data class SpannedSource(val spanned: Spanned, val defaultSpans: List<Any>) : TextSource()
+
+    /** A typesetter that is made by the caller and stays owned by it. */
     data class TypesetterSource(val typesetter: Typesetter) : TextSource()
-}
 
-internal data class TextProperties(
-    var string: String? = null,
-    var spanned: Spanned? = null,
-    var typesetter: Typesetter? = null,
-    var typeface: Typeface? = null,
-    var textSize: Float = 16f,
-    var textAlignment: TextAlignment = TextAlignment.LEADING,
-    var textColor: Color = Color.Black,
-    var truncationMode: BreakMode = BreakMode.LINE,
-    var truncationPlace: TruncationPlace = TruncationPlace.END,
-    var isTruncationEnabled: Boolean = false,
-    var isJustificationEnabled: Boolean = false,
-    var justificationLevel: Float = 1.0f,
-    var maxLines: Int? = null,
-    var extraLineSpacing: Float = 0f,
-    var lineHeightMultiplier: Float = 1.0f,
-    var separatorColor: Color? = null,
-    var drawStyle: DrawStyle = DrawStyle.FILL,
-    var strokeColor: Color = Color.Black,
-    var strokeRadius: Float = 0.5f,
-    var strokeCap: StrokeCap = StrokeCap.BUTT,
-    var strokeJoin: StrokeJoin = StrokeJoin.ROUND,
-    var strokeMiter: Float = 1f
-) {
-    fun textSource(): TextSource {
-        typesetter?.let { return TextSource.TypesetterSource(it) }
-
-        val typeface = typeface ?: return TextSource.None
-
-        spanned?.let { s ->
-            if (s.isNotEmpty()) {
-                val defaults = listOf(
-                    TypefaceSpan(typeface) as Any,
-                    TypeSizeSpan(textSize)
-                )
-                return TextSource.SpannedSource(s, defaults)
-            }
+    /** Makes the typesetter of the source, or `null` if there is nothing to show. */
+    fun createTypesetter(): Typesetter? {
+        return when (this) {
+            is None -> null
+            is TypesetterSource -> typesetter
+            is SpannedSource -> Typesetter(spanned, defaultSpans)
         }
-
-        string?.let { s ->
-            if (s.isNotEmpty()) {
-                val defaults = listOf(
-                    TypefaceSpan(typeface) as Any,
-                    TypeSizeSpan(textSize)
-                )
-                return TextSource.SpannedSource(SpannedString(s), defaults)
-            }
-        }
-
-        return TextSource.None
     }
 
-    fun updateFrameResolver(resolver: FrameResolver) {
-        resolver.typesetter = typesetter
+    companion object {
+        /**
+         * Picks the source from what a caller gave: a typesetter wins, else a spanned text or a
+         * string with the typeface and the size as defaults. Without a typeface there is nothing
+         * to show.
+         */
+        fun of(
+            string: String?,
+            spanned: Spanned?,
+            typesetter: Typesetter?,
+            typeface: Typeface?,
+            textSizePx: Float
+        ): TextSource {
+            if (typesetter != null) {
+                return TypesetterSource(typesetter)
+            }
+
+            val text = spanned ?: string?.let { SpannedString(it) }
+            if (typeface == null || text.isNullOrEmpty()) {
+                return None
+            }
+
+            return SpannedSource(text, listOf(TypefaceSpan(typeface), TypeSizeSpan(textSizePx)))
+        }
+    }
+}
+
+/** The settings that decide the lines of a frame, in the units that [FrameResolver] has. */
+internal data class FrameSettings(
+    val textAlignment: TextAlignment = TextAlignment.LEADING,
+    val truncationMode: BreakMode = BreakMode.LINE,
+    val truncationPlace: TruncationPlace = TruncationPlace.END,
+    val isTruncationEnabled: Boolean = false,
+    val isJustificationEnabled: Boolean = false,
+    val justificationLevel: Float = 1.0f,
+    val maxLines: Int? = null,
+    val extraLineSpacing: Float = 0.0f,
+    val lineHeightMultiplier: Float = 1.0f
+) {
+    fun apply(resolver: FrameResolver) {
         resolver.textAlignment = textAlignment
         resolver.truncationMode = truncationMode
         resolver.truncationPlace = truncationPlace
@@ -103,14 +107,32 @@ internal data class TextProperties(
         resolver.extraLineSpacing = extraLineSpacing
         resolver.lineHeightMultiplier = lineHeightMultiplier
     }
+}
 
-    fun updateRenderer(renderer: Renderer) {
+/** The settings that decide how the glyphs are drawn. The colors are in ARGB. */
+internal data class RendererSettings(
+    val textColor: Int,
+    val drawStyle: DrawStyle = DrawStyle.FILL,
+    val strokeColor: Int = 0xFF000000.toInt(),
+    val strokeRadius: Float = 0.5f,
+    val strokeCap: StrokeCap = StrokeCap.BUTT,
+    val strokeJoin: StrokeJoin = StrokeJoin.ROUND,
+    val strokeMiter: Float = 1.0f
+) {
+    fun apply(renderer: Renderer) {
+        renderer.foregroundColor = textColor
         renderer.drawStyle = drawStyle
-        renderer.foregroundColor = textColor.toArgb()
-        renderer.strokeColor = strokeColor.toArgb()
+        renderer.strokeColor = strokeColor
         renderer.strokeRadius = strokeRadius
         renderer.strokeCap = strokeCap
         renderer.strokeJoin = strokeJoin
         renderer.strokeMiter = strokeMiter
     }
 }
+
+/** Everything that a text composable shows and draws with. */
+internal data class TextProperties(
+    val source: TextSource,
+    val frame: FrameSettings,
+    val renderer: RendererSettings
+)

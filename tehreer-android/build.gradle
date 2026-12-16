@@ -8,7 +8,7 @@ plugins {
 
 ext {
     kotlinVersion = "2.4.10"
-    composeVersion = "1.11.4"
+    composeVersion = "1.13.1"
 
     publishedGroupId = 'com.github.mta452'
     publishedArtifactId = 'tehreer-android'
@@ -52,7 +52,11 @@ android {
     namespace = 'com.mta.tehreer'
     ndkVersion = '28.2.13676358'
 
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     buildFeatures {
         compose = true
