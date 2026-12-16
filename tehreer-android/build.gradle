@@ -53,7 +53,7 @@ version = libraryVersion
 
 android {
     namespace = 'com.mta.tehreer'
-    ndkVersion = '28.2.13676358'
+    ndkVersion = '30.0.16248370'
 
     compileSdk {
         version = release(37) {
@@ -98,7 +98,7 @@ android {
             externalNativeBuild {
                 cmake {
                     path 'src/androidTest/jni/CMakeLists.txt'
-                    version '3.22.1'
+                    version '3.31.5'
                 }
             }
         }
@@ -106,7 +106,7 @@ android {
             externalNativeBuild {
                 cmake {
                     path 'src/main/jni/CMakeLists.txt'
-                    version '3.22.1'
+                    version '3.31.5'
                 }
             }
         }
