@@ -1,8 +1,6 @@
 # Tehreer-Android
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Maven Central](https://img.shields.io/maven-central/v/com.github.mta452/tehreer-android.svg)](http://search.maven.org/#search%7Cga%7C1%7Cg%3A%22com.github.mta452%22%20AND%20a%3A%22tehreer-android%22)
-[![Continuous Integration](https://github.com/Tehreer/Tehreer-Android/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Tehreer/Tehreer-Android)
-[![Codecov](https://codecov.io/gh/Tehreer/Tehreer-Android/branch/develop/graph/badge.svg)](https://codecov.io/gh/Tehreer/Tehreer-Android)
+[![Build](https://github.com/Tehreer/Tehreer-Android/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Tehreer/Tehreer-Android/actions/workflows/ci.yml)
 
 Tehreer is a library which gives full control over following text related technologies.
 
@@ -14,28 +12,66 @@ Tehreer is a library which gives full control over following text related techno
 It is a wrapper over C libraries, [FreeType](https://www.freetype.org), [SheenBidi](https://github.com/Tehreer/SheenBidi) and [HarfBuzz](https://github.com/harfbuzz/harfbuzz). So a part of the library has been written in JNI in order to access the functionality of said libraries.
 
 ## Screenshots
-<img src="./screenshots/001.png" width="170"> <img src="./screenshots/002.png" width="170"> <img src="./screenshots/003.png" width="170"> <img src="./screenshots/004.png" width="170"> <img src="./screenshots/005.png" width="170"> <img src="./screenshots/006.png" width="170"> <img src="./screenshots/007.png" width="170">
+<img src="./screenshots/001.png" width="170"> <img src="./screenshots/002.png" width="170"> <img src="./screenshots/003.png" width="170"> <img src="./screenshots/004.png" width="170"> <img src="./screenshots/005.png" width="170"> <img src="./screenshots/006.png" width="170"> <img src="./screenshots/007.png" width="170"> <img src="./screenshots/008.png" width="170">
+
+## Requirements
+* Android 6.0 (API level 23) or higher
+* Jetpack Compose 1.13 or higher, only if you use the Compose components
 
 ## Installation
-If you are building with Gradle, simply add the following line to the `dependencies` section of your `build.gradle` file:
+This version has not been published yet, so the library has to be built from source. The repository uses a Git submodule for the core, so clone it recursively:
+
+```
+git clone --recursive https://github.com/Tehreer/Tehreer-Android.git
+```
+
+To build it you need JDK 21, the Android SDK, NDK `28.2.13676358` and CMake `3.22.1`. Open the project in Android Studio, or point Gradle at your SDK with the `ANDROID_HOME` environment variable (or a `sdk.dir` line in `local.properties`) and run:
+
+```
+./gradlew :tehreer-android:assembleRelease
+```
+
+Then add the `tehreer-android` module to your app, for example by including it in your `settings.gradle` and adding the following line to the `dependencies` section of your `build.gradle` file:
 
 ```groovy
-implementation 'com.github.mta452:tehreer-android:3.0'
+implementation project(':tehreer-android')
 ```
 
-## Proguard
-```
--keepclassmembers, includedescriptorclasses class * {
-    native <methods>;
-}
+## Usage
+Load a font file, take its typeface and show text with the Compose components. They shape the text with OpenType and break it into lines with the Unicode algorithms, so complex scripts such as Arabic and Urdu just work.
+
+```kotlin
+val context = LocalContext.current
+val typeface = remember { FontFile(context.assets, "fonts/MyFont.ttf").typefaces.first() }
+
+// Text that is as large as its lines.
+StyledText(
+    text = "زبان کو مختلف علامتوں اور رموز کے ذریعے لکھنے کو تحریر کہتے ہیں۔",
+    typeface = typeface,
+    textSize = 24.sp
+)
+
+// Long text that scrolls and lays out only the lines that are on the screen.
+ScrollableText(
+    modifier = Modifier.fillMaxSize(),
+    text = longText,
+    typeface = typeface,
+    textSize = 24.sp
+)
 ```
 
-## API Reference
-The [Javadocs](https://tehreer.github.io/Tehreer-Android/apidocs/) are available for online browsing. The Javadocs are also bundled as source Jars with each distribution for consumption in the IDE.
+`StyledText` and `ScrollableText` also take a `Spanned` or a `Typesetter`, so you can use the colors, links and sizes of your own spans, or lay out the text yourself with `Typesetter` and `ComposedFrame`.
+
+## Demo
+The `demo` module is a Compose app with Material 3 that shows the bidirectional algorithm, typeface information and glyphs, OpenType shaping, styled and scrollable text, and variable fonts with their color palettes. Run it with:
+
+```
+./gradlew :demo:installDebug
+```
 
 ## License
 ```
-Copyright (C) 2016-2023 Muhammad Tayyab Akram
+Copyright (C) 2016-2026 Muhammad Tayyab Akram
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
