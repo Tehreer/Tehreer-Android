@@ -45,6 +45,23 @@ class BidiMirrorLocatorTest {
     }
 
     @Test
+    fun testFinalizeWithoutLine() {
+        // Given
+        repeat(16) {
+            BidiMirrorLocator()
+        }
+
+        // When
+        repeat(4) {
+            System.gc()
+            System.runFinalization()
+        }
+
+        // Then
+        // The process must survive the finalization of the locators that never loaded a line.
+    }
+
+    @Test
     fun testNextPair() {
         subject.loadLine(bidiLine)
 

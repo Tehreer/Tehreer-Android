@@ -35,11 +35,11 @@ internal class BidiMirrorLocator {
 
     @Suppress("unused")
     protected fun finalize() {
-        nDispose(nativeMirrorLocator)
+        nDispose(nativeMirrorLocator, loadedLine != null)
     }
 
     private external fun nCreate(): Long
-    private external fun nDispose(nativeMirrorLocator: Long)
+    private external fun nDispose(nativeMirrorLocator: Long, hasLine: Boolean)
 
     private external fun nLoadLine(nativeMirrorLocator: Long, nativeLine: Long, nativeBuffer: Long)
     private external fun nGetNextPair(nativeMirrorLocator: Long): BidiPair?

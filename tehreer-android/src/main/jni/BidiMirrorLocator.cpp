@@ -15,9 +15,11 @@
  */
 
 extern "C" {
+#include <SheenBidi/SBAlgorithm.h>
 #include <SheenBidi/SBCodepointSequence.h>
 #include <SheenBidi/SBLine.h>
 #include <SheenBidi/SBMirrorLocator.h>
+#include <SheenBidi/SBParagraph.h>
 }
 
 #include <jni.h>
@@ -34,10 +36,41 @@ static jlong create(JNIEnv *env, jobject obj)
     return reinterpret_cast<jlong>(mirrorLocator);
 }
 
-static void dispose(JNIEnv *env, jobject obj, jlong locatorHandle)
+/**
+ * Loads a line of a single character into the locator.
+ *
+ * Releasing a locator that has never loaded a line crashes in SheenBidi, because its finalizer releases a null line.
+ * Giving the locator a real line before it is released avoids that crash. See
+ * https://github.com/Tehreer/SheenBidi/issues/64, and remove this workaround once SheenBidi has the fix.
+ */
+static void loadPlaceholderLine(SBMirrorLocatorRef mirrorLocator)
+{
+    static const char placeholder[] = "a";
+
+    SBCodepointSequence sequence = { SBStringEncodingUTF8, (void *)placeholder, 1 };
+    SBAlgorithmRef bidiAlgorithm = SBAlgorithmCreate(&sequence);
+    SBParagraphRef bidiParagraph = SBAlgorithmCreateParagraph(bidiAlgorithm, 0, 1, SBLevelDefaultLTR);
+    SBLineRef bidiLine = SBParagraphCreateLine(bidiParagraph, 0, 1);
+
+    SBMirrorLocatorLoadLine(mirrorLocator, bidiLine, placeholder);
+
+    SBLineRelease(bidiLine);
+    SBParagraphRelease(bidiParagraph);
+    SBAlgorithmRelease(bidiAlgorithm);
+}
+
+static void dispose(JNIEnv *env, jobject obj, jlong locatorHandle, jboolean hasLine)
 {
     auto mirrorLocator = reinterpret_cast<SBMirrorLocatorRef>(locatorHandle);
-    SBMirrorLocatorRelease(mirrorLocator);
+
+    /* The finalizer can run on a locator whose constructor has not stored its handle. */
+    if (mirrorLocator) {
+        if (!hasLine) {
+            loadPlaceholderLine(mirrorLocator);
+        }
+
+        SBMirrorLocatorRelease(mirrorLocator);
+    }
 }
 
 static void loadLine(JNIEnv *env, jobject obj, jlong locatorHandle, jlong lineHandle, jlong bufferHandle)
@@ -68,7 +101,7 @@ static jobject getNextPair(JNIEnv *env, jobject obj, jlong locatorHandle)
 
 static JNINativeMethod JNI_METHODS[] = {
     { "nCreate", "()J", (void *)create },
-    { "nDispose", "(J)V", (void *)dispose },
+    { "nDispose", "(JZ)V", (void *)dispose },
     { "nLoadLine", "(JJJ)V", (void *)loadLine },
     { "nGetNextPair", "(J)Lcom/mta/tehreer/unicode/BidiPair;", (void *)getNextPair },
 };
