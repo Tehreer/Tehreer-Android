@@ -2,14 +2,14 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Build](https://github.com/Tehreer/Tehreer-Android/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Tehreer/Tehreer-Android/actions/workflows/ci.yml)
 
-Tehreer is a library which gives full control over following text related technologies.
+Tehreer-Android is a text engine for Android that gives you full control over text, from the font file to the glyphs on the screen, with components for Jetpack Compose.
 
-* Bidirectional Algorithm
-* OpenType Shaping Engine
-* Text Typesetting
-* Text / Glyph Rendering
+* Font loading, with variable fonts, color palettes and bitmap strikes
+* OpenType shaping and the Unicode Bidirectional Algorithm, so Arabic, Urdu Nastaliq and Latin can share a paragraph
+* Typesetting of attributed text into lines and frames, with Unicode line breaking
+* Text and glyph rendering through a shared glyph cache
 
-It is a wrapper over C libraries, [FreeType](https://www.freetype.org), [SheenBidi](https://github.com/Tehreer/SheenBidi) and [HarfBuzz](https://github.com/harfbuzz/harfbuzz). So a part of the library has been written in JNI in order to access the functionality of said libraries.
+It is built on [Tehreer Core](https://github.com/Tehreer/Tehreer-Core), a portable text engine written in plain C that runs the same way on every major operating system. The library reaches Core through JNI, which is where the work is done, and adds the Kotlin API and the Compose components. Core itself stands on [FreeType](https://www.freetype.org), [HarfBuzz](https://github.com/harfbuzz/harfbuzz), [SheenBidi](https://github.com/Tehreer/SheenBidi) and [libunibreak](https://github.com/adah1972/libunibreak).
 
 ## Screenshots
 <img src="./screenshots/001.png" width="170"> <img src="./screenshots/002.png" width="170"> <img src="./screenshots/003.png" width="170"> <img src="./screenshots/004.png" width="170"> <img src="./screenshots/005.png" width="170"> <img src="./screenshots/006.png" width="170"> <img src="./screenshots/007.png" width="170"> <img src="./screenshots/008.png" width="170">
@@ -25,7 +25,7 @@ This version has not been published yet, so the library has to be built from sou
 git clone --recursive https://github.com/Tehreer/Tehreer-Android.git
 ```
 
-To build it you need JDK 21, the Android SDK, NDK `28.2.13676358` and CMake `3.22.1`. Open the project in Android Studio, or point Gradle at your SDK with the `ANDROID_HOME` environment variable (or a `sdk.dir` line in `local.properties`) and run:
+To build it you need JDK 21, the Android SDK, NDK `30.0.16248370` and CMake `3.31.5`. Open the project in Android Studio, or point Gradle at your SDK with the `ANDROID_HOME` environment variable (or a `sdk.dir` line in `local.properties`) and run:
 
 ```
 ./gradlew :tehreer-android:assembleRelease
