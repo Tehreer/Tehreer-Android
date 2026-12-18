@@ -312,10 +312,9 @@ class TTextViewFrameTimeTest {
         onMain { (span.view as FlexibleView).contentHeight = 400 }
 
         Thread { repeat(5) { span.requestResize() } }.start()
+        // It is kept out of sight until the frame that has its height is in place. Seeing it hidden is the
+        // check, as the frame may already be in place again by the time the next line would look.
         host.awaitUntil("the resize is seen") { span.view!!.visibility == View.INVISIBLE }
-
-        // It is kept out of sight until the frame that has its height is in place.
-        assertEquals(View.INVISIBLE, onMain { span.view!!.visibility })
 
         host.awaitUntil("the frame has the new height") {
             span.view?.visibility == View.VISIBLE && rectOf(span).height() == 400
