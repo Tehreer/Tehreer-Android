@@ -22,15 +22,16 @@ import android.text.style.ReplacementSpan
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.ComposedLine
 import com.mta.tehreer.layout.GlyphRun
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.TextReplacement
+import com.mta.tehreer.layout.ViewAttachment
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Works out where a span is inside a composed frame, in the frame's own coordinates.
  *
- * A replacement span (an inline image, say) gets the box of the run that stands for it. Any other
- * span gets one rect per line it covers, following the convention of a text selection: a span that
+ * A replacement span or a text replacement (an inline image, say) gets the box of the run that
+ * stands for it. Any other span gets one rect per line it covers, following the convention of a text selection: a span that
  * wraps continues to the edge of the frame on the line where it breaks, and starts at the edge of
  * the frame on the line where it resumes. Runs are stored in visual order, so nothing here depends
  * on the writing direction.
@@ -44,7 +45,7 @@ internal fun computeSpanRects(frame: ComposedFrame, source: Spanned, span: Any):
         return emptyList()
     }
 
-    if (span !is ReplacementSpan) {
+    if (span !is ReplacementSpan && span !is TextReplacement) {
         return computeSelectionRects(frame, spanStart, spanEnd)
     }
 
@@ -68,7 +69,7 @@ internal fun computeSpanRects(frame: ComposedFrame, source: Spanned, span: Any):
 
         for (run in line.runs) {
             if (run.startIndex < endIndex && run.endIndex > startIndex) {
-                if (span is ViewSpan) {
+                if (span is ViewAttachment) {
                     rects.add(computeViewRect(frame, line, run, span))
                     continue
                 }
@@ -155,16 +156,16 @@ internal fun computeSelectionRects(frame: ComposedFrame, rangeStart: Int, rangeE
 }
 
 /**
- * The rect of the view of [span], in the coordinates of the container: the box of its [run], which
+ * The rect of the view of [attachment], in the coordinates of the container: the box of its [run], which
  * is on the [line], without the margins of a block, and as wide as the frame.
  */
-internal fun computeViewRect(frame: ComposedFrame, line: ComposedLine, run: GlyphRun, span: ViewSpan): RectF {
+internal fun computeViewRect(frame: ComposedFrame, line: ComposedLine, run: GlyphRun, attachment: ViewAttachment): RectF {
     val baseline = line.originY + run.originY
     val top = baseline - run.ascent
     val bottom = baseline + run.descent
 
-    if (span.isBlock) {
-        val margins = span.margins
+    if (attachment.isBlock) {
+        val margins = attachment.margins
 
         return RectF(
             0.0f, top + margins.top.coerceAtLeast(0),

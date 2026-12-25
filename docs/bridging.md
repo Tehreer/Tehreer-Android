@@ -71,7 +71,7 @@ Calls from C++ into Java dominate the cost of drawing. In callbacks that run per
 
 ## State the wrapper may keep
 
-Only what Core cannot give back: the Kotlin object of a Core pointer (`Typeface`s in `TypefaceManager` and in a typesetter, `ReplacementHolder`s by the handle of their replacement), the source `Spanned` of a typesetter, the `GlyphCache` object of a renderer, and the `Paint`. Everything else is asked from Core each time.
+Only what Core cannot give back: the Kotlin object of a Core pointer (`Typeface`s in `TypefaceManager` and in a typesetter, `ReplacementHolder`s by the handle of their replacement), the source `Spanned` and the default attributes of a typesetter, the `GlyphCache` object of a renderer, and the `Paint`. Everything else is asked from Core each time.
 
 ## Gotchas
 

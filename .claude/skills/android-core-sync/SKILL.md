@@ -21,7 +21,7 @@ Repo rules (principles, style, build, tests, commits) are in `AGENTS.md`; wrappe
    ```bash
    ./gradlew :tehreer-android:assembleDebug :tehreer-android:assembleAndroidTest :demo:assembleDebug
    ```
-5. **Check what the compiler cannot.** Kotlin mirrors numbers of Core, which compile even when they are wrong: `AttributeType` in `Typesetter.kt` (`TRAttribute.h`), the packing of `toBits` in `Typesetter.cpp`, the `value` or `ordinal` of the enums that are passed to natives, and the attributes that have to be read back (`makeSpans`).
+5. **Check what the compiler cannot.** Kotlin mirrors numbers of Core, which compile even when they are wrong: `AttributeType` in `NativeAttributes.kt` (`TRAttribute.h`), the packing of `toBits` and `makeAttribute` in `Typesetter.cpp`, the `value` or `ordinal` of the enums that are passed to natives, and the attributes that have to be read back (`Typesetter.makeAttribute`).
 6. **Coverage check.** List the `TR_PUBLIC` functions that no native calls (bash or zsh, from the repo root):
    ```bash
    for f in tehreer-core/Headers/Tehreer/TR*.h; do grep TR_PUBLIC $f | grep -oE 'TR[A-Za-z0-9]+\(' | tr -d '(' | sort -u | while read fn; do grep -rqw $fn tehreer-android/src/main/jni || echo "$(basename $f .h): $fn"; done; done

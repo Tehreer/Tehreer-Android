@@ -18,6 +18,15 @@
 #define _TEHREER__TYPESETTER_H
 
 #include <jni.h>
+#include <vector>
+
+#include <Tehreer/TRAttribute.h>
+
+/* Makes the attribute of a type from the 64 bits of its value, as Kotlin hands them over. */
+TRAttribute makeAttribute(TRAttributeType type, jlong bits);
+
+/* Makes the attributes of the types and the bits of their values. */
+std::vector<TRAttribute> readAttributes(JNIEnv *env, jintArray types, jlongArray values);
 
 jint register_com_mta_tehreer_layout_Typesetter(JNIEnv *env);
 

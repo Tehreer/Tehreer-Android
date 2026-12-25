@@ -39,10 +39,11 @@ import java.util.IdentityHashMap
 internal class SpannedConverter(
     private val text: MutableTypesetter,
     private val spanned: Spanned,
-    private val defaultSpans: List<Any>
+    private val defaultAttributes: List<Attribute>
 ) {
     fun convert() {
-        setRunAttributes(RunStyle.initial(defaultSpans))
+        setRunAttributes(RunStyle.initial(defaultAttributes))
+        setReplacementAttributes()
         setColorAttributes()
         setDecorationAttributes()
         setShapingAttributes()
@@ -63,14 +64,22 @@ internal class SpannedConverter(
                 val typeface = style.typeface
                 require(typeface != null) { "No typeface is specified for range [$start, $end)" }
 
-                text.putTypeface(start, end, typeface)
-                text.putTypeSize(start, end, style.typeSize)
-                text.putScaleX(start, end, style.scaleX)
-                text.putBaselineOffset(start, end, style.baselineShift)
+                if (style.hasTypeface) {
+                    set(Attribute.Typeface(typeface), start, end)
+                }
+                if (style.hasTypeSize) {
+                    set(Attribute.TypeSize(style.typeSize), start, end)
+                }
+                if (style.hasScaleX) {
+                    set(Attribute.ScaleX(style.scaleX), start, end)
+                }
+                if (style.hasBaselineShift) {
+                    set(Attribute.BaselineOffset(style.baselineShift), start, end)
+                }
 
                 style.replacement?.let { span ->
                     val replacement = replacements.getOrPut(span) {
-                        text.createReplacement(makeHolder(span, typeface, style.typeSize))
+                        text.createReplacement(ReplacementHolder(makeReplacement(span, typeface, style.typeSize)))
                     }
 
                     text.putReplacement(start, end, replacement)
@@ -84,34 +93,42 @@ internal class SpannedConverter(
         }
     }
 
-    private fun makeHolder(span: ReplacementSpan, typeface: Typeface, typeSize: Float): ReplacementHolder {
+    private fun makeReplacement(span: ReplacementSpan, typeface: Typeface, typeSize: Float): TextReplacement {
         val sizeByEm = typeSize / typeface.unitsPerEm
 
-        return ReplacementHolder(
+        return SpanReplacement(
             span, spanned, spanned.getSpanStart(span), spanned.getSpanEnd(span),
             typeface.ascent * sizeByEm, typeface.descent * sizeByEm, typeface.leading * sizeByEm
         )
     }
 
+    private fun setReplacementAttributes() {
+        for (replacement in spanned.getSpans(0, spanned.length, TextReplacement::class.java)) {
+            forEachRange(replacement) { start, end -> set(Attribute.Replacement(replacement), start, end) }
+        }
+    }
+
+    private fun set(attribute: Attribute, start: Int, end: Int) = text.setAttribute(attribute, start, end)
+
     // The color of a span replaces those that came before it where they overlap.
     private fun setColorAttributes() {
         for (span in spanned.getSpans(0, spanned.length, ForegroundColorSpan::class.java)) {
-            forEachRange(span) { start, end -> text.putForegroundColor(start, end, span.foregroundColor) }
+            forEachRange(span) { start, end -> set(Attribute.ForegroundColor(span.foregroundColor), start, end) }
         }
     }
 
     private fun setDecorationAttributes() {
         for (span in spanned.getSpans(0, spanned.length, BackgroundColorSpan::class.java)) {
-            forEachRange(span) { start, end -> text.putBackgroundColor(start, end, span.backgroundColor) }
+            forEachRange(span) { start, end -> set(Attribute.BackgroundColor(span.backgroundColor), start, end) }
         }
         for (span in spanned.getSpans(0, spanned.length, UnderlineSpan::class.java)) {
-            forEachRange(span) { start, end -> text.putUnderline(start, end, true) }
+            forEachRange(span) { start, end -> set(Attribute.Underline(true), start, end) }
         }
         for (span in spanned.getSpans(0, spanned.length, StrikethroughSpan::class.java)) {
-            forEachRange(span) { start, end -> text.putStrikethrough(start, end, true) }
+            forEachRange(span) { start, end -> set(Attribute.Strikethrough(true), start, end) }
         }
         for (span in spanned.getSpans(0, spanned.length, DecorationColorSpan::class.java)) {
-            forEachRange(span) { start, end -> text.putDecorationColor(start, end, span.color) }
+            forEachRange(span) { start, end -> set(Attribute.DecorationColor(span.color), start, end) }
         }
     }
 
@@ -120,10 +137,10 @@ internal class SpannedConverter(
             val locale = span.locale ?: continue
             val languageTag = ShapingEngine.getLanguageTag(locale.toLanguageTag())
 
-            forEachRange(span) { start, end -> text.putLanguage(start, end, languageTag) }
+            forEachRange(span) { start, end -> set(Attribute.Language(languageTag), start, end) }
         }
         for (span in spanned.getSpans(0, spanned.length, OpenTypeFeaturesSpan::class.java)) {
-            forEachRange(span) { start, end -> text.putFontFeatures(start, end, span) }
+            forEachRange(span) { start, end -> set(Attribute.FontFeatures(span.features), start, end) }
         }
     }
 
@@ -141,13 +158,13 @@ internal class SpannedConverter(
             val start = paragraph.start
             val end = paragraph.end
 
-            if (paragraph.alignment >= 0) {
-                text.putTextAlignment(start, end, paragraph.alignment)
-            }
+            paragraph.alignment?.let { set(Attribute.TextAlignment(it), start, end) }
 
-            text.putFirstLineHeadIndent(start, end, paragraph.firstMargin)
-            text.putHeadIndent(start, end, paragraph.restMargin)
-            text.putFirstIndentLineCount(start, end, paragraph.firstLineCount)
+            if (paragraph.hasMargin) {
+                set(Attribute.FirstLineHeadIndent(paragraph.firstMargin), start, end)
+                set(Attribute.HeadIndent(paragraph.restMargin), start, end)
+                set(Attribute.FirstIndentLineCount(paragraph.firstLineCount), start, end)
+            }
         }
     }
 }

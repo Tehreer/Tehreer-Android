@@ -25,13 +25,12 @@ import com.mta.tehreer.graphics.StrokeCap
 import com.mta.tehreer.graphics.StrokeJoin
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.internal.util.SmartRunnable
+import com.mta.tehreer.layout.Attribute
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.FrameResolver
 import com.mta.tehreer.layout.LineLocator
 import com.mta.tehreer.layout.TextAlignment
 import com.mta.tehreer.layout.Typesetter
-import com.mta.tehreer.layout.style.TypeSizeSpan
-import com.mta.tehreer.layout.style.TypefaceSpan
 import java.util.Queue
 
 
@@ -133,12 +132,12 @@ internal class TypesettingTask(
                 properties.typesetter = Typesetter(text, typeface, properties.textSize)
             }
         } else if (spanned != null && spanned.isNotEmpty()) {
-            val defaultSpans = mutableListOf<Any>()
+            val defaultAttributes = listOfNotNull(
+                properties.typeface?.let { Attribute.Typeface(it) },
+                Attribute.TypeSize(properties.textSize)
+            )
 
-            properties.typeface?.let { defaultSpans.add(TypefaceSpan(it)) }
-            defaultSpans.add(TypeSizeSpan(properties.textSize))
-
-            properties.typesetter = Typesetter(spanned, defaultSpans)
+            properties.typesetter = Typesetter(spanned, defaultAttributes)
         }
 
         notifyUpdateIfNeeded()

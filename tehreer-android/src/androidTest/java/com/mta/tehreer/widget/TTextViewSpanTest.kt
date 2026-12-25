@@ -37,7 +37,7 @@ import org.junit.Before
 import org.junit.Test
 
 /** Links, clickable spans, replacement spans and the geometry of spans in [TTextView]. */
-class TTextViewSpanTest {
+class TTextViewAttachmentTest {
     private companion object {
         /** Over white, it is (255, 127, 127), which nothing else drawn in the tests can be. */
         const val HIGHLIGHT = 0x80FF0000.toInt()

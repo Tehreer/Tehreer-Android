@@ -21,7 +21,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.view.View
 import com.mta.tehreer.layout.ComposedLine
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -41,7 +41,7 @@ class TTextViewPrefetchTest {
         host = TextViewHost()
     }
 
-    private fun SpannableStringBuilder.appendView(span: ViewSpan): Int {
+    private fun SpannableStringBuilder.appendView(span: ViewAttachment): Int {
         val start = length
         append("￼\n")
         setSpan(span, start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -54,13 +54,13 @@ class TTextViewPrefetchTest {
         frame.lines[frame.getLineIndexForChar(charIndex)]
     }
 
-    private fun rectOf(span: ViewSpan): Rect = onMain {
+    private fun rectOf(span: ViewAttachment): Rect = onMain {
         val view = span.view!!
         Rect(view.left, view.top, view.right, view.bottom)
     }
 
     /** A view in the middle of a long text; returns where its character is. */
-    private fun showViewInLongText(span: ViewSpan): Int {
+    private fun showViewInLongText(span: ViewAttachment): Int {
         var start = 0
 
         host.show(spannedOf {
@@ -86,7 +86,7 @@ class TTextViewPrefetchTest {
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
-        assertEquals(0, onMain { host.view.viewSpanPrefetchDistance })
+        assertEquals(0, onMain { host.view.viewAttachmentPrefetchDistance })
 
         // 300 px below the bottom of the screen.
         scrollSoThatLineIsAt(start, host.height + 300)
@@ -100,7 +100,7 @@ class TTextViewPrefetchTest {
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
-        onMain { host.view.viewSpanPrefetchDistance = 500 }
+        onMain { host.view.viewAttachmentPrefetchDistance = 500 }
         scrollSoThatLineIsAt(start, host.height + 300)
 
         // It is attached and laid out where it is, below the screen.
@@ -125,7 +125,7 @@ class TTextViewPrefetchTest {
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
-        onMain { host.view.viewSpanPrefetchDistance = 200 }
+        onMain { host.view.viewAttachmentPrefetchDistance = 200 }
         scrollSoThatLineIsAt(start, host.height + 300)
         assertNull(span.view)
 
@@ -151,21 +151,21 @@ class TTextViewPrefetchTest {
         scrollSoThatLineIsAt(start, host.height + 300)
         assertNull(span.view)
 
-        onMain { host.view.viewSpanPrefetchDistance = 500 }
+        onMain { host.view.viewAttachmentPrefetchDistance = 500 }
         assertNotNull(span.view)
 
-        onMain { host.view.viewSpanPrefetchDistance = 0 }
+        onMain { host.view.viewAttachmentPrefetchDistance = 0 }
         assertNull(span.view)
 
         // A negative distance is none.
-        onMain { host.view.viewSpanPrefetchDistance = -40 }
-        assertEquals(0, onMain { host.view.viewSpanPrefetchDistance })
+        onMain { host.view.viewAttachmentPrefetchDistance = -40 }
+        assertEquals(0, onMain { host.view.viewAttachmentPrefetchDistance })
     }
 
     // Resizes.
 
     /** The visibility of the view of [span] at every look, until the text has [height] at [start]. */
-    private fun visibilitiesUntilResized(span: ViewSpan, start: Int, height: Int): List<Int> {
+    private fun visibilitiesUntilResized(span: ViewAttachment, start: Int, height: Int): List<Int> {
         val seen = mutableListOf<Int>()
 
         host.awaitUntil("the frame has the new height") {
@@ -182,7 +182,7 @@ class TTextViewPrefetchTest {
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
-        onMain { host.view.viewSpanPrefetchDistance = 600 }
+        onMain { host.view.viewAttachmentPrefetchDistance = 600 }
         scrollSoThatLineIsAt(start, host.height + 300)
         assertNotNull(span.view)
 

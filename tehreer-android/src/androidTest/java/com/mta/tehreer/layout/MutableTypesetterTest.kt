@@ -15,6 +15,7 @@
  */
 package com.mta.tehreer.layout
 
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.text.Layout
@@ -25,14 +26,15 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
-import android.text.style.StrikethroughSpan
-import android.text.style.UnderlineSpan
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
+import com.mta.tehreer.sfnt.OpenTypeFeature
+import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.FontFileStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -47,10 +49,26 @@ class MutableTypesetterTest {
 
     private fun styled(string: String): MutableTypesetter {
         val subject = MutableTypesetter(string)
-        subject.setSpan(TypefaceSpan(typeface), 0, subject.length)
-        subject.setSpan(TypeSizeSpan(20.0f), 0, subject.length)
+        subject.setAttribute(Attribute.Typeface(typeface), 0, subject.length)
+        subject.setAttribute(Attribute.TypeSize(20.0f), 0, subject.length)
 
         return subject
+    }
+
+    private fun defaults(vararg more: Attribute): List<Attribute> =
+        listOf(Attribute.Typeface(typeface), Attribute.TypeSize(20.0f), *more)
+
+    private inline fun <reified T : Attribute> Typesetter.find(index: Int): T? =
+        getAttributes(index)!!.attributes.filterIsInstance<T>().singleOrNull()
+
+    private fun replacementSpan(extent: Int) = object : ReplacementSpan() {
+        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) =
+            extent
+
+        override fun draw(
+            canvas: Canvas, text: CharSequence?, start: Int, end: Int,
+            x: Float, top: Int, y: Int, bottom: Int, paint: Paint
+        ) {}
     }
 
     @Test
@@ -134,121 +152,207 @@ class MutableTypesetterTest {
     }
 
     @Test
-    fun testSetSpan() {
+    fun testSetAttribute() {
         val subject = styled("Hello wide world")
 
-        subject.setSpan(ForegroundColorSpan(Color.GREEN), 6, 10)
-        subject.setSpan(UnderlineSpan(), 6, 10)
-        subject.setSpan(StrikethroughSpan(), 0, 5)
+        subject.setAttribute(Attribute.ForegroundColor(Color.GREEN), 6, 10)
+        subject.setAttribute(Attribute.Underline(true), 6, 10)
+        subject.setAttribute(Attribute.Strikethrough(true), 0, 5)
 
-        val run = subject.getSpanRun(6)!!
-        assertEquals(4, run.length)
-        assertEquals(Color.GREEN, run.spans.filterIsInstance<ForegroundColorSpan>().single().foregroundColor)
-        assertEquals(1, run.spans.filterIsInstance<UnderlineSpan>().size)
-
-        val first = subject.getSpanRun(0)!!
-        assertEquals(5, first.length)
-        assertEquals(1, first.spans.filterIsInstance<StrikethroughSpan>().size)
-        assertTrue(first.spans.filterIsInstance<ForegroundColorSpan>().isEmpty())
+        assertEquals(4, subject.getAttributes(6)!!.length)
+        assertEquals(Attribute.ForegroundColor(Color.GREEN), subject.getAttribute(Attribute.Name.FOREGROUND_COLOR, 6))
+        assertEquals(Attribute.Underline(true), subject.getAttribute(Attribute.Name.UNDERLINE, 6))
+        assertEquals(5, subject.getAttributes(0)!!.length)
+        assertEquals(Attribute.Strikethrough(true), subject.getAttribute(Attribute.Name.STRIKETHROUGH, 0))
+        assertNull(subject.getAttribute(Attribute.Name.FOREGROUND_COLOR, 0))
     }
 
     @Test
-    fun testSetSpanReplacesTheAttribute() {
+    fun testSetAttributeReplacesTheValue() {
         val subject = styled("Hello")
 
-        subject.setSpan(ForegroundColorSpan(Color.RED), 0, 5)
-        subject.setSpan(ForegroundColorSpan(Color.BLUE), 2, 4)
+        subject.setAttribute(Attribute.ForegroundColor(Color.RED), 0, 5)
+        subject.setAttribute(Attribute.ForegroundColor(Color.BLUE), 2, 4)
 
-        assertEquals(2, subject.getSpanRun(0)!!.length)
-        assertEquals(Color.BLUE, subject.getSpanRun(2)!!.spans.filterIsInstance<ForegroundColorSpan>().single().foregroundColor)
-        assertEquals(Color.RED, subject.getSpanRun(4)!!.spans.filterIsInstance<ForegroundColorSpan>().single().foregroundColor)
+        assertEquals(2, subject.getAttributes(0)!!.length)
+        assertEquals(Color.BLUE, subject.find<Attribute.ForegroundColor>(2)!!.color)
+        assertEquals(Color.RED, subject.find<Attribute.ForegroundColor>(4)!!.color)
+    }
+
+    @Test
+    fun testEveryValueIsReadBack() {
+        val subject = styled("Hello")
+        val attributes = listOf(
+            Attribute.ScaleX(1.5f),
+            Attribute.ScaleY(0.5f),
+            Attribute.BaselineOffset(-3.0f),
+            Attribute.Obliqueness(-0.25f),
+            Attribute.BackgroundColor(Color.YELLOW),
+            Attribute.DecorationColor(-0x1),
+            Attribute.Underline(false),
+            Attribute.Language(SfntTag.make("URD ")),
+            Attribute.FontFeatures(setOf(OpenTypeFeature.of(SfntTag.make("liga"), 0))),
+            Attribute.TextAlignment(TextAlignment.RIGHT),
+            Attribute.FirstLineHeadIndent(4.0f),
+            Attribute.HeadIndent(2.0f),
+            Attribute.TailIndent(-6.0f),
+            Attribute.FirstIndentLineCount(3),
+            Attribute.ParagraphSpacingBefore(1.0f),
+            Attribute.ParagraphSpacing(2.0f),
+            Attribute.LineHeightMultiple(1.25f),
+            Attribute.MinimumLineHeight(10.0f),
+            Attribute.MaximumLineHeight(90.0f),
+            Attribute.LineSpacing(5.0f)
+        )
+
+        subject.setAttributes(attributes, 0, subject.length)
+
+        for (attribute in attributes) {
+            assertEquals(attribute, subject.getAttribute(attribute.name, 0))
+        }
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testSetSpanOutOfRange() {
-        MutableTypesetter("abc").setSpan(UnderlineSpan(), 0, 4)
-    }
-
-    @Test(expected = IllegalArgumentException::class)
-    fun testSetUnknownSpan() {
-        MutableTypesetter("abc").setSpan(Any(), 0, 3)
+    fun testSetAttributeOutOfRange() {
+        MutableTypesetter("abc").setAttribute(Attribute.Underline(true), 0, 4)
     }
 
     @Test
-    fun testRemoveSpan() {
+    fun testRemoveAttribute() {
         val subject = styled("Hello wide world")
-        subject.setSpan(UnderlineSpan(), 0, 16)
+        subject.setAttribute(Attribute.Underline(true), 0, 16)
 
-        subject.removeSpan(UnderlineSpan(), 6, 10)
+        subject.removeAttribute(Attribute.Name.UNDERLINE, 6, 10)
 
-        assertEquals(1, subject.getSpanRun(0)!!.spans.filterIsInstance<UnderlineSpan>().size)
-        assertEquals(6, subject.getSpanRun(0)!!.length)
-        assertTrue(subject.getSpanRun(6)!!.spans.filterIsInstance<UnderlineSpan>().isEmpty())
-        assertEquals(1, subject.getSpanRun(10)!!.spans.filterIsInstance<UnderlineSpan>().size)
+        assertEquals(6, subject.getAttributes(0)!!.length)
+        assertNull(subject.getAttribute(Attribute.Name.UNDERLINE, 6))
+        assertNotNull(subject.getAttribute(Attribute.Name.UNDERLINE, 10))
     }
 
     @Test
-    fun testRelativeSizeIsResolvedAgainstCurrentSize() {
-        val subject = styled("Hello wide world")
+    fun testDefaultAttributesFillInWhatTheTextDoesNotSet() {
+        val subject = MutableTypesetter("Hello", defaults())
 
-        subject.setSpan(RelativeSizeSpan(2.0f), 6, 10)
+        subject.append(" world")
+        val line = subject.createSimpleLine(0, 11)
 
-        assertEquals(20.0f, subject.getSpanRun(0)!!.spans.filterIsInstance<TypeSizeSpan>().single().size, DELTA)
-        assertEquals(40.0f, subject.getSpanRun(6)!!.spans.filterIsInstance<TypeSizeSpan>().single().size, DELTA)
+        assertTrue(line.width > 0.0f)
+        assertEquals(20.0f, line.runs[0].typeSize, DELTA)
+        assertTrue(subject.getAttributes(0)!!.attributes.isEmpty())
+        assertEquals(defaults(), subject.mutableCopy().defaultAttributes)
+        assertEquals(defaults(), subject.copy().defaultAttributes)
     }
 
     @Test
-    fun testAlignmentAndMargins() {
+    fun testFalseSwitchesOffADefaultDecoration() {
+        val subject = MutableTypesetter("ab", defaults(Attribute.Underline(true)))
+
+        subject.setAttribute(Attribute.Underline(false), 1, 2)
+        val runs = subject.createSimpleLine(0, 2).runs
+
+        assertTrue(runs.single { it.startIndex == 0 }.hasUnderline)
+        assertFalse(runs.single { it.startIndex == 1 }.hasUnderline)
+    }
+
+    @Test
+    fun testRelativeSizeIsResolvedAgainstTheDefaultSize() {
+        val spanned = SpannableString("Hello wide world")
+        spanned.setSpan(RelativeSizeSpan(2.0f), 6, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = MutableTypesetter(spanned, defaults())
+
+        assertNull(subject.getAttribute(Attribute.Name.TYPE_SIZE, 0))
+        assertEquals(Attribute.TypeSize(40.0f), subject.getAttribute(Attribute.Name.TYPE_SIZE, 6))
+    }
+
+    @Test
+    fun testAlignmentSpanKeepsTheDefaultIndent() {
+        val spanned = SpannableString("Hello")
+        spanned.setSpan(
+            AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        val subject = MutableTypesetter(spanned, defaults(Attribute.HeadIndent(9.0f)))
+
+        assertNull(subject.getAttribute(Attribute.Name.HEAD_INDENT, 0))
+        assertEquals(
+            Attribute.TextAlignment(TextAlignment.CENTER), subject.getAttribute(Attribute.Name.TEXT_ALIGNMENT, 0)
+        )
+    }
+
+    @Test
+    fun testToSpannedOfAttributes() {
         val subject = styled("Hello")
+        subject.setAttribute(Attribute.TextAlignment(TextAlignment.TRAILING), 0, 5)
+        subject.setAttribute(Attribute.FirstLineHeadIndent(10.0f), 0, 5)
+        subject.setAttribute(Attribute.HeadIndent(3.0f), 0, 5)
 
-        subject.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_OPPOSITE), 0, 5)
-        subject.setSpan(LeadingMarginSpan.Standard(10, 3), 0, 5)
+        val spanned = subject.toSpanned()
 
-        val spans = subject.getSpanRun(0)!!.spans
-        assertEquals(Layout.Alignment.ALIGN_OPPOSITE, spans.filterIsInstance<AlignmentSpan>().single().alignment)
-        val margin = spans.filterIsInstance<LeadingMarginSpan>().single()
+        val alignment = spanned.getSpans(0, 5, AlignmentSpan::class.java).single()
+        assertEquals(Layout.Alignment.ALIGN_OPPOSITE, alignment.alignment)
+        val margin = spanned.getSpans(0, 5, LeadingMarginSpan::class.java).single()
         assertEquals(10, margin.getLeadingMargin(true))
         assertEquals(3, margin.getLeadingMargin(false))
     }
 
     @Test
     fun testReplacementSpan() {
-        val subject = styled("ab")
-        val replacement = object : ReplacementSpan() {
-            override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) = 30
-            override fun draw(canvas: android.graphics.Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {}
-        }
+        val replacement = replacementSpan(30)
+        val spanned = SpannableString("ab")
+        spanned.setSpan(replacement, 1, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
-        subject.setSpan(replacement, 1, 2)
+        val subject = MutableTypesetter(spanned, defaults())
 
-        assertSame(replacement, subject.getSpanRun(1)!!.spans.filterIsInstance<ReplacementSpan>().single())
-        assertTrue(subject.getSpanRun(0)!!.spans.filterIsInstance<ReplacementSpan>().isEmpty())
-
-        val line = subject.createSimpleLine(0, 2)
-        assertEquals(30.0f, line.runs.single { it.startIndex == 1 }.width, DELTA)
+        assertSame(replacement, subject.toSpanned().getSpans(1, 2, ReplacementSpan::class.java).single())
+        assertNull(subject.getAttribute(Attribute.Name.REPLACEMENT, 0))
+        assertEquals(30.0f, subject.createSimpleLine(0, 2).runs.single { it.startIndex == 1 }.width, DELTA)
     }
 
     @Test
-    fun testReplacementSurvivesEditsBeforeIt() {
-        val subject = styled("ab")
-        val replacement = object : ReplacementSpan() {
-            override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) = 30
-            override fun draw(canvas: android.graphics.Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) {}
+    fun testTextReplacement() {
+        val replacement = object : TextReplacement {
+            override val ascent = 50.0f
+            override val descent = 7.0f
+            override val width = 30.0f
+            override fun draw(canvas: Canvas) {}
         }
-        subject.setSpan(replacement, 1, 2)
+        val subject = styled("ab")
 
+        subject.setAttribute(Attribute.Replacement(replacement), 1, 2)
         subject.insert(0, "xyz")
 
-        assertSame(replacement, subject.getSpanRun(4)!!.spans.filterIsInstance<ReplacementSpan>().single())
-        assertEquals(30.0f, subject.createSimpleLine(0, 5).runs.single { it.startIndex == 4 }.width, DELTA)
+        assertEquals(Attribute.Replacement(replacement), subject.getAttribute(Attribute.Name.REPLACEMENT, 4))
+        assertSame(replacement, subject.toSpanned().getSpans(4, 5, TextReplacement::class.java).single())
+
+        val run = subject.createSimpleLine(0, 5).runs.single { it.startIndex == 4 }
+        assertEquals(30.0f, run.width, DELTA)
+        assertEquals(50.0f, run.ascent, DELTA)
+        assertEquals(7.0f, run.descent, DELTA)
+    }
+
+    @Test
+    fun testTextReplacementInASpannedText() {
+        val replacement = object : TextReplacement {
+            override val ascent = 50.0f
+            override val descent = 7.0f
+            override val width = 30.0f
+            override fun draw(canvas: Canvas) {}
+        }
+        val spanned = SpannableString("ab")
+        spanned.setSpan(replacement, 1, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = Typesetter(spanned, defaults())
+
+        assertEquals(30.0f, subject.createSimpleLine(0, 2).runs.single { it.startIndex == 1 }.width, DELTA)
     }
 
     @Test
     fun testTypesetterOfEditedText() {
         val subject = styled("Hello")
         subject.append(" world")
-        subject.setSpan(TypefaceSpan(typeface), 5, 11)
-        subject.setSpan(TypeSizeSpan(20.0f), 5, 11)
+        subject.setAttribute(Attribute.Typeface(typeface), 5, 11)
+        subject.setAttribute(Attribute.TypeSize(20.0f), 5, 11)
 
         val line = subject.createSimpleLine(0, 11)
 
@@ -272,8 +376,8 @@ class MutableTypesetterTest {
 
         assertTrue(subject.isMutable)
         assertEquals("Hello", subject.string)
-        assertEquals(2, subject.getSpanRun(1)!!.length)
-        assertNull(subject.getSpanRun(0)!!.spans.firstOrNull { it is ForegroundColorSpan })
-        assertFalse(subject.getSpanRun(1)!!.spans.isEmpty())
+        assertEquals(2, subject.getAttributes(1)!!.length)
+        assertNull(subject.getAttribute(Attribute.Name.FOREGROUND_COLOR, 0))
+        assertEquals(Attribute.ForegroundColor(Color.RED), subject.getAttribute(Attribute.Name.FOREGROUND_COLOR, 1))
     }
 }

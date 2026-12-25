@@ -23,7 +23,7 @@ Read the doc before working in its area; each is loaded only when needed.
 3. **Kotlin keeps Android terminology, not Core's.** `Spanned` spans, `Canvas`, `Path`, `RectF`, `@ColorInt Int`, `startIndex`/`endIndex`, `drawStyle`, `strokeRadius`. Core words are mirrored when they say something new (`computeInkBox`, `isScalable`, `bitmapStrikes`), not when they are only C idiom (`TRRange`, `TRUInteger`, "code unit").
 4. **API compatibility is not sacred.** Break the Kotlin API when it lets the wrapper follow Core more directly; say so in the summary.
 5. **Ask Core when asked.** A property reads from Core when it is read. Glyph data is read where Core keeps it, through lists over native memory, and what is costly to convert is made on first use (`by lazy`).
-6. **Android-only concerns stay in Kotlin:** `Spanned` ↔ attributes, `Canvas`/`Paint` and shadows, painting of `LineBackgroundSpan` and `LeadingMarginSpan`, drawing of `ReplacementSpan`/`ViewSpan`, widgets and Compose.
+6. **Android-only concerns stay in Kotlin:** `Spanned` ↔ attributes, `Canvas`/`Paint` and shadows, painting of `LineBackgroundSpan` and `LeadingMarginSpan`, drawing of `ReplacementSpan`/`TextReplacement`, widgets and Compose.
 7. **Names and defaults follow Core where Core says it better.** `DrawStyle`, `strokeRadius`, ink box. `Renderer` passes values to Core as they are, with no scaling code.
 8. **No new warnings.** A deprecated call is replaced, not silenced. The Kotlin build still has some older warnings, and Gradle shows them only for what it compiles again, so add `--rerun` after a compile task to see them.
 
@@ -34,7 +34,7 @@ Read the doc before working in its area; each is loaded only when needed.
   observe. It does not mention Core, storage, sharing, caching, laziness or temporary buffers; those
   belong in the guides of `docs/` and in the comments of internal code. Part of the older comments
   does not follow this yet; fix the ones that you touch.
-- **Language.** Kotlin only. Java is left for the `package-info.java` files and `androidTest/.../JavaViewSpan.java`, which checks the API from Java.
+- **Language.** Kotlin only. Java is left for the `package-info.java` files and `androidTest/.../JavaViewAttachment.java`, which checks the API from Java.
 - **One class, one native file.** Each Kotlin class with `external` functions has its own `Name.h` + `Name.cpp` in `jni/` (`docs/bridging.md`).
 - Kotlin lines are at most 120 columns, indented by 4 spaces.
 
@@ -45,8 +45,9 @@ tehreer-android/src/main/
   java/com/mta/tehreer/
     graphics/      Typeface, TypefaceManager, TypeFamily, Renderer, GlyphImage, GlyphCache, BitmapStrike, enums
     font/          FontFile, VariationAxis, NamedStyle, ColorPalette
-    layout/        Typesetter, MutableTypesetter, FrameResolver, ComposedFrame/Line, GlyphRun, LineLocator
-    layout/style/  TypefaceSpan, TypeSizeSpan, DecorationColorSpan, OpenTypeFeaturesSpan, ViewSpan
+    layout/        Typesetter, MutableTypesetter, Attribute, TextReplacement, ViewAttachment, FrameResolver,
+                   ComposedFrame/Line, GlyphRun, LineLocator
+    layout/style/  TypefaceSpan, TypeSizeSpan, DecorationColorSpan, OpenTypeFeaturesSpan
     sfnt/          ShapingEngine, ShapingResult, SfntTag, OpenTypeFeature, tables/
     unicode/       SheenBidi wrappers (Bidi*, Script, CodePoint, BidiClass, GeneralCategory)
     widget/        TLabel, TTextView

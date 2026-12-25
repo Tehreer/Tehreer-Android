@@ -24,13 +24,12 @@ import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.StrokeCap
 import com.mta.tehreer.graphics.StrokeJoin
 import com.mta.tehreer.graphics.Typeface
+import com.mta.tehreer.layout.Attribute
 import com.mta.tehreer.layout.BreakMode
 import com.mta.tehreer.layout.FrameResolver
 import com.mta.tehreer.layout.TextAlignment
 import com.mta.tehreer.layout.TruncationPlace
 import com.mta.tehreer.layout.Typesetter
-import com.mta.tehreer.layout.style.TypeSizeSpan
-import com.mta.tehreer.layout.style.TypefaceSpan
 
 /*
  * What [StyledText] and [ScrollableText] have in common: where the text comes from, how its frame
@@ -42,8 +41,8 @@ internal sealed class TextSource {
     /** There is nothing to show. */
     object None : TextSource()
 
-    /** A spanned text with the spans that apply where it has none of its own. */
-    data class SpannedSource(val spanned: Spanned, val defaultSpans: List<Any>) : TextSource()
+    /** A spanned text with the attributes that apply where its spans give none. */
+    data class SpannedSource(val spanned: Spanned, val defaultAttributes: List<Attribute>) : TextSource()
 
     /** A typesetter that is made by the caller and stays owned by it. */
     data class TypesetterSource(val typesetter: Typesetter) : TextSource()
@@ -53,7 +52,7 @@ internal sealed class TextSource {
         return when (this) {
             is None -> null
             is TypesetterSource -> typesetter
-            is SpannedSource -> Typesetter(spanned, defaultSpans)
+            is SpannedSource -> Typesetter(spanned, defaultAttributes)
         }
     }
 
@@ -79,7 +78,9 @@ internal sealed class TextSource {
                 return None
             }
 
-            return SpannedSource(text, listOf(TypefaceSpan(typeface), TypeSizeSpan(textSizePx)))
+            return SpannedSource(
+                text, listOf(Attribute.Typeface(typeface), Attribute.TypeSize(textSizePx))
+            )
         }
     }
 }

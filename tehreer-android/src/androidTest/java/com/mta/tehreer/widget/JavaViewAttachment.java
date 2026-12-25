@@ -16,7 +16,7 @@
 
 package com.mta.tehreer.widget;
 
-import com.mta.tehreer.layout.style.ViewSpan;
+import com.mta.tehreer.layout.ViewAttachment;
 
 import android.content.Context;
 import android.graphics.Rect;
@@ -24,8 +24,8 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
-/** A view span written in Java: what the API looks like from there. */
-public class JavaViewSpan extends ViewSpan {
+/** A view attachment written in Java: what the API looks like from there. */
+public class JavaViewAttachment extends ViewAttachment {
     @NonNull
     @Override
     public Placement getPlacement() {

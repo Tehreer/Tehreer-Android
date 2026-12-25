@@ -45,7 +45,6 @@ import org.junit.Test
 class TypesetterTest {
     private companion object {
         const val STRING = "Hello wide world"
-        const val DELTA = 0.01f
     }
 
     private val typeface = FontFileStore.sudo.typefaces[0]
@@ -60,7 +59,7 @@ class TypesetterTest {
         return spanned
     }
 
-    private fun spansOf(run: SpanRun): List<Class<*>> = run.spans.map { it.javaClass }
+    private fun namesOf(run: AttributeRun): List<Attribute.Name> = run.attributes.map { it.name }
 
     @Test
     fun testStringText() {
@@ -73,11 +72,19 @@ class TypesetterTest {
     }
 
     @Test
-    fun testStringTextHasNoSpans() {
-        val run = Typesetter(STRING).getSpanRun(0)!!
+    fun testStringTextHasNoAttributes() {
+        val run = Typesetter(STRING).getAttributes(0)!!
 
-        assertTrue(run.spans.isEmpty())
+        assertTrue(run.attributes.isEmpty())
         assertEquals(STRING.length, run.length)
+    }
+
+    @Test
+    fun testStringTextWithDefaultAttributes() {
+        val subject = Typesetter(STRING, listOf(Attribute.Typeface(typeface), Attribute.TypeSize(20.0f)))
+
+        assertTrue(subject.getAttributes(0)!!.attributes.isEmpty())
+        assertTrue(subject.createSimpleLine(0, subject.length).width > 0.0f)
     }
 
     @Test
@@ -86,7 +93,7 @@ class TypesetterTest {
 
         assertEquals(0, subject.length)
         assertEquals("", subject.string)
-        assertNull(subject.getSpanRun(0))
+        assertNull(subject.getAttributes(0))
     }
 
     @Test
@@ -111,92 +118,25 @@ class TypesetterTest {
     }
 
     @Test
-    fun testSpanRunsOfSpannedText() {
+    fun testAttributesOfSpannedText() {
         val subject = Typesetter(spanned())
 
-        val first = subject.getSpanRun(0)!!
+        val first = subject.getAttributes(0)!!
         assertEquals(6, first.length)
-        assertTrue(spansOf(first).contains(TypefaceSpan::class.java))
-        assertTrue(spansOf(first).contains(TypeSizeSpan::class.java))
-        assertFalse(spansOf(first).contains(ForegroundColorSpan::class.java))
+        assertTrue(namesOf(first).contains(Attribute.Name.TYPEFACE))
+        assertTrue(namesOf(first).contains(Attribute.Name.TYPE_SIZE))
+        assertFalse(namesOf(first).contains(Attribute.Name.FOREGROUND_COLOR))
 
-        val second = subject.getSpanRun(6)!!
+        val second = subject.getAttributes(6)!!
         assertEquals(4, second.length)
-        assertTrue(spansOf(second).contains(ForegroundColorSpan::class.java))
-        assertTrue(spansOf(second).contains(UnderlineSpan::class.java))
+        assertTrue(second.attributes.contains(Attribute.ForegroundColor(Color.RED)))
+        assertTrue(second.attributes.contains(Attribute.Underline(true)))
+        assertTrue(second.attributes.contains(Attribute.TypeSize(20.0f)))
+        assertSame(typeface, second.attributes.filterIsInstance<Attribute.Typeface>().single().typeface)
 
-        val color = second.spans.filterIsInstance<ForegroundColorSpan>().single()
-        assertEquals(Color.RED, color.foregroundColor)
-
-        val size = second.spans.filterIsInstance<TypeSizeSpan>().single()
-        assertEquals(20.0f, size.size, DELTA)
-        assertSame(typeface, second.spans.filterIsInstance<TypefaceSpan>().single().typeface)
-
-        assertEquals(STRING.length - 10, subject.getSpanRun(10)!!.length)
-        assertNull(subject.getSpanRun(STRING.length))
-        assertNull(subject.getSpanRun(-1))
-    }
-
-    @Test
-    fun testToSpannedRoundTrip() {
-        val subject = Typesetter(spanned())
-
-        val spanned = subject.toSpanned()
-
-        assertEquals(STRING, spanned.toString())
-        val colors = spanned.getSpans(0, spanned.length, ForegroundColorSpan::class.java)
-        assertEquals(1, colors.size)
-        assertEquals(6, spanned.getSpanStart(colors[0]))
-        assertEquals(10, spanned.getSpanEnd(colors[0]))
-        assertEquals(Color.RED, colors[0].foregroundColor)
-
-        val underlines = spanned.getSpans(0, spanned.length, UnderlineSpan::class.java)
-        assertEquals(1, underlines.size)
-        assertEquals(6, spanned.getSpanStart(underlines[0]))
-        assertEquals(10, spanned.getSpanEnd(underlines[0]))
-
-        // The spans that cover the whole text are not split where other spans start.
-        val sizes = spanned.getSpans(0, spanned.length, TypeSizeSpan::class.java)
-        assertEquals(1, sizes.size)
-        assertEquals(0, spanned.getSpanStart(sizes[0]))
-        assertEquals(STRING.length, spanned.getSpanEnd(sizes[0]))
-    }
-
-    @Test
-    fun testToSpannedOfAllKnownAttributes() {
-        val spanned = spanned()
-        spanned.setSpan(BackgroundColorSpan(Color.YELLOW), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        spanned.setSpan(StrikethroughSpan(), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        spanned.setSpan(DecorationColorSpan(Color.BLUE), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        spanned.setSpan(ScaleXSpan(1.5f), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        val features = setOf(OpenTypeFeature.of(SfntTag.make("liga"), 0))
-        spanned.setSpan(OpenTypeFeaturesSpan(features), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-
-        val result = Typesetter(spanned).toSpanned()
-
-        assertEquals(Color.YELLOW, result.getSpans(0, 5, BackgroundColorSpan::class.java).single().backgroundColor)
-        assertEquals(1, result.getSpans(0, 5, StrikethroughSpan::class.java).size)
-        assertEquals(Color.BLUE, result.getSpans(0, 5, DecorationColorSpan::class.java).single().color)
-        assertEquals(1.5f, result.getSpans(0, 5, ScaleXSpan::class.java).single().scaleX, DELTA)
-        assertEquals(features, result.getSpans(0, 5, OpenTypeFeaturesSpan::class.java).single().features)
-    }
-
-    @Test
-    fun testParagraphAttributesAreMadeOnceForParagraph() {
-        val spanned = spanned()
-        spanned.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), 0, STRING.length, Spanned.SPAN_PARAGRAPH)
-        spanned.setSpan(LeadingMarginSpan.Standard(12, 4), 0, STRING.length, Spanned.SPAN_PARAGRAPH)
-
-        val result = Typesetter(spanned).toSpanned()
-
-        val alignments = result.getSpans(0, result.length, AlignmentSpan::class.java)
-        assertEquals(1, alignments.size)
-        assertEquals(Layout.Alignment.ALIGN_CENTER, alignments[0].alignment)
-
-        val margins = result.getSpans(0, result.length, LeadingMarginSpan::class.java)
-        assertEquals(1, margins.size)
-        assertEquals(12, margins[0].getLeadingMargin(true))
-        assertEquals(4, margins[0].getLeadingMargin(false))
+        assertEquals(STRING.length - 10, subject.getAttributes(10)!!.length)
+        assertNull(subject.getAttributes(STRING.length))
+        assertNull(subject.getAttributes(-1))
     }
 
     @Test
@@ -208,8 +148,8 @@ class TypesetterTest {
         assertNotSame(subject, copy)
         assertFalse(copy.isMutable)
         assertEquals(subject.string, copy.string)
-        assertEquals(subject.getSpanRun(6)!!.length, copy.getSpanRun(6)!!.length)
-        assertSame(typeface, copy.getSpanRun(0)!!.spans.filterIsInstance<TypefaceSpan>().single().typeface)
+        assertEquals(subject.getAttributes(6)!!.length, copy.getAttributes(6)!!.length)
+        assertSame(typeface, copy.getAttributes(0)!!.attributes.filterIsInstance<Attribute.Typeface>().single().typeface)
     }
 
     @Test

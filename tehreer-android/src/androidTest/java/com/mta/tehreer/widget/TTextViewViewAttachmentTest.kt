@@ -23,7 +23,7 @@ import android.text.Spanned
 import android.view.MotionEvent
 import android.view.View
 import com.mta.tehreer.layout.ComposedLine
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -58,18 +58,18 @@ internal class ClickView(context: Context) : View(context) {
 }
 
 /** A span with fixed sizes whose views are [ClickView]s, and that remembers every view it made. */
-internal class TestViewSpan(
+internal class TestViewAttachment(
     private val kind: Placement,
     private val roomWidth: Int = 0,
     private val roomHeight: Int,
     private val roomMargins: Rect = Rect(),
     private val roomOffset: Int = 0,
     private val retain: Boolean = false
-) : ViewSpan() {
+) : ViewAttachment() {
     val created = mutableListOf<ClickView>()
 
     override val placement: Placement get() = kind
-    override val width: Int get() = roomWidth
+    override val width: Float get() = roomWidth.toFloat()
     override val height: Int get() = roomHeight
     override val margins: Rect get() = Rect(roomMargins)
     override val baselineOffset: Int get() = roomOffset
@@ -78,8 +78,8 @@ internal class TestViewSpan(
     override fun createView(context: Context): View = ClickView(context).also { created.add(it) }
 }
 
-/** Views inside the text: [ViewSpan]. */
-class TTextViewViewSpanTest {
+/** Views inside the text: [ViewAttachment]. */
+class TTextViewViewAttachmentTest {
     private lateinit var host: TextViewHost
 
     @Before
@@ -88,12 +88,12 @@ class TTextViewViewSpanTest {
     }
 
     private fun block(height: Int = 120, top: Int = 0, bottom: Int = 0, retain: Boolean = false) =
-        TestViewSpan(ViewSpan.Placement.BLOCK, 0, height, Rect(0, top, 0, bottom), 0, retain)
+        TestViewAttachment(ViewAttachment.Placement.BLOCK, 0, height, Rect(0, top, 0, bottom), 0, retain)
 
     private fun inline(width: Int = 80, height: Int = 50, offset: Int = 0) =
-        TestViewSpan(ViewSpan.Placement.INLINE, width, height, Rect(), offset)
+        TestViewAttachment(ViewAttachment.Placement.INLINE, width, height, Rect(), offset)
 
-    private fun SpannableStringBuilder.appendView(span: ViewSpan, inline: Boolean = false): Int {
+    private fun SpannableStringBuilder.appendView(span: ViewAttachment, inline: Boolean = false): Int {
         val start = length
         append(if (inline) "￼" else "￼\n")
         setSpan(span, start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -109,7 +109,7 @@ class TTextViewViewSpanTest {
     private fun boundsOf(view: View) = Rect(view.left, view.top, view.right, view.bottom)
 
     /** The rect of the view in the coordinates of the container. */
-    private fun rectOf(span: ViewSpan): Rect = onMain { boundsOf(span.view!!) }
+    private fun rectOf(span: ViewAttachment): Rect = onMain { boundsOf(span.view!!) }
 
     // Blocks.
 
@@ -198,8 +198,8 @@ class TTextViewViewSpanTest {
     }
 
     @Test
-    fun aViewSpanWrittenInJavaWorks() {
-        val span = JavaViewSpan()
+    fun aViewAttachmentWrittenInJavaWorks() {
+        val span = JavaViewAttachment()
         var start = 0
 
         host.show(spannedOf {
@@ -216,7 +216,7 @@ class TTextViewViewSpanTest {
 
     // Inline views.
 
-    private fun assertInlineViewIsOnItsCharacter(span: ViewSpan, start: Int, offset: Int, height: Int) {
+    private fun assertInlineViewIsOnItsCharacter(span: ViewAttachment, start: Int, offset: Int, height: Int) {
         val line = lineOf(start)
         val rect = rectOf(span)
 
@@ -296,7 +296,7 @@ class TTextViewViewSpanTest {
 
     // Following the text.
 
-    private fun showLongTextWithViews(first: ViewSpan, last: ViewSpan): Pair<Int, Int> {
+    private fun showLongTextWithViews(first: ViewAttachment, last: ViewAttachment): Pair<Int, Int> {
         var firstStart = 0
         var lastStart = 0
 
@@ -320,7 +320,7 @@ class TTextViewViewSpanTest {
         val (firstStart, lastStart) = showLongTextWithViews(first, last)
         val maxScroll = host.maxScrollY
 
-        val inViewCoordinates = { span: ViewSpan ->
+        val inViewCoordinates = { span: ViewAttachment ->
             onMain {
                 val (ox, oy) = host.containerOrigin()
                 val rect = boundsOf(span.view!!)
@@ -613,7 +613,7 @@ class TTextViewViewSpanTest {
     // Geometry.
 
     @Test
-    fun theBoundsOfAViewSpanAreTheRectOfItsViewInViewCoordinates() {
+    fun theBoundsOfAViewAttachmentAreTheRectOfItsViewInViewCoordinates() {
         val span = block(height = 120, top = 30, bottom = 30)
         val inlineSpan = inline(width = 70, height = 40)
         onMain { host.view.setPadding(20, 50, 10, 0) }

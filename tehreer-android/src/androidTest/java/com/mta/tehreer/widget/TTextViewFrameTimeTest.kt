@@ -24,7 +24,7 @@ import android.text.Spanned
 import android.util.Size
 import android.view.View
 import com.mta.tehreer.layout.ComposedLine
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -77,7 +77,7 @@ internal class FlexibleSpan(
     private val retain: Boolean = false,
     private val ratio: Float = 0.5f,
     private val hides: Boolean = true
-) : ViewSpan() {
+) : ViewAttachment() {
     val views = mutableListOf<FlexibleView>()
     val measureCalls = AtomicInteger()
 
@@ -85,7 +85,7 @@ internal class FlexibleSpan(
     var contentHeight = -1
 
     override val placement: Placement get() = kind
-    override val width: Int get() = roomWidth
+    override val width: Float get() = roomWidth.toFloat()
     override val margins: Rect get() = Rect(roomMargins)
     override val retainWhenOffscreen: Boolean get() = retain
     override val hideWhileResizing: Boolean get() = hides
@@ -112,7 +112,7 @@ class TTextViewFrameTimeTest {
         host = TextViewHost()
     }
 
-    private fun SpannableStringBuilder.appendView(span: ViewSpan, inline: Boolean = false): Int {
+    private fun SpannableStringBuilder.appendView(span: ViewAttachment, inline: Boolean = false): Int {
         val start = length
         append(if (inline) "￼" else "￼\n")
         setSpan(span, start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -125,7 +125,7 @@ class TTextViewFrameTimeTest {
         frame.lines[frame.getLineIndexForChar(charIndex)]
     }
 
-    private fun rectOf(span: ViewSpan): Rect = onMain {
+    private fun rectOf(span: ViewAttachment): Rect = onMain {
         val view = span.view!!
         Rect(view.left, view.top, view.right, view.bottom)
     }
@@ -140,7 +140,7 @@ class TTextViewFrameTimeTest {
     }
 
     /** A text with a view in the middle of a long one. */
-    private fun showViewInLongText(span: ViewSpan): Pair<Int, Int> {
+    private fun showViewInLongText(span: ViewAttachment): Pair<Int, Int> {
         var start = 0
 
         host.show(spannedOf {
@@ -218,7 +218,7 @@ class TTextViewFrameTimeTest {
 
     @Test
     fun anInlineViewIsMeasuredToo() {
-        val span = FlexibleSpan(ViewSpan.Placement.INLINE, roomWidth = 80, ratio = 0.5f)
+        val span = FlexibleSpan(ViewAttachment.Placement.INLINE, roomWidth = 80, ratio = 0.5f)
         var start = 0
 
         host.show(spannedOf {

@@ -33,8 +33,12 @@ internal class ParagraphInput(
     val start: Int,
     val end: Int
 ) {
-    /** The alignment in the values of Core, or -1 if no span gives one. */
-    var alignment = -1
+    /** The alignment, or `null` if no span gives one. */
+    var alignment: TextAlignment? = null
+        private set
+
+    /** Whether a span gives a margin. */
+    var hasMargin = false
         private set
 
     /** The margin of the lines that come first in the paragraph. */
@@ -52,13 +56,14 @@ internal class ParagraphInput(
     private fun add(span: Any) {
         if (span is AlignmentSpan) {
             alignment = when (span.alignment) {
-                Layout.Alignment.ALIGN_NORMAL -> ALIGNMENT_LEADING
-                Layout.Alignment.ALIGN_CENTER -> ALIGNMENT_CENTER
-                Layout.Alignment.ALIGN_OPPOSITE -> ALIGNMENT_TRAILING
+                Layout.Alignment.ALIGN_NORMAL -> TextAlignment.LEADING
+                Layout.Alignment.ALIGN_CENTER -> TextAlignment.CENTER
+                Layout.Alignment.ALIGN_OPPOSITE -> TextAlignment.TRAILING
                 else -> alignment
             }
         }
         if (span is LeadingMarginSpan) {
+            hasMargin = true
             firstMargin += span.getLeadingMargin(true)
             restMargin += span.getLeadingMargin(false)
 
@@ -69,10 +74,6 @@ internal class ParagraphInput(
     }
 
     companion object {
-        private const val ALIGNMENT_CENTER = 1
-        private const val ALIGNMENT_LEADING = 3
-        private const val ALIGNMENT_TRAILING = 4
-
         /** Finds the paragraphs of a text that have an alignment or a margin, in their order. */
         fun of(spanned: Spanned): List<ParagraphInput> {
             val spans = spanned.getSpans(0, spanned.length, ParagraphStyle::class.java)

@@ -26,6 +26,7 @@
 
 #include "JavaBridge.h"
 #include "LayoutHandles.h"
+#include "ShapingEngine.h"
 #include "Typesetter.h"
 
 using namespace std;
@@ -33,13 +34,127 @@ using namespace Tehreer;
 
 /* Every typesetter of the wrapper has UTF-16 code units, which is the encoding of Java strings. */
 
-static jlong create(JNIEnv *env, jclass clazz, jstring string)
+TRAttribute makeAttribute(TRAttributeType type, jlong bits)
 {
+    TRAttribute attribute = TRAttribute();
+    attribute.type = type;
+
+    TRAttributeValue &value = attribute.value;
+    auto low = static_cast<uint32_t>(bits);
+    TRFloat number = 0.0f;
+    memcpy(&number, &low, sizeof(number));
+
+    switch (type) {
+    case TRAttributeTypeface:
+        value.typeface = reinterpret_cast<TRTypefaceRef>(bits);
+        break;
+    case TRAttributeTypeSize:
+        value.typeSize = number;
+        break;
+    case TRAttributeScaleX:
+        value.scaleX = number;
+        break;
+    case TRAttributeScaleY:
+        value.scaleY = number;
+        break;
+    case TRAttributeBaselineOffset:
+        value.baselineOffset = number;
+        break;
+    case TRAttributeObliqueness:
+        value.obliqueness = number;
+        break;
+    case TRAttributeReplacement:
+        value.replacement = reinterpret_cast<TRReplacementRef>(bits);
+        break;
+    case TRAttributeLanguage:
+        value.language = static_cast<TRTag>(bits);
+        break;
+    case TRAttributeFontFeatures:
+        value.fontFeatures = reinterpret_cast<TRFontFeaturesRef>(bits);
+        break;
+    case TRAttributeForegroundColor:
+        value.foregroundColor = static_cast<TRColor>(bits);
+        break;
+    case TRAttributeBackgroundColor:
+        value.backgroundColor = static_cast<TRColor>(bits);
+        break;
+    case TRAttributeUnderline:
+        value.underline = bits ? TRTrue : TRFalse;
+        break;
+    case TRAttributeStrikethrough:
+        value.strikethrough = bits ? TRTrue : TRFalse;
+        break;
+    case TRAttributeDecorationColor:
+        value.decorationColor = static_cast<TRColor>(bits);
+        break;
+    case TRAttributeTextAlignment:
+        value.textAlignment = static_cast<TRTextAlignment>(bits);
+        break;
+    case TRAttributeFirstLineHeadIndent:
+        value.firstLineHeadIndent = number;
+        break;
+    case TRAttributeHeadIndent:
+        value.headIndent = number;
+        break;
+    case TRAttributeTailIndent:
+        value.tailIndent = number;
+        break;
+    case TRAttributeFirstIndentLineCount:
+        value.firstIndentLineCount = static_cast<TRUInteger>(bits);
+        break;
+    case TRAttributeParagraphSpacingBefore:
+        value.paragraphSpacingBefore = number;
+        break;
+    case TRAttributeParagraphSpacing:
+        value.paragraphSpacing = number;
+        break;
+    case TRAttributeLineHeightMultiple:
+        value.lineHeightMultiple = number;
+        break;
+    case TRAttributeMinimumLineHeight:
+        value.minimumLineHeight = number;
+        break;
+    case TRAttributeMaximumLineHeight:
+        value.maximumLineHeight = number;
+        break;
+    case TRAttributeLineSpacing:
+        value.lineSpacing = number;
+        break;
+    default:
+        value.custom = reinterpret_cast<const void *>(bits);
+        break;
+    }
+
+    return attribute;
+}
+
+vector<TRAttribute> readAttributes(JNIEnv *env, jintArray types, jlongArray values)
+{
+    jsize count = env->GetArrayLength(types);
+    vector<jint> typeItems(count);
+    vector<jlong> valueItems(count);
+    env->GetIntArrayRegion(types, 0, count, typeItems.data());
+    env->GetLongArrayRegion(values, 0, count, valueItems.data());
+
+    vector<TRAttribute> attributes;
+    attributes.reserve(count);
+
+    for (jsize i = 0; i < count; i++) {
+        attributes.push_back(makeAttribute(static_cast<TRAttributeType>(typeItems[i]), valueItems[i]));
+    }
+
+    return attributes;
+}
+
+static jlong create(JNIEnv *env, jclass clazz, jstring string, jintArray types, jlongArray values)
+{
+    vector<TRAttribute> defaults = readAttributes(env, types, values);
     jsize length = env->GetStringLength(string);
     const jchar *chars = env->GetStringChars(string, nullptr);
 
     TRTypesetterRef typesetter = TRTypesetterCreate(chars, static_cast<TRUInteger>(length),
-                                                    TRStringEncodingUTF16, nullptr, 0);
+                                                    TRStringEncodingUTF16, defaults.data(),
+                                                    defaults.size());
     env->ReleaseStringChars(string, chars);
 
     return reinterpret_cast<jlong>(typesetter);
@@ -101,6 +216,27 @@ static jlong toBits(const TRAttribute &attribute)
         break;
     case TRAttributeHeadIndent:
         number = value.headIndent;
+        break;
+    case TRAttributeTailIndent:
+        number = value.tailIndent;
+        break;
+    case TRAttributeParagraphSpacingBefore:
+        number = value.paragraphSpacingBefore;
+        break;
+    case TRAttributeParagraphSpacing:
+        number = value.paragraphSpacing;
+        break;
+    case TRAttributeLineHeightMultiple:
+        number = value.lineHeightMultiple;
+        break;
+    case TRAttributeMinimumLineHeight:
+        number = value.minimumLineHeight;
+        break;
+    case TRAttributeMaximumLineHeight:
+        number = value.maximumLineHeight;
+        break;
+    case TRAttributeLineSpacing:
+        number = value.lineSpacing;
         break;
     default:
         isNumber = false;
@@ -190,6 +326,21 @@ static jintArray getFontFeatures(JNIEnv *env, jclass clazz, jlong featuresHandle
     env->SetIntArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
 
     return result;
+}
+
+/* Makes the features of an attribute, which the caller releases after giving it to Core. */
+static jlong createFontFeatures(JNIEnv *env, jclass clazz, jintArray tags, jintArray values)
+{
+    vector<TROpenTypeFeature> items = readOpenTypeFeatures(env, tags, values);
+
+    return reinterpret_cast<jlong>(TRFontFeaturesCreate(items.data(), items.size()));
+}
+
+static void releaseFontFeatures(JNIEnv *env, jclass clazz, jlong featuresHandle)
+{
+    if (featuresHandle) {
+        TRFontFeaturesRelease(reinterpret_cast<TRFontFeaturesRef>(featuresHandle));
+    }
 }
 
 static void disposeTypesetter(JNIEnv *env, jclass clazz, jlong handle)
@@ -282,10 +433,12 @@ static jlong createJustifiedLine(JNIEnv *env, jobject obj, jlong handle, jint st
 }
 
 static JNINativeMethod TYPESETTER_METHODS[] = {
-    { "nCreate", "(Ljava/lang/String;)J", (void *)create },
+    { "nCreate", "(Ljava/lang/String;[I[J)J", (void *)create },
     { "nCreateCopy", "(J)J", (void *)createCopy },
     { "nCreateMutableCopy", "(J)J", (void *)createMutableCopy },
     { "nGetFontFeatures", "(J)[I", (void *)getFontFeatures },
+    { "nCreateFontFeatures", "([I[I)J", (void *)createFontFeatures },
+    { "nReleaseFontFeatures", "(J)V", (void *)releaseFontFeatures },
     { "nDispose", "(J)V", (void *)disposeTypesetter },
     { "nGetLength", "(J)I", (void *)getLength },
     { "nGetString", "(JII)Ljava/lang/String;", (void *)getString },

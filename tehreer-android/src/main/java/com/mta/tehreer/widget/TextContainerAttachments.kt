@@ -20,30 +20,30 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import com.mta.tehreer.layout.ComposedFrame
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import java.util.IdentityHashMap
 import kotlin.math.roundToInt
 
-/** The place that the view of a [ViewSpan] takes in the current frame, in container coordinates. */
-internal class ViewSlot(val span: ViewSpan, val rect: Rect)
+/** The place that the view of a [ViewAttachment] takes in the current frame, in container coordinates. */
+internal class ViewSlot(val attachment: ViewAttachment, val rect: Rect)
 
 internal fun TextContainer.resolveViewSlots(frame: ComposedFrame): List<ViewSlot> {
     val source = frameSpanned ?: return emptyList()
     val slots = mutableListOf<ViewSlot>()
 
-    for (span in source.getSpans(frame.startIndex, frame.endIndex, ViewSpan::class.java)) {
-        val start = source.getSpanStart(span)
+    for (attachment in source.getSpans(frame.startIndex, frame.endIndex, ViewAttachment::class.java)) {
+        val start = source.getSpanStart(attachment)
         if (start < frame.startIndex || start >= frame.endIndex) {
             continue
         }
 
         val line = frame.lines[frame.getLineIndexForChar(start)]
         val run = line.runs.firstOrNull { start >= it.startIndex && start < it.endIndex } ?: continue
-        val rect = computeViewRect(frame, line, run, span)
+        val rect = computeViewRect(frame, line, run, attachment)
 
         slots.add(
             ViewSlot(
-                span,
+                attachment,
                 Rect(rect.left.roundToInt(), rect.top.roundToInt(), rect.right.roundToInt(), rect.bottom.roundToInt())
             )
         )
@@ -55,34 +55,34 @@ internal fun TextContainer.resolveViewSlots(frame: ComposedFrame): List<ViewSlot
 }
 
 internal fun TextContainer.detachOrphanViews() {
-    val liveSpans = IdentityHashMap<ViewSpan, Boolean>()
+    val liveAttachments = IdentityHashMap<ViewAttachment, Boolean>()
     for (slot in viewSlots) {
-        liveSpans[slot.span] = true
+        liveAttachments[slot.attachment] = true
     }
 
-    for ((span, view) in spanViews.entries.toList()) {
-        if (!liveSpans.containsKey(span)) {
-            detachView(span, view)
+    for ((attachment, view) in attachmentViews.entries.toList()) {
+        if (!liveAttachments.containsKey(attachment)) {
+            detachView(attachment, view)
         }
     }
 
-    measuredViews.keys.retainAll { liveSpans.containsKey(it) }
-    resizingSpans.keys.retainAll { liveSpans.containsKey(it) }
+    measuredViews.keys.retainAll { liveAttachments.containsKey(it) }
+    resizingViews.keys.retainAll { liveAttachments.containsKey(it) }
 }
 
-private fun TextContainer.detachView(span: ViewSpan, view: View) {
-    spanViews.remove(span)
-    span.view = null
+private fun TextContainer.detachView(attachment: ViewAttachment, view: View) {
+    attachmentViews.remove(attachment)
+    attachment.view = null
     removeView(view)
 }
 
 /**
  * Whether a view at [rect] is on the screen, or no further from it than
- * [TextContainer.viewSpanPrefetchDistance]. A view with no room yet counts too when it is at the
+ * [TextContainer.viewAttachmentPrefetchDistance]. A view with no room yet counts too when it is at the
  * place of the screen, or it would never be attached and never grow.
  */
 private fun TextContainer.isNearScreen(rect: Rect): Boolean {
-    val margin = viewSpanPrefetchDistance
+    val margin = viewAttachmentPrefetchDistance
     val top = visibleRect.top - margin
     val bottom = visibleRect.bottom + margin
 
@@ -97,23 +97,23 @@ private fun TextContainer.isNearScreen(rect: Rect): Boolean {
 
 internal fun TextContainer.layoutViews() {
     for (slot in viewSlots) {
-        val span = slot.span
+        val attachment = slot.attachment
         val rect = slot.rect
-        var view = spanViews[span]
+        var view = attachmentViews[attachment]
 
-        if (!span.retainWhenOffscreen && !isNearScreen(rect)) {
+        if (!attachment.retainWhenOffscreen && !isNearScreen(rect)) {
             if (view != null) {
-                detachView(span, view)
+                detachView(attachment, view)
             }
 
             continue
         }
 
         if (view == null) {
-            view = measuredViews.remove(span) ?: span.createView(context)
+            view = measuredViews.remove(attachment) ?: attachment.createView(context)
 
-            spanViews[span] = view
-            span.view = view
+            attachmentViews[attachment] = view
+            attachment.view = view
 
             addView(view, ViewGroup.LayoutParams(rect.width(), rect.height()))
         }
@@ -124,7 +124,7 @@ internal fun TextContainer.layoutViews() {
         )
         view.layout(rect.left, rect.top, rect.right, rect.bottom)
 
-        if (isFrameFresh && resizingSpans.remove(span) != null) {
+        if (isFrameFresh && resizingViews.remove(attachment) != null) {
             view.visibility = View.VISIBLE
         }
     }
@@ -133,28 +133,28 @@ internal fun TextContainer.layoutViews() {
 }
 
 /**
- * Measures the views of the spans that leave their height to the view, at the width that the text
- * has, and hands the heights to the spans, which the frame reads.
+ * Measures the views of the attachments that leave their height to the view, at the width that the text
+ * has, and hands the heights to the attachments, which the frame reads.
  */
-internal fun TextContainer.measureViewSpans() {
+internal fun TextContainer.measureAttachments() {
     val source = (if (isTypesetterUserDefined) properties.typesetter?.spanned else properties.spanned) ?: return
 
-    for (span in source.getSpans(0, source.length, ViewSpan::class.java)) {
-        span.attachTo(this)
+    for (attachment in source.getSpans(0, source.length, ViewAttachment::class.java)) {
+        attachment.attachTo(this)
 
-        if (span.isMeasured) {
-            measureViewSpan(span)
+        if (attachment.isMeasured) {
+            measureAttachment(attachment)
         }
     }
 }
 
-internal fun TextContainer.measureViewSpan(span: ViewSpan): Boolean {
-    val view = spanViews[span] ?: measuredViews.getOrPut(span) { span.createView(context) }
+internal fun TextContainer.measureAttachment(attachment: ViewAttachment): Boolean {
+    val view = attachmentViews[attachment] ?: measuredViews.getOrPut(attachment) { attachment.createView(context) }
 
-    val height = span.onMeasure(properties.layoutWidth, view).height.coerceAtLeast(0)
-    val isChanged = span.measuredHeight != height
+    val height = attachment.onMeasure(properties.layoutWidth, view).height.coerceAtLeast(0)
+    val isChanged = attachment.measuredHeight != height
 
-    span.measuredHeight = height
+    attachment.measuredHeight = height
 
     return isChanged
 }
