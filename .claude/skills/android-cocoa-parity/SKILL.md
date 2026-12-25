@@ -1,0 +1,33 @@
+---
+name: android-cocoa-parity
+description: Keep the public API of Tehreer-Android on par with Tehreer-Cocoa. Use when verifying the Kotlin API against the Swift one after a change, porting a change from Cocoa, adding a public type or member, or deciding whether a difference from Cocoa is deliberate. Needs a checkout of the Tehreer-Cocoa repository.
+---
+
+# Parity with Cocoa
+
+Public API stays on par with [`Tehreer-Cocoa`](https://github.com/Tehreer/Tehreer-Cocoa) (`Source/`, branch `main`), in Android terms: Typeface (+tables, bitmap strikes, glyph names, variants), FontFile, TypefaceManager/TypeFamily, Renderer, GlyphCache/GlyphImage, ShapingEngine/Result, Typesetter, FrameResolver, ComposedFrame/Line, GlyphRun, BidiAlgorithm/Paragraph/Line/Run/Pair, ScriptClassifier/Run, CodePoint/BidiClass/GeneralCategory/Script, SFNT tables (Head, Hhea, Maxp, OS/2, Post, Name), widgets and Compose functions (UIKit and SwiftUI views there). To check after a change, list the public members of the Kotlin class and compare them with the Swift ones, then compare behaviour: defaults, what is thrown, what counts as equal. Both wrappers must be on the same Core, or the difference may be Core's.
+
+## Differences that are deliberate
+
+- A typesetter is a class that does not change (`Typesetter`) and a subclass that can be edited (`MutableTypesetter`); Cocoa has one copy-on-write struct.
+- `Spanned` stands where Cocoa has `NSAttributedString`: a typesetter is made from one and gives one back with `toSpanned()`. Android also has attributes of its own for the spans that Core does not know (clickable spans, leading margins, line backgrounds).
+- What Swift does with value types (immutable structs) and `Sendable` is not ported.
+- `Typeface.getVariationInstance` and `getColorInstance` throw for a typeface without axes or palettes (`IllegalStateException`) and for a wrong count (`IllegalArgumentException`); Cocoa returns `nil` and fails a precondition.
+- Coordinates and colors are `FloatArray` and `IntArray`.
+- The Compose functions use state objects that the caller holds; the SwiftUI views use modifiers, callbacks and a reader proxy. Compose `StyledText` has no highlights: the caller draws them from the rects of its state.
+
+## Decisions that hold in both wrappers
+
+Check the code before relying on one of these: a decision may not be ported yet.
+
+- Core owns the logic; a wrapper does not work around Core.
+- A text is read and edited through `Attribute`, one case per Core attribute (a sealed class here, an enum in Cocoa), and default attributes are a list of them. The styled string of the platform only makes a typesetter or comes out of one; there is no editing by spans.
+- The slant is `obliqueness`, positive leans right, on the renderer and the glyph run. No skew property is kept beside it.
+- Client-defined custom attributes are not supported. A wrapper registers its link, so that glyph runs split at link boundaries and report it, and on Android also the spans above. No new link API on the text views.
+- `LineLocator` is internal.
+- Content that takes the place of text is a `TextReplacement`; the one that shows a view is a `ViewAttachment`.
+- Every default attribute that is given to a typesetter reaches Core, and a `false` underline or strikethrough switches off a default one.
+- Composed frames, lines and glyph runs are equal by content. Typesetters are compared by Core (`TRTypesetterIsEqual`), so one replacement object is one Core replacement. On Android, a cheap `hashCode` agrees with every `equals`.
+- A text replacement is for a single character.
+- Removing a paragraph attribute from a part of a paragraph does nothing.
+- Public doc comments say what a caller can observe.
