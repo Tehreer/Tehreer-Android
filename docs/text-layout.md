@@ -6,7 +6,7 @@ Read this before working on `Typesetter`, spans and attributes, `TypefaceManager
 
 Core merged the text into the typesetter, so there is no separate text class. The two classes follow `TRTypesetterRef` and `TRMutableTypesetterRef`:
 
-- `Typesetter` does not change once made, so it can be shared between threads. It exposes the text (`string`, `spanned`, `getAttributes`, `getAttribute`, `toSpanned`), boundaries and lines.
+- `Typesetter` does not change once made, so it can be shared between threads. It exposes the text (`string`, `getAttributes`, `getAttribute`, `toSpanned`), boundaries and lines.
 - `MutableTypesetter : Typesetter` can be edited (`append`, `insert`, `delete`, `replace`, `setString`, `setAttribute`, `setAttributes`, `removeAttribute`, `beginEditing`/`endEditing`). It is not thread safe.
 - `copy()` gives an immutable typesetter and `mutableCopy()` a mutable one. Both are Core copies, and the immutable one shares the shaping of the paragraphs.
 
@@ -17,9 +17,9 @@ A typesetter that is made from a `Spanned` edits a temporary `MutableTypesetter`
 - `typefaces`: the `Typeface` of each handle that was set;
 - `holders`: the `ReplacementHolder` of each Core replacement, by its handle;
 - `defaultAttributes`, as they were given (Core has them too, but does not report them);
-- the source `Spanned`, with the spans that Core does not know (`ClickableSpan`, `LineBackgroundSpan`, …).
+- the result of `toSpanned()`, until an edit.
 
-Lines and frames do not depend on edits made after them: Core gives them their own data, and a mutable typesetter gives them a snapshot of the two maps (`lineTypefaces`, `lineHolders`). A mutable typesetter has no source text: its `spanned` is made from the attributes each time it is asked for, including by `createFrame`, so spans that Core does not know are not in its frames.
+No typesetter keeps the `Spanned` that it was made from: what it knows of a text is in its attributes. Lines and frames do not depend on edits made after them: Core gives them their own data, a mutable typesetter gives them a snapshot of the two maps (`lineTypefaces`, `lineHolders`), and a frame keeps the `toSpanned()` of the time it was made, whose spans it paints.
 
 ## Spans and attributes
 
@@ -38,7 +38,15 @@ A typesetter is read and edited through `Attribute`, a sealed class with a case 
 | `LocaleSpan` | language (`ShapingEngine.getLanguageTag`) |
 | `OpenTypeFeaturesSpan` | font features |
 | `AlignmentSpan` (normal, center, opposite) | text alignment (leading, center, trailing) |
-| `LeadingMarginSpan`, `LeadingMarginSpan2` | first line head indent, head indent, first indent line count |
+| `LeadingMarginSpan`, `LeadingMarginSpan2` | first line head indent, head indent, first indent line count, and the leading margin unless it is a `LeadingMarginSpan.Standard` |
+| `URLSpan` (not a subclass) | link |
+| any other `ClickableSpan` | clickable |
+| `LineBackgroundSpan` | line background |
+
+The last four are **registered attributes** (`CustomAttributes.cpp`), which hold objects. They are registered in `JNI_OnLoad`, as Core takes them only before the first typesetter. Only the link is in the paint group, so that glyph runs split where it changes and `GlyphRun.link` can report it. The other three exist only here, so that `toSpanned()` gives the spans back and frames can paint them.
+
+- A character has one value of an attribute, so where two spans of one kind overlap, the later one is kept. The indents of overlapping margins still add up, and `toSpanned()` gives what a kept margin span does not indent by as a `LeadingMarginSpan.Standard` before it.
+- A span object can be in a `Spanned` only once: one that was set on separate ranges is on the last of them.
 
 - **Default attributes** go to Core as they are, all but replacements, and Core applies them where the text sets nothing. The converter only sets what a span changes, resolving a contextual span against the default typeface, size and horizontal scale.
 - A typesetter made from a `Spanned` needs a typeface on every character, from its spans or from the default attributes.

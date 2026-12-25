@@ -18,11 +18,15 @@ package com.mta.tehreer.layout
 
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
+import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
+import android.text.style.LeadingMarginSpan
+import android.text.style.LineBackgroundSpan
 import android.text.style.LocaleSpan
 import android.text.style.MetricAffectingSpan
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
+import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.layout.style.DecorationColorSpan
@@ -48,6 +52,7 @@ internal class SpannedConverter(
         setDecorationAttributes()
         setShapingAttributes()
         setParagraphAttributes()
+        setUnknownSpanAttributes()
     }
 
     private fun setRunAttributes(initial: RunStyle) {
@@ -164,6 +169,30 @@ internal class SpannedConverter(
                 set(Attribute.FirstLineHeadIndent(paragraph.firstMargin), start, end)
                 set(Attribute.HeadIndent(paragraph.restMargin), start, end)
                 set(Attribute.FirstIndentLineCount(paragraph.firstLineCount), start, end)
+            }
+        }
+    }
+
+    // The spans that Core does not know, which the frames and the text views look for. Where two
+    // of one kind overlap, the later one is kept.
+    private fun setUnknownSpanAttributes() {
+        for (span in spanned.getSpans(0, spanned.length, ClickableSpan::class.java)) {
+            // A subclass can do something else than opening its address.
+            val attribute = if (span.javaClass == URLSpan::class.java) {
+                Attribute.Link((span as URLSpan).url ?: "")
+            } else {
+                Attribute.Clickable(span)
+            }
+
+            forEachRange(span) { start, end -> set(attribute, start, end) }
+        }
+        for (span in spanned.getSpans(0, spanned.length, LineBackgroundSpan::class.java)) {
+            forEachRange(span) { start, end -> set(Attribute.LineBackground(span), start, end) }
+        }
+        for (span in spanned.getSpans(0, spanned.length, LeadingMarginSpan::class.java)) {
+            // A standard margin only indents, which the indent attributes do.
+            if (span.javaClass != LeadingMarginSpan.Standard::class.java) {
+                forEachRange(span) { start, end -> set(Attribute.LeadingMargin(span), start, end) }
             }
         }
     }

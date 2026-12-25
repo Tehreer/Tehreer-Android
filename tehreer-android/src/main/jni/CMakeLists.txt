@@ -182,6 +182,7 @@ set(FILE_LIST
     BidiLine.cpp
     BidiMirrorLocator.cpp
     BidiParagraph.cpp
+    CustomAttributes.cpp
     ComposedLine.cpp
     FontFile.cpp
     ComposedFrame.cpp
@@ -193,6 +194,7 @@ set(FILE_LIST
     JavaBridge.cpp
     Raw.cpp
     Renderer.cpp
+    ScopedEnv.cpp
     ScriptClassifier.cpp
     SfntTables.cpp
     ShapingEngine.cpp

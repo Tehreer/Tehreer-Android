@@ -15,6 +15,7 @@
  */
 package com.mta.tehreer.layout
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -22,10 +23,15 @@ import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.AlignmentSpan
+import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
+import android.text.style.LineBackgroundSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.ReplacementSpan
+import android.text.style.URLSpan
+import android.text.style.UnderlineSpan
+import android.view.View
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
@@ -380,4 +386,125 @@ class MutableTypesetterTest {
         assertNull(subject.getAttribute(Attribute.Name.FOREGROUND_COLOR, 0))
         assertEquals(Attribute.ForegroundColor(Color.RED), subject.getAttribute(Attribute.Name.FOREGROUND_COLOR, 1))
     }
+
+    private class Quote(private val margin: Int) : LeadingMarginSpan {
+        var drawnLines = 0
+
+        override fun getLeadingMargin(first: Boolean) = margin
+
+        override fun drawLeadingMargin(
+            c: Canvas, p: Paint, x: Int, dir: Int, top: Int, baseline: Int, bottom: Int,
+            text: CharSequence, start: Int, end: Int, first: Boolean, layout: android.text.Layout?
+        ) {
+            drawnLines++
+        }
+    }
+
+    private class Highlight : LineBackgroundSpan {
+        var drawnLines = 0
+
+        override fun drawBackground(
+            canvas: Canvas, paint: Paint, left: Int, right: Int, top: Int, baseline: Int, bottom: Int,
+            text: CharSequence, start: Int, end: Int, lineNumber: Int
+        ) {
+            drawnLines++
+        }
+    }
+
+    private fun draw(typesetter: Typesetter) {
+        val resolver = FrameResolver()
+        resolver.typesetter = typesetter
+        resolver.frameWidth = 1000.0f
+        resolver.frameHeight = 1000.0f
+
+        val frame = resolver.createFrame(0, typesetter.length)
+        val bitmap = Bitmap.createBitmap(1000, 100, Bitmap.Config.ARGB_8888)
+
+        frame.draw(Renderer(), Canvas(bitmap), 0.0f, 0.0f)
+    }
+
+    @Test
+    fun testLinkOfAUrlSpan() {
+        val spanned = SpannableString("Hello wide world")
+        spanned.setSpan(URLSpan("https://example.com"), 6, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = Typesetter(spanned, defaults())
+        val runs = subject.createSimpleLine(0, subject.length).runs
+
+        assertEquals(
+            Attribute.Link("https://example.com"), subject.getAttribute(Attribute.Name.LINK, 6)
+        )
+        assertNull(subject.getAttribute(Attribute.Name.CLICKABLE, 6))
+        assertEquals("https://example.com", runs.single { it.startIndex == 6 }.link)
+        assertNull(runs.single { it.startIndex == 0 }.link)
+        assertEquals(
+            "https://example.com", subject.toSpanned().getSpans(6, 10, URLSpan::class.java).single().url
+        )
+    }
+
+    @Test
+    fun testClickableSpansAreKept() {
+        val clickable = object : ClickableSpan() {
+            override fun onClick(widget: View) {}
+        }
+        val urlSubclass = object : URLSpan("https://example.com") {}
+        val spanned = SpannableString("Hello wide world")
+        spanned.setSpan(clickable, 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        spanned.setSpan(urlSubclass, 6, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = Typesetter(spanned, defaults())
+        val result = subject.toSpanned()
+
+        assertSame(clickable, result.getSpans(0, 5, ClickableSpan::class.java).single())
+        assertSame(urlSubclass, result.getSpans(6, 10, ClickableSpan::class.java).single())
+        assertNull(subject.getAttribute(Attribute.Name.LINK, 6))
+    }
+
+    @Test
+    fun testFramesOfAnEditedTextPaintBackgroundsAndMargins() {
+        val quote = Quote(12)
+        val highlight = Highlight()
+        val spanned = SpannableString("Hello\nworld")
+        spanned.setSpan(quote, 0, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        spanned.setSpan(highlight, 6, 11, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = MutableTypesetter(spanned, defaults())
+        subject.insert(0, "a ")
+        draw(subject)
+
+        assertEquals(1, quote.drawnLines)
+        assertEquals(1, highlight.drawnLines)
+        assertEquals(Attribute.HeadIndent(12.0f), subject.getAttribute(Attribute.Name.HEAD_INDENT, 0))
+        assertSame(quote, subject.toSpanned().getSpans(0, 1, Quote::class.java).single())
+    }
+
+    @Test
+    fun testIndentsOfOverlappingMarginsAreKept() {
+        val outer = Quote(10)
+        val inner = Quote(5)
+        val spanned = SpannableString("Hello")
+        spanned.setSpan(outer, 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        spanned.setSpan(inner, 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = Typesetter(spanned, defaults())
+        val again = Typesetter(subject.toSpanned(), defaults())
+
+        assertEquals(Attribute.LeadingMargin(inner), subject.getAttribute(Attribute.Name.LEADING_MARGIN, 0))
+        assertEquals(Attribute.HeadIndent(15.0f), subject.getAttribute(Attribute.Name.HEAD_INDENT, 0))
+        assertEquals(Attribute.HeadIndent(15.0f), again.getAttribute(Attribute.Name.HEAD_INDENT, 0))
+    }
+
+    @Test
+    fun testSpannedTextIsMadeAgainAfterAnEdit() {
+        val subject = styled("Hello")
+        val first = subject.toSpanned()
+
+        assertSame(first, subject.toSpanned())
+
+        subject.setAttribute(Attribute.Underline(true), 0, 5)
+
+        assertEquals(1, subject.toSpanned().getSpans(0, 5, UnderlineSpan::class.java).size)
+        assertTrue(first.getSpans(0, 5, UnderlineSpan::class.java).isEmpty())
+    }
 }
+

@@ -16,8 +16,10 @@
 
 #include <jni.h>
 
+#include <Tehreer/TRAttributeList.h>
 #include <Tehreer/TRGlyphRun.h>
 
+#include "CustomAttributes.h"
 #include "GlyphRun.h"
 #include "JavaBridge.h"
 #include "LayoutHandles.h"
@@ -136,6 +138,25 @@ static jfloat getScaleY(JNIEnv *env, jobject obj, jlong handle)
 static jfloat getObliqueness(JNIEnv *env, jobject obj, jlong handle)
 {
     return TRGlyphRunGetObliqueness(toRun(handle));
+}
+
+static jobject getLink(JNIEnv *env, jobject obj, jlong handle)
+{
+    TRAttributeListRef list = TRGlyphRunGetAttributes(toRun(handle));
+
+    if (list) {
+        TRUInteger count = TRAttributeListGetCount(list);
+
+        for (TRUInteger i = 0; i < count; i++) {
+            const TRAttribute *attribute = TRAttributeListGetItem(list, i);
+
+            if (attribute->type == ATTRIBUTE_LINK) {
+                return newCustomObject(env, attribute->value.custom);
+            }
+        }
+    }
+
+    return nullptr;
 }
 
 static jfloat getAscent(JNIEnv *env, jobject obj, jlong handle)
@@ -279,6 +300,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "nGetScaleX", "(J)F", (void *)getScaleX },
     { "nGetScaleY", "(J)F", (void *)getScaleY },
     { "nGetObliqueness", "(J)F", (void *)getObliqueness },
+    { "nGetLink", "(J)Ljava/lang/Object;", (void *)getLink },
     { "nGetAscent", "(J)F", (void *)getAscent },
     { "nGetDescent", "(J)F", (void *)getDescent },
     { "nGetLeading", "(J)F", (void *)getLeading },

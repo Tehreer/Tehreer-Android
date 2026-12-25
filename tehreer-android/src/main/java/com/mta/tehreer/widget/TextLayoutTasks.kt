@@ -173,7 +173,7 @@ internal class FrameResolvingTask(
                 justificationLevel = properties.justificationLevel
             }
 
-            properties.resolvedFrame = resolver.createFrame(0, input.spanned.length)
+            properties.resolvedFrame = resolver.createFrame(0, input.length)
         }
 
         notifyUpdateIfNeeded()

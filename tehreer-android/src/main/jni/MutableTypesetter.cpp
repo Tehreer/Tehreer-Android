@@ -25,36 +25,12 @@
 #include "JavaBridge.h"
 #include "LayoutHandles.h"
 #include "MutableTypesetter.h"
+#include "ScopedEnv.h"
 #include "Typesetter.h"
 
 using namespace Tehreer;
 
-static JavaVM *javaVM = nullptr;
 static jmethodID holderComputeRoom = nullptr;
-
-/* Gets the environment of the current thread, attaching the thread if it is not known yet. */
-class ScopedEnv {
-public:
-    ScopedEnv() : m_env(nullptr), m_isAttached(false) {
-        if (javaVM->GetEnv(reinterpret_cast<void **>(&m_env), JNI_VERSION_1_6) == JNI_EDETACHED) {
-            if (javaVM->AttachCurrentThread(&m_env, nullptr) == JNI_OK) {
-                m_isAttached = true;
-            }
-        }
-    }
-
-    ~ScopedEnv() {
-        if (m_isAttached) {
-            javaVM->DetachCurrentThread();
-        }
-    }
-
-    JNIEnv *env() const { return m_env; }
-
-private:
-    JNIEnv *m_env;
-    bool m_isAttached;
-};
 
 /* The replacement of Core asks the holder of its span for the room when it is needed. */
 static void computeRoom(void *userData, TRFloat layoutWidth, TRReplacementRoom *room)
@@ -221,7 +197,7 @@ static JNINativeMethod MUTABLE_TYPESETTER_METHODS[] = {
 
 jint register_com_mta_tehreer_layout_MutableTypesetter(JNIEnv *env)
 {
-    env->GetJavaVM(&javaVM);
+    ScopedEnv::prepare(env);
 
     jclass holder = env->FindClass("com/mta/tehreer/layout/ReplacementHolder");
     if (!holder) {

@@ -572,9 +572,12 @@ internal class TextContainer : ViewGroup {
         }
     }
 
-    /** The source that the frame is made of. */
+    /**
+     * The text that the spans of the frame are looked up in: the one that was given, else that of the
+     * typesetter that was given.
+     */
     internal val frameSpanned: Spanned?
-        get() = properties.typesetter?.spanned ?: properties.spanned
+        get() = if (isTypesetterUserDefined) properties.typesetter?.toSpanned() else properties.spanned
 
     fun onAttachmentResizeRequested(attachment: ViewAttachment) {
         if (viewSlots.none { it.attachment === attachment }) {
@@ -683,7 +686,7 @@ internal class TextContainer : ViewGroup {
     /** The rects covered by [span] in the coordinates of the scroll view; see TTextView. */
     fun getSpanRects(span: Any): List<RectF> {
         val frame = composedFrame ?: return emptyList()
-        val source = typesetter?.spanned ?: spanned ?: return emptyList()
+        val source = frameSpanned ?: return emptyList()
 
         if (!locateInScrollView(originInScrollView)) {
             return emptyList()
@@ -711,7 +714,7 @@ internal class TextContainer : ViewGroup {
 
     /** The spanned that the displayed frame was made from, or null while it is not resolved. */
     val frameSource: Spanned?
-        get() = if (composedFrame != null) typesetter?.spanned ?: spanned else null
+        get() = if (composedFrame != null) frameSpanned else null
 
     /** Redraws the lines, which are child views that draw themselves. */
     fun invalidateLines() {

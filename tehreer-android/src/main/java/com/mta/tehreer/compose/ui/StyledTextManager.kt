@@ -78,14 +78,11 @@ internal class StyledTextManager {
         resolver.frameWidth = containerWidth.toFloat()
         resolver.frameHeight = containerHeight.toFloat()
 
-        val spanned = typesetter.spanned
-        if (spanned.isEmpty()) {
+        if (typesetter.length == 0) {
             return null
         }
 
-        val resolvedFrame = resolver.createFrame(
-            0, spanned.length
-        )
+        val resolvedFrame = resolver.createFrame(0, typesetter.length)
 
         return Point(
             ceil(resolvedFrame.width).toInt(),
@@ -107,7 +104,6 @@ internal class StyledTextManager {
         resolver.frameWidth = containerWidth
         resolver.frameHeight = containerHeight
 
-        val spanned = typesetter.spanned
-        textFrame = resolver.createFrame(0, spanned.length)
+        textFrame = resolver.createFrame(0, typesetter.length)
     }
 }

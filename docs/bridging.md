@@ -58,7 +58,8 @@ private val finalizable = Finalizable(nativeFoo)
 ## Callbacks from Core into Java
 
 - Draw callbacks exist only while a draw call runs (see `docs/text-layout.md`, "Drawing").
-- A `TRReplacement` keeps a JNI **global reference** to its `ReplacementHolder`, deleted by the finalize callback of the replacement. Core asks for the room of a replacement on whichever thread lays the text out, so the callbacks get their environment from `ScopedEnv` (`MutableTypesetter.cpp`), which attaches the thread if needed. A pending Java exception is cleared and the replacement gets no room.
+- The values of the registered attributes are reference counted native boxes around a JNI global reference (`CustomAttributes.cpp`). Core retains, releases and compares them on any thread: links are compared by their text without Java, spans by identity.
+- A `TRReplacement` keeps a JNI **global reference** to its `ReplacementHolder`, deleted by the finalize callback of the replacement. Core asks for the room of a replacement on whichever thread lays the text out, so the callbacks get their environment from `ScopedEnv` (`ScopedEnv.cpp`), which attaches the thread if needed. A pending Java exception is cleared and the replacement gets no room.
 - A bitmap made for a glyph image is stored on the image (`TRGlyphImageSetNativeData`) as a global reference.
 
 ## Performance of the bridge
@@ -71,7 +72,7 @@ Calls from C++ into Java dominate the cost of drawing. In callbacks that run per
 
 ## State the wrapper may keep
 
-Only what Core cannot give back: the Kotlin object of a Core pointer (`Typeface`s in `TypefaceManager` and in a typesetter, `ReplacementHolder`s by the handle of their replacement), the source `Spanned` and the default attributes of a typesetter, the `GlyphCache` object of a renderer, and the `Paint`. Everything else is asked from Core each time.
+Only what Core cannot give back: the Kotlin object of a Core pointer (`Typeface`s in `TypefaceManager` and in a typesetter, `ReplacementHolder`s by the handle of their replacement), the default attributes of a typesetter and its `toSpanned()` until an edit, the `GlyphCache` object of a renderer, and the `Paint`. Everything else is asked from Core each time.
 
 ## Gotchas
 

@@ -45,6 +45,12 @@ internal object AttributeType {
     const val MINIMUM_LINE_HEIGHT = 0x88
     const val MAXIMUM_LINE_HEIGHT = 0x89
     const val LINE_SPACING = 0x8A
+
+    // The attributes that the wrapper registers, in the order that it does.
+    const val LINK = 0x100
+    const val CLICKABLE = 0x101
+    const val LEADING_MARGIN = 0x102
+    const val LINE_BACKGROUND = 0x103
 }
 
 /** The values of `TRTextAlignment*` of Core, in the order of the constants. */
@@ -72,7 +78,10 @@ internal fun <T> withNativeAttributes(
     val types = IntArray(attributes.size)
     val values = LongArray(attributes.size)
     val features = ArrayList<Long>()
+    val objects = ArrayList<Long>()
     var count = 0
+
+    fun valueOf(value: Any) = CustomAttributes.nCreateValue(value).also { objects.add(it) }
 
     try {
         for (attribute in attributes) {
@@ -108,6 +117,10 @@ internal fun <T> withNativeAttributes(
                 is Attribute.MinimumLineHeight -> bitsOf(attribute.height)
                 is Attribute.MaximumLineHeight -> bitsOf(attribute.height)
                 is Attribute.LineSpacing -> bitsOf(attribute.spacing)
+                is Attribute.Link -> valueOf(attribute.url)
+                is Attribute.Clickable -> valueOf(attribute.span)
+                is Attribute.LeadingMargin -> valueOf(attribute.span)
+                is Attribute.LineBackground -> valueOf(attribute.span)
             }
 
             types[count] = attribute.name.type
@@ -118,6 +131,7 @@ internal fun <T> withNativeAttributes(
         return action(types.copyOf(count), values.copyOf(count))
     } finally {
         features.forEach { Typesetter.nReleaseFontFeatures(it) }
+        objects.forEach { CustomAttributes.nReleaseValue(it) }
     }
 }
 

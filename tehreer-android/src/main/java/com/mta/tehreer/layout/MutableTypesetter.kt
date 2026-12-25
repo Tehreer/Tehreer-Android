@@ -46,7 +46,7 @@ class MutableTypesetter : Typesetter {
 
     private constructor(defaultAttributes: List<Attribute>, typefaces: HashMap<Long, Typeface>) : super(
         withNativeAttributes(defaultAttributes, typefaces) { types, values -> nCreateMutable(types, values) },
-        typefaces, HashMap(), defaultAttributes.toList(), null
+        typefaces, HashMap(), defaultAttributes.toList()
     )
 
     /**
@@ -83,19 +83,12 @@ class MutableTypesetter : Typesetter {
     internal constructor(
         nativeTypesetter: Long, typefaces: HashMap<Long, Typeface>,
         holders: HashMap<Long, ReplacementHolder>, defaultAttributes: List<Attribute>
-    ) : super(nativeTypesetter, typefaces, holders, defaultAttributes, null)
+    ) : super(nativeTypesetter, typefaces, holders, defaultAttributes)
 
     private var isEditing = false
 
     override val isMutable: Boolean
         get() = true
-
-    /**
-     * The spanned text of this typesetter, which is made of its attributes each time, see
-     * [toSpanned]. The spans that Core does not know are not in it.
-     */
-    override val spanned: Spanned
-        get() = toSpanned()
 
     override val lineTypefaces: Map<Long, Typeface>
         get() = HashMap(typefaces)
@@ -135,6 +128,7 @@ class MutableTypesetter : Typesetter {
      * @param string The string to append.
      */
     fun append(string: String) {
+        discardSpanned()
         check(nAppend(nativeTypesetter, string)) { "Could not append the string" }
     }
 
@@ -147,6 +141,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if `index` is negative or greater than the length.
      */
     fun insert(index: Int, string: String) {
+        discardSpanned()
         require(index in 0..length) { "Index: $index, Text Length: $length" }
 
         check(nInsert(nativeTypesetter, index, string)) { "Could not insert the string" }
@@ -161,6 +156,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun delete(startIndex: Int, endIndex: Int) {
+        discardSpanned()
         checkRange(startIndex, endIndex)
 
         check(nDelete(nativeTypesetter, startIndex, endIndex)) { "Could not delete the range" }
@@ -176,6 +172,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun replace(startIndex: Int, endIndex: Int, string: String) {
+        discardSpanned()
         checkRange(startIndex, endIndex)
 
         check(nReplace(nativeTypesetter, startIndex, endIndex, string)) { "Could not replace the range" }
@@ -188,6 +185,7 @@ class MutableTypesetter : Typesetter {
      * @param string The new string of the text.
      */
     fun setString(string: String) {
+        discardSpanned()
         check(nSetString(nativeTypesetter, string)) { "Could not set the string" }
     }
 
@@ -203,6 +201,7 @@ class MutableTypesetter : Typesetter {
      */
     fun setAttribute(attribute: Attribute, startIndex: Int, endIndex: Int) {
         checkRange(startIndex, endIndex)
+        discardSpanned()
 
         if (startIndex == endIndex) {
             return
@@ -259,6 +258,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun removeAttribute(name: Attribute.Name, startIndex: Int, endIndex: Int) {
+        discardSpanned()
         checkRange(startIndex, endIndex)
 
         if (startIndex < endIndex) {
@@ -277,8 +277,10 @@ class MutableTypesetter : Typesetter {
     }
 
     /** Sets a replacement that is made already, as many ranges as needed can share it. */
-    internal fun putReplacement(start: Int, end: Int, replacement: Long) =
+    internal fun putReplacement(start: Int, end: Int, replacement: Long) {
+        discardSpanned()
         nSetAttribute(nativeTypesetter, start, end, AttributeType.REPLACEMENT, replacement)
+    }
 
     internal fun releaseReplacement(replacement: Long) = nReleaseReplacement(replacement)
 

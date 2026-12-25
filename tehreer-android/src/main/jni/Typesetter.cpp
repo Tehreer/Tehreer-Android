@@ -274,7 +274,7 @@ static jlong toBits(const TRAttribute &attribute)
     case TRAttributeFirstIndentLineCount:
         return static_cast<jlong>(value.firstIndentLineCount);
     default:
-        return 0;
+        return attribute.type >= TRAttributeFirstCustom ? reinterpret_cast<jlong>(value.custom) : 0;
     }
 }
 

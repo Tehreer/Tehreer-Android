@@ -16,6 +16,9 @@
 
 package com.mta.tehreer.layout
 
+import android.text.style.ClickableSpan
+import android.text.style.LeadingMarginSpan
+import android.text.style.LineBackgroundSpan
 import androidx.annotation.ColorInt
 import com.mta.tehreer.sfnt.OpenTypeFeature
 import com.mta.tehreer.graphics.Typeface as TehreerTypeface
@@ -80,6 +83,28 @@ sealed class Attribute(val name: Name) {
     /** The OpenType feature settings. A value of zero turns a feature off. */
     data class FontFeatures(val features: Set<OpenTypeFeature>) : Attribute(Name.FONT_FEATURES)
 
+    /** The address that the text links to. */
+    data class Link(val url: String) : Attribute(Name.LINK)
+
+    /**
+     * A span of Android that is clicked, other than a plain link. The text views look it up in the
+     * spans of the text; it changes nothing in the layout.
+     */
+    data class Clickable(val span: ClickableSpan) : Attribute(Name.CLICKABLE)
+
+    /**
+     * A span of Android that paints a line background, such as the highlight of a range of lines.
+     * A [ComposedFrame] paints it.
+     */
+    data class LineBackground(val span: LineBackgroundSpan) : Attribute(Name.LINE_BACKGROUND)
+
+    /**
+     * A span of Android that paints a leading margin, such as the stripe of a quote. A
+     * [ComposedFrame] paints it. It does not indent the text, which [FirstLineHeadIndent] and
+     * [HeadIndent] do. It applies to whole paragraphs, as do the ones below.
+     */
+    data class LeadingMargin(val span: LeadingMarginSpan) : Attribute(Name.LEADING_MARGIN)
+
     /** The alignment of the lines. This and the ones below apply to whole paragraphs. */
     data class TextAlignment(val alignment: LineAlignment) : Attribute(Name.TEXT_ALIGNMENT)
 
@@ -143,7 +168,11 @@ sealed class Attribute(val name: Name) {
         LINE_HEIGHT_MULTIPLE(AttributeType.LINE_HEIGHT_MULTIPLE),
         MINIMUM_LINE_HEIGHT(AttributeType.MINIMUM_LINE_HEIGHT),
         MAXIMUM_LINE_HEIGHT(AttributeType.MAXIMUM_LINE_HEIGHT),
-        LINE_SPACING(AttributeType.LINE_SPACING)
+        LINE_SPACING(AttributeType.LINE_SPACING),
+        LINK(AttributeType.LINK),
+        CLICKABLE(AttributeType.CLICKABLE),
+        LEADING_MARGIN(AttributeType.LEADING_MARGIN),
+        LINE_BACKGROUND(AttributeType.LINE_BACKGROUND)
     }
 }
 

@@ -124,6 +124,10 @@ class GlyphRun internal constructor(
     val obliqueness: Float
         get() = nGetObliqueness(nativeRun)
 
+    /** The address that this run links to, or `null` if it is not a link. */
+    val link: String?
+        get() = nGetLink(nativeRun) as String?
+
     /**
      * Returns the writing direction of this run.
      */
@@ -417,6 +421,7 @@ class GlyphRun internal constructor(
     private external fun nGetScaleX(nativeRun: Long): Float
     private external fun nGetScaleY(nativeRun: Long): Float
     private external fun nGetObliqueness(nativeRun: Long): Float
+    private external fun nGetLink(nativeRun: Long): Any?
     private external fun nGetAscent(nativeRun: Long): Float
     private external fun nGetDescent(nativeRun: Long): Float
     private external fun nGetLeading(nativeRun: Long): Float

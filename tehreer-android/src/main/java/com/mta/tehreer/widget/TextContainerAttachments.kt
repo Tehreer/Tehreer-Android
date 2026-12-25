@@ -137,7 +137,7 @@ internal fun TextContainer.layoutViews() {
  * has, and hands the heights to the attachments, which the frame reads.
  */
 internal fun TextContainer.measureAttachments() {
-    val source = (if (isTypesetterUserDefined) properties.typesetter?.spanned else properties.spanned) ?: return
+    val source = frameSpanned ?: return
 
     for (attachment in source.getSpans(0, source.length, ViewAttachment::class.java)) {
         attachment.attachTo(this)

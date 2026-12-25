@@ -19,12 +19,16 @@ package com.mta.tehreer.layout
 import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.SpannedString
 import android.text.style.AlignmentSpan
 import android.text.style.BackgroundColorSpan
+import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
+import android.text.style.LineBackgroundSpan
 import android.text.style.ScaleXSpan
 import android.text.style.StrikethroughSpan
+import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.internal.JniBridge
@@ -68,6 +72,10 @@ import com.mta.tehreer.sfnt.OpenTypeFeature
  * | replacement | the `ReplacementSpan` or [TextReplacement] that was set |
  * | text alignment (leading, center, trailing) | `AlignmentSpan.Standard` |
  * | first line and other indents | `LeadingMarginSpan.Standard` |
+ * | link | `URLSpan` |
+ * | clickable | the `ClickableSpan` that was set |
+ * | leading margin | the `LeadingMarginSpan` that was set |
+ * | line background | the `LineBackgroundSpan` that was set |
  *
  * The spans that depend on the text around them, such as `StyleSpan`, `RelativeSizeSpan` and
  * `SuperscriptSpan`, are resolved when the typesetter is made, so they come back as the typeface,
@@ -84,9 +92,10 @@ open class Typesetter internal constructor(
      * The attributes that apply where the text does not set its own, as they were given when the
      * typesetter was created.
      */
-    val defaultAttributes: List<Attribute>,
-    private var source: Spanned? = null
+    val defaultAttributes: List<Attribute>
 ) {
+    private var cachedSpanned: Spanned? = null
+
     private class Finalizable(private val nativeTypesetter: Long) {
         @Suppress("unused")
         protected fun finalize() {
@@ -119,7 +128,7 @@ open class Typesetter internal constructor(
         string: String, defaultAttributes: List<Attribute>, typefaces: HashMap<Long, Typeface>
     ) : this(
         withNativeAttributes(defaultAttributes, typefaces) { types, values -> nCreate(string, types, values) },
-        typefaces, HashMap(), defaultAttributes.toList(), null
+        typefaces, HashMap(), defaultAttributes.toList()
     )
 
     /**
@@ -147,14 +156,14 @@ open class Typesetter internal constructor(
      */
     @JvmOverloads
     constructor(spanned: Spanned, defaultAttributes: List<Attribute> = emptyList()) : this(
-        makeMutable(spanned, defaultAttributes), spanned
+        makeMutable(spanned, defaultAttributes)
     )
 
     // The temporary typesetter shares the shaping of its paragraphs with the copy, and hands over
     // the typefaces and the replacements that it knows.
-    private constructor(temporary: MutableTypesetter, spanned: Spanned) : this(
+    private constructor(temporary: MutableTypesetter) : this(
         nCreateCopy(temporary.nativeTypesetter), temporary.typefaces, temporary.holders,
-        temporary.defaultAttributes, spanned
+        temporary.defaultAttributes
     )
 
     /**
@@ -162,14 +171,6 @@ open class Typesetter internal constructor(
      */
     open val isMutable: Boolean
         get() = false
-
-    /**
-     * The spanned text of this typesetter. For a typesetter that was made of a spanned text, it is
-     * that text, with the spans that Core does not know. Otherwise it is made of the attributes,
-     * see [toSpanned], and it is a new text each time for a mutable typesetter.
-     */
-    open val spanned: Spanned
-        get() = source ?: toSpanned().also { source = it }
 
     /**
      * The typefaces and the replacements that the lines made now keep. A mutable typesetter can be
@@ -252,7 +253,8 @@ open class Typesetter internal constructor(
         val nativeCopy = nCreateCopy(nativeTypesetter)
         check(nativeCopy != 0L) { "Could not copy the typesetter" }
 
-        return Typesetter(nativeCopy, HashMap(typefaces), HashMap(holders), defaultAttributes, source)
+        return Typesetter(nativeCopy, HashMap(typefaces), HashMap(holders), defaultAttributes)
+            .also { it.cachedSpanned = cachedSpanned }
     }
 
     /**
@@ -271,11 +273,20 @@ open class Typesetter internal constructor(
     /**
      * Makes a spanned text of this typesetter, with the spans of the attributes of its ranges, see the
      * table in [Typesetter]. The spans are made for each range, and they are shared between the ranges
-     * that follow each other with the same value.
+     * that follow each other with the same value. A span object can be in a text only once, so one that
+     * was set on separate ranges is on the last of them.
      */
-    fun toSpanned(): Spanned {
+    fun toSpanned(): Spanned =
+        cachedSpanned ?: makeSpanned().also { cachedSpanned = it }
+
+    /** Forgets the spanned text, which an edit makes stale. */
+    internal fun discardSpanned() {
+        cachedSpanned = null
+    }
+
+    private fun makeSpanned(): Spanned {
         val spanned = SpannableString(string)
-        val open = HashMap<Any, Pair<Int, Any>>()
+        val open = LinkedHashMap<Any, Pair<Int, Any>>()
         var index = 0
 
         while (index < length) {
@@ -302,7 +313,7 @@ open class Typesetter internal constructor(
             spanned.setSpan(span, start, index, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
 
-        return spanned
+        return SpannedString(spanned)
     }
 
     override fun toString(): String {
@@ -349,6 +360,13 @@ open class Typesetter internal constructor(
             AttributeType.MINIMUM_LINE_HEIGHT -> Attribute.MinimumLineHeight(number)
             AttributeType.MAXIMUM_LINE_HEIGHT -> Attribute.MaximumLineHeight(number)
             AttributeType.LINE_SPACING -> Attribute.LineSpacing(number)
+            AttributeType.LINK -> Attribute.Link(CustomAttributes.nGetObject(value) as String)
+            AttributeType.CLICKABLE ->
+                Attribute.Clickable(CustomAttributes.nGetObject(value) as ClickableSpan)
+            AttributeType.LEADING_MARGIN ->
+                Attribute.LeadingMargin(CustomAttributes.nGetObject(value) as LeadingMarginSpan)
+            AttributeType.LINE_BACKGROUND ->
+                Attribute.LineBackground(CustomAttributes.nGetObject(value) as LineBackgroundSpan)
             else -> null
         }
     }
@@ -358,6 +376,7 @@ open class Typesetter internal constructor(
         val spans = ArrayList<Pair<Any, Any>>()
         var firstIndent = 0.0f
         var headIndent = 0.0f
+        var margin: LeadingMarginSpan? = null
 
         for (attribute in attributes) {
             val span: Any? = when (attribute) {
@@ -372,6 +391,13 @@ open class Typesetter internal constructor(
                 is Attribute.FontFeatures -> OpenTypeFeaturesSpan(attribute.features)
                 is Attribute.Replacement ->
                     (attribute.replacement as? SpanReplacement)?.span ?: attribute.replacement
+                is Attribute.Link -> URLSpan(attribute.url)
+                is Attribute.Clickable -> attribute.span
+                is Attribute.LineBackground -> attribute.span
+                is Attribute.LeadingMargin -> {
+                    margin = attribute.span
+                    attribute.span
+                }
                 is Attribute.TextAlignment -> when (attribute.alignment) {
                     TextAlignment.LEADING -> AlignmentSpan.Standard(Layout.Alignment.ALIGN_NORMAL)
                     TextAlignment.CENTER -> AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER)
@@ -394,10 +420,15 @@ open class Typesetter internal constructor(
             }
         }
 
-        if (firstIndent != 0.0f || headIndent != 0.0f) {
-            spans.add(Pair(
-                Pair(firstIndent, headIndent),
-                LeadingMarginSpan.Standard(firstIndent.toInt(), headIndent.toInt())
+        // What a margin span of the run does not indent by is left to a standard span, which comes
+        // first so that the margin span is painted after it.
+        val firstRest = firstIndent - (margin?.getLeadingMargin(true) ?: 0)
+        val headRest = headIndent - (margin?.getLeadingMargin(false) ?: 0)
+
+        if (firstRest != 0.0f || headRest != 0.0f) {
+            spans.add(0, Pair(
+                Pair(firstRest, headRest),
+                LeadingMarginSpan.Standard(firstRest.toInt(), headRest.toInt())
             ))
         }
 
@@ -667,7 +698,7 @@ open class Typesetter internal constructor(
             )
         }
 
-        return ComposedFrame(nativeFrame, spanned, lineTypefaces, lineHolders)
+        return ComposedFrame(nativeFrame, toSpanned(), lineTypefaces, lineHolders)
     }
 
     private external fun nGetLength(nativeTypesetter: Long): Int

@@ -9,7 +9,7 @@ Core has no view-level object, so all of these keep the platform logic themselve
 - `TLabel` is a `View` that typesets and lays out on the main thread.
 - `TTextView` is a `ScrollView` over an internal `TextContainer`. The container runs typesetting, frame resolution and the making of the line locator as cancellable tasks on a background executor (`TextLayoutTasks.kt`) and posts each result to the main thread. It keeps views only for the lines near the visible part and reuses them (`LineView`), places the views of `ViewAttachment`s, and holds the scroll position by a character while the text is laid out again.
 - Both give their typeface and size as default attributes, so the spans of a `Spanned` text override them (see [text-layout.md](text-layout.md)).
-- Links are `ClickableSpan`s of the source `Spanned` (`SpanTouchHandler`).
+- Links are `ClickableSpan`s (`SpanTouchHandler`), found in the `Spanned` that was given, or in `toSpanned()` of a typesetter that was given.
 
 ## Compose (`compose/ui/`)
 

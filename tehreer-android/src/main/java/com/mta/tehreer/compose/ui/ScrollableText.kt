@@ -382,7 +382,7 @@ private fun ScrollableText(
                 resolver.fitsHorizontally = false
                 resolver.fitsVertically = true
 
-                val frame = resolver.createFrame(0, text.spanned.length)
+                val frame = resolver.createFrame(0, text.length)
                 val renderer = Renderer()
                 currentRendererSettings.apply(renderer)
 
@@ -404,6 +404,7 @@ private fun ScrollableText(
     val currentOnTap by rememberUpdatedState(onTap)
     val currentOnLinkClick by rememberUpdatedState(onLinkClick)
     val currentTypesetter by rememberUpdatedState(typesetter)
+    val currentInput by rememberUpdatedState(input)
 
     Box(
         modifier = modifier
@@ -429,7 +430,9 @@ private fun ScrollableText(
                     }
 
                     if (charIndex != null && isLinkInteractionEnabled) {
-                        val spanned = currentTypesetter?.spanned
+                        // The spans are those of the text that was given, else of the typesetter.
+                        val spanned = (currentInput as? ScrollableTextInput.Spans)?.spanned
+                            ?: currentTypesetter?.toSpanned()
                         val span = spanned?.getSpans(charIndex, charIndex, ClickableSpan::class.java)
                             ?.firstOrNull()
 

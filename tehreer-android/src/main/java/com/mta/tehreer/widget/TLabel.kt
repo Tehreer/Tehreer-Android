@@ -196,7 +196,7 @@ open class TLabel : View {
             resolver.frameWidth = layoutWidth
             resolver.frameHeight = layoutHeight
 
-            val frame = resolver.createFrame(0, typesetter.spanned.length)
+            val frame = resolver.createFrame(0, typesetter.length)
             composedFrame = frame
 
             textWidth = (frame.width + 0.5f).toInt()

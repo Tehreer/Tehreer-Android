@@ -170,7 +170,7 @@ class TypesetterTest {
         val line = subject.createSimpleLine(0, STRING.length)
 
         assertEquals(STRING.length, line.endIndex)
-        assertEquals(STRING, subject.spanned.toString())
+        assertEquals(STRING, subject.toSpanned().toString())
         assertSame(typeface, line.runs[0].typeface)
     }
 
@@ -178,9 +178,9 @@ class TypesetterTest {
     fun testSpannedOfCopyIsMadeOfAttributes() {
         val copy = Typesetter(spanned()).mutableCopy().copy()
 
-        assertEquals(STRING, copy.spanned.toString())
-        assertSame(copy.spanned, copy.spanned)
-        assertEquals(1, copy.spanned.getSpans(0, copy.length, UnderlineSpan::class.java).size)
+        assertEquals(STRING, copy.toSpanned().toString())
+        assertSame(copy.toSpanned(), copy.toSpanned())
+        assertEquals(1, copy.toSpanned().getSpans(0, copy.length, UnderlineSpan::class.java).size)
     }
 
     @Test
