@@ -18,16 +18,38 @@ package com.mta.tehreer.layout
 
 import android.graphics.Canvas
 import androidx.annotation.Keep
+import com.mta.tehreer.internal.JniBridge
 
 /**
- * Holds a text replacement for Core, which asks it for the room of the replacement whenever a line
- * is made.
+ * Holds a text replacement and the replacement of Core that stands for it, which asks for the room
+ * whenever a line is made.
+ *
+ * There is one holder for a replacement and a way of placing it, so that typesetters with the same
+ * replacement are equal. Typesetters, lines and frames keep the holders that they use alive.
+ *
+ * @property isBlock Whether the replacement has a line of its own.
  */
 @Keep
-internal class ReplacementHolder(val replacement: TextReplacement) {
-    /** Whether the replacement has a line of its own. */
+internal class ReplacementHolder private constructor(
+    val replacement: TextReplacement,
     val isBlock: Boolean
-        get() = (replacement as? ViewAttachment)?.isBlock == true
+) {
+    private class Finalizable(private val handle: Long) {
+        @Suppress("unused")
+        protected fun finalize() {
+            nRelease(handle)
+        }
+    }
+
+    /** The handle of the replacement of Core, which this holds a reference to. */
+    val handle: Long = nCreate(this, isBlock)
+
+    private val finalizable: Finalizable
+
+    init {
+        check(handle != 0L) { "Could not create the replacement" }
+        finalizable = Finalizable(handle)
+    }
 
     /** Fills the ascent, the descent and the extent of the room, for a frame of the given width. */
     @Keep
@@ -56,6 +78,28 @@ internal class ReplacementHolder(val replacement: TextReplacement) {
         } else {
             replacement.draw(canvas)
         }
+    }
+
+    companion object {
+        private val interner = WeakInterner<ReplacementHolder>()
+
+        init {
+            JniBridge.loadLibrary()
+        }
+
+        /** Returns the holder of a replacement. */
+        fun of(replacement: TextReplacement): ReplacementHolder {
+            val isBlock = (replacement as? ViewAttachment)?.isBlock == true
+
+            return interner.intern(
+                replacement, { it.replacement === replacement && it.isBlock == isBlock }
+            ) {
+                ReplacementHolder(replacement, isBlock)
+            }
+        }
+
+        @JvmStatic external fun nCreate(holder: Any, isBlock: Boolean): Long
+        @JvmStatic external fun nRelease(handle: Long)
     }
 }
 

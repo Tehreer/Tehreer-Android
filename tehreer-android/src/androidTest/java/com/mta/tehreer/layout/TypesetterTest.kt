@@ -15,17 +15,25 @@
  */
 package com.mta.tehreer.layout
 
+import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.text.Layout
+import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.AlignmentSpan
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ReplacementSpan
 import android.text.style.ScaleXSpan
 import android.text.style.StrikethroughSpan
+import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
+import android.view.View
 import com.mta.tehreer.layout.style.DecorationColorSpan
 import com.mta.tehreer.layout.style.OpenTypeFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan
@@ -35,6 +43,7 @@ import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.FontFileStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
@@ -297,4 +306,95 @@ class TypesetterTest {
 
         assertEquals(5, subject.findBoundary(0, BoundaryType.WORD, BoundaryDirection.FORWARD))
     }
+
+    private val defaults = listOf(Attribute.Typeface(typeface), Attribute.TypeSize(20.0f))
+
+    private fun replacement() = object : ReplacementSpan() {
+        var seen: String? = null
+
+        override fun getSize(
+            paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?
+        ): Int {
+            seen = text.substring(start, end) + "/" + text.length
+
+            return 30
+        }
+
+        override fun draw(
+            canvas: Canvas, text: CharSequence, start: Int, end: Int,
+            x: Float, top: Int, y: Int, bottom: Int, paint: Paint
+        ) {}
+    }
+
+    private fun linked(url: String, span: Any): SpannableString {
+        val spanned = SpannableString("Hello wide world")
+        spanned.setSpan(URLSpan(url), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        spanned.setSpan(span, 6, 7, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        return spanned
+    }
+
+    @Test
+    fun testTypesettersWithTheSameContentAreEqual() {
+        val span = replacement()
+        val first = Typesetter(linked("https://example.com", span), defaults)
+        val second = Typesetter(linked("https://example.com", span), defaults)
+
+        assertEquals(first, second)
+        assertEquals(first.hashCode(), second.hashCode())
+        assertEquals(first, second.mutableCopy())
+    }
+
+    @Test
+    fun testTypesettersWithDifferentContentAreNotEqual() {
+        val span = replacement()
+        val subject = Typesetter(linked("https://example.com", span), defaults)
+
+        assertNotEquals(subject, Typesetter(linked("https://example.org", span), defaults))
+        assertNotEquals(subject, Typesetter(linked("https://example.com", replacement()), defaults))
+        assertNotEquals(
+            subject, Typesetter(linked("https://example.com", span), defaults + Attribute.Underline(true))
+        )
+
+        val edited = subject.mutableCopy()
+        edited.setAttribute(Attribute.ForegroundColor(Color.RED), 0, 1)
+        assertNotEquals(subject, edited)
+    }
+
+    @Test
+    fun testTypesettersWithTheSameAttachmentAreEqual() {
+        val attachment = object : ViewAttachment() {
+            override val height = 40
+            override fun createView(context: Context) = View(context)
+        }
+        val spanned = SpannableString("\uFFFC")
+        spanned.setSpan(attachment, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        assertEquals(Typesetter(spanned, defaults), Typesetter(spanned, defaults))
+    }
+
+    @Test
+    fun testAReplacementSpanThatAnotherSpanSplitsIsOneReplacement() {
+        val spanned = SpannableString("Hello")
+        spanned.setSpan(replacement(), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        spanned.setSpan(AbsoluteSizeSpan(40), 1, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = Typesetter(spanned, defaults)
+
+        assertEquals(
+            subject.getAttribute(Attribute.Name.REPLACEMENT, 0),
+            subject.getAttribute(Attribute.Name.REPLACEMENT, 1)
+        )
+    }
+
+    @Test
+    fun testAReplacementSpanIsGivenTheCharactersThatItReplaces() {
+        val span = replacement()
+
+        val subject = Typesetter(linked("https://example.com", span), defaults)
+        subject.createSimpleLine(0, subject.length)
+
+        assertEquals("w/1", span.seen)
+    }
 }
+

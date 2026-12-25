@@ -208,11 +208,10 @@ class MutableTypesetter : Typesetter {
         }
 
         if (attribute is Attribute.Replacement) {
-            val replacement = createReplacement(ReplacementHolder(attribute.replacement))
-            putReplacement(startIndex, endIndex, replacement)
+            val holder = ReplacementHolder.of(attribute.replacement)
+            holders[holder.handle] = holder
 
-            // The text holds the replacement now.
-            releaseReplacement(replacement)
+            nSetAttribute(nativeTypesetter, startIndex, endIndex, AttributeType.REPLACEMENT, holder.handle)
         } else {
             withNativeAttributes(listOf(attribute), typefaces) { types, values ->
                 nSetAttribute(nativeTypesetter, startIndex, endIndex, types[0], values[0])
@@ -266,24 +265,6 @@ class MutableTypesetter : Typesetter {
         }
     }
 
-    /** Makes the replacement of Core for a holder, which the caller has to release in the end. */
-    internal fun createReplacement(holder: ReplacementHolder): Long {
-        val replacement = nCreateReplacement(holder, holder.isBlock)
-        check(replacement != 0L) { "Could not create the replacement" }
-
-        holders[replacement] = holder
-
-        return replacement
-    }
-
-    /** Sets a replacement that is made already, as many ranges as needed can share it. */
-    internal fun putReplacement(start: Int, end: Int, replacement: Long) {
-        discardSpanned()
-        nSetAttribute(nativeTypesetter, start, end, AttributeType.REPLACEMENT, replacement)
-    }
-
-    internal fun releaseReplacement(replacement: Long) = nReleaseReplacement(replacement)
-
     private companion object {
         @JvmStatic external fun nCreateMutable(types: IntArray, values: LongArray): Long
 
@@ -296,7 +277,5 @@ class MutableTypesetter : Typesetter {
         @JvmStatic external fun nSetString(nativeTypesetter: Long, string: String): Boolean
         @JvmStatic external fun nSetAttribute(nativeTypesetter: Long, start: Int, end: Int, type: Int, value: Long)
         @JvmStatic external fun nRemoveAttribute(nativeTypesetter: Long, start: Int, end: Int, type: Int): Boolean
-        @JvmStatic external fun nCreateReplacement(holder: Any, isBlock: Boolean): Long
-        @JvmStatic external fun nReleaseReplacement(replacement: Long)
     }
 }

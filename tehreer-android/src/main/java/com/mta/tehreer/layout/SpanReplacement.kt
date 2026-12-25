@@ -22,14 +22,13 @@ import android.graphics.Paint.FontMetricsInt
 import android.text.style.ReplacementSpan
 
 /**
- * The replacement that a `ReplacementSpan` of Android stands for. The metrics of the typeface are
- * what the span starts from, as it can change them.
+ * The replacement that a `ReplacementSpan` of Android stands for. The span is given the characters
+ * that it replaces, and nothing around them. The metrics of the typeface are what the span starts
+ * from, as it can change them.
  */
-internal class SpanReplacement(
+internal class SpanReplacement private constructor(
     val span: ReplacementSpan,
-    private val text: CharSequence,
-    private val start: Int,
-    private val end: Int,
+    private val text: String,
     private val typefaceAscent: Float,
     private val typefaceDescent: Float,
     private val typefaceLeading: Float
@@ -50,7 +49,7 @@ internal class SpanReplacement(
         metrics.descent = (typefaceDescent + 0.5f).toInt()
         metrics.leading = (typefaceLeading + 0.5f).toInt()
 
-        val extent = span.getSize(Paint(), text, start, end, metrics)
+        val extent = span.getSize(Paint(), text, 0, text.length, metrics)
 
         room[0] = (-metrics.ascent).toFloat()
         room[1] = metrics.descent.toFloat()
@@ -66,10 +65,27 @@ internal class SpanReplacement(
     /** Draws the span at the origin, with the baseline at zero and the room of its run. */
     fun draw(canvas: Canvas, ascent: Float, descent: Float) {
         span.draw(
-            canvas, text, start, end,
+            canvas, text, 0, text.length,
             0.0f, -(ascent + 0.5f).toInt(),
             0, (descent + 0.5f).toInt(),
             Paint()
         )
+    }
+
+    companion object {
+        private val interner = WeakInterner<SpanReplacement>()
+
+        /** Returns the replacement of a span for the characters and the metrics of a typeface. */
+        fun of(
+            span: ReplacementSpan, text: String, ascent: Float, descent: Float, leading: Float
+        ): SpanReplacement = interner.intern(
+            span,
+            {
+                it.span === span && it.text == text && it.typefaceAscent == ascent &&
+                    it.typefaceDescent == descent && it.typefaceLeading == leading
+            }
+        ) {
+            SpanReplacement(span, text, ascent, descent, leading)
+        }
     }
 }

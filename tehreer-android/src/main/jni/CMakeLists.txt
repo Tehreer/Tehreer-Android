@@ -194,6 +194,7 @@ set(FILE_LIST
     JavaBridge.cpp
     Raw.cpp
     Renderer.cpp
+    ReplacementHolder.cpp
     ScopedEnv.cpp
     ScriptClassifier.cpp
     SfntTables.cpp

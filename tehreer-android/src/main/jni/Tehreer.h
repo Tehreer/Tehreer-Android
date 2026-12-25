@@ -37,6 +37,7 @@
 #include "SfntTables.h"
 #include "Renderer.h"
 #include "CustomAttributes.h"
+#include "ReplacementHolder.h"
 #include "Typesetter.h"
 #include "MutableTypesetter.h"
 #include "ShapingEngine.h"

@@ -56,53 +56,45 @@ internal class SpannedConverter(
     }
 
     private fun setRunAttributes(initial: RunStyle) {
-        // A replacement is made once for its span, so that Core takes the ranges of the span as a
-        // single run if nothing else changes in them.
-        val replacements = IdentityHashMap<ReplacementSpan, Long>()
+        // A span that others split is still one replacement, made with the metrics where it starts.
+        val replacements = IdentityHashMap<ReplacementSpan, TextReplacement>()
         var start = 0
 
-        try {
-            while (start < spanned.length) {
-                val end = spanned.nextSpanTransition(start, spanned.length, MetricAffectingSpan::class.java)
-                val style = initial.with(spanned.getSpans(start, end, MetricAffectingSpan::class.java))
+        while (start < spanned.length) {
+            val end = spanned.nextSpanTransition(start, spanned.length, MetricAffectingSpan::class.java)
+            val style = initial.with(spanned.getSpans(start, end, MetricAffectingSpan::class.java))
 
-                val typeface = style.typeface
-                require(typeface != null) { "No typeface is specified for range [$start, $end)" }
+            val typeface = style.typeface
+            require(typeface != null) { "No typeface is specified for range [$start, $end)" }
 
-                if (style.hasTypeface) {
-                    set(Attribute.Typeface(typeface), start, end)
-                }
-                if (style.hasTypeSize) {
-                    set(Attribute.TypeSize(style.typeSize), start, end)
-                }
-                if (style.hasScaleX) {
-                    set(Attribute.ScaleX(style.scaleX), start, end)
-                }
-                if (style.hasBaselineShift) {
-                    set(Attribute.BaselineOffset(style.baselineShift), start, end)
-                }
-
-                style.replacement?.let { span ->
-                    val replacement = replacements.getOrPut(span) {
-                        text.createReplacement(ReplacementHolder(makeReplacement(span, typeface, style.typeSize)))
-                    }
-
-                    text.putReplacement(start, end, replacement)
-                }
-
-                start = end
+            if (style.hasTypeface) {
+                set(Attribute.Typeface(typeface), start, end)
             }
-        } finally {
-            // The text holds the replacements now.
-            replacements.values.forEach { text.releaseReplacement(it) }
+            if (style.hasTypeSize) {
+                set(Attribute.TypeSize(style.typeSize), start, end)
+            }
+            if (style.hasScaleX) {
+                set(Attribute.ScaleX(style.scaleX), start, end)
+            }
+            if (style.hasBaselineShift) {
+                set(Attribute.BaselineOffset(style.baselineShift), start, end)
+            }
+
+            style.replacement?.let { span ->
+                val replacement = replacements.getOrPut(span) { makeReplacement(span, typeface, style.typeSize) }
+                set(Attribute.Replacement(replacement), start, end)
+            }
+
+            start = end
         }
     }
 
     private fun makeReplacement(span: ReplacementSpan, typeface: Typeface, typeSize: Float): TextReplacement {
         val sizeByEm = typeSize / typeface.unitsPerEm
+        val text = spanned.subSequence(spanned.getSpanStart(span), spanned.getSpanEnd(span)).toString()
 
-        return SpanReplacement(
-            span, spanned, spanned.getSpanStart(span), spanned.getSpanEnd(span),
+        return SpanReplacement.of(
+            span, text,
             typeface.ascent * sizeByEm, typeface.descent * sizeByEm, typeface.leading * sizeByEm
         )
     }

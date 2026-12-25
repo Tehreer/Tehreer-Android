@@ -59,7 +59,7 @@ private val finalizable = Finalizable(nativeFoo)
 
 - Draw callbacks exist only while a draw call runs (see `docs/text-layout.md`, "Drawing").
 - The values of the registered attributes are reference counted native boxes around a JNI global reference (`CustomAttributes.cpp`). Core retains, releases and compares them on any thread: links are compared by their text without Java, spans by identity.
-- A `TRReplacement` keeps a JNI **global reference** to its `ReplacementHolder`, deleted by the finalize callback of the replacement. Core asks for the room of a replacement on whichever thread lays the text out, so the callbacks get their environment from `ScopedEnv` (`ScopedEnv.cpp`), which attaches the thread if needed. A pending Java exception is cleared and the replacement gets no room.
+- A `TRReplacement` keeps a JNI **weak global reference** to its `ReplacementHolder`, deleted by the finalize callback of the replacement. The holder owns the replacement and releases it when it is collected, so whatever keeps a replacement in use also keeps its holder. Core asks for the room of a replacement on whichever thread lays the text out, so the callbacks get their environment from `ScopedEnv` (`ScopedEnv.cpp`), which attaches the thread if needed. A pending Java exception is cleared and the replacement gets no room.
 - A bitmap made for a glyph image is stored on the image (`TRGlyphImageSetNativeData`) as a global reference.
 
 ## Performance of the bridge

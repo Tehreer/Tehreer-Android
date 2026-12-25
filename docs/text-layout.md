@@ -6,7 +6,7 @@ Read this before working on `Typesetter`, spans and attributes, `TypefaceManager
 
 Core merged the text into the typesetter, so there is no separate text class. The two classes follow `TRTypesetterRef` and `TRMutableTypesetterRef`:
 
-- `Typesetter` does not change once made, so it can be shared between threads. It exposes the text (`string`, `getAttributes`, `getAttribute`, `toSpanned`), boundaries and lines.
+- `Typesetter` does not change once made, so it can be shared between threads. It exposes the text (`string`, `getAttributes`, `getAttribute`, `toSpanned`, `equals`), boundaries and lines.
 - `MutableTypesetter : Typesetter` can be edited (`append`, `insert`, `delete`, `replace`, `setString`, `setAttribute`, `setAttributes`, `removeAttribute`, `beginEditing`/`endEditing`). It is not thread safe.
 - `copy()` gives an immutable typesetter and `mutableCopy()` a mutable one. Both are Core copies, and the immutable one shares the shaping of the paragraphs.
 
@@ -15,7 +15,7 @@ Core shapes each paragraph when it is made or changed, and an editing batch defe
 A typesetter that is made from a `Spanned` edits a temporary `MutableTypesetter` and keeps a copy of it. What the wrapper keeps next to the Core object:
 
 - `typefaces`: the `Typeface` of each handle that was set;
-- `holders`: the `ReplacementHolder` of each Core replacement, by its handle;
+- `holders`: the `ReplacementHolder` of each Core replacement in the text, by its handle;
 - `defaultAttributes`, as they were given (Core has them too, but does not report them);
 - the result of `toSpanned()`, until an edit.
 
@@ -52,7 +52,7 @@ The last four are **registered attributes** (`CustomAttributes.cpp`), which hold
 - A typesetter made from a `Spanned` needs a typeface on every character, from its spans or from the default attributes.
 - `toSpanned()` makes spans from attributes again. Attributes without a span, and the default attributes, are not in it; a resolved span comes back as what it resolved into.
 - Removing a paragraph attribute from a part of a paragraph does nothing: the range is shrunk to the paragraphs that it covers whole.
-- A replacement is meant for a single character, ideally the object replacement character `U+FFFC`. The converter makes one Core replacement for a `ReplacementSpan`, `setAttribute` one for each call. A `SpanReplacement` keeps the text, the range and the typeface metrics from when it was made. Core asks for the room each time it lays the text out: a `ViewAttachment` answers for the width of the frame, a `ReplacementSpan` through `getSize`.
+- A replacement is meant for a single character, ideally the object replacement character `U+FFFC`. There is one Core replacement for a `TextReplacement` object and a way of placing it (block or inline), found through `ReplacementHolder.of`, so that typesetters with the same replacement are equal. The table (`WeakInterner`) keeps neither the object nor the holder alive; the typesetters, lines and frames do. A `ReplacementSpan` becomes one `SpanReplacement` for the characters that it replaces and the typeface metrics where it starts, found the same way. The span is given only those characters, as nothing around them can be part of what two typesetters share. Core asks for the room each time it lays the text out: a `ViewAttachment` answers for the width of the frame, a `ReplacementSpan` through `getSize`.
 
 Kotlin hands an attribute to the natives as its type and 64 bits of value (`NativeAttributes.kt`, `makeAttribute` in `Typesetter.cpp`), and reads it back the same way (`toBits`, `Typesetter.makeAttribute`). The types are mirrored by number in `AttributeType`. **Check them against `TRAttribute.h` whenever Core moves**: a renumbered type compiles and fails silently.
 

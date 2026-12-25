@@ -19,59 +19,14 @@
 
 #include <Tehreer/TRAttribute.h>
 #include <Tehreer/TRFontFeatures.h>
-#include <Tehreer/TRReplacement.h>
 #include <Tehreer/TRTypesetter.h>
 
 #include "JavaBridge.h"
 #include "LayoutHandles.h"
 #include "MutableTypesetter.h"
-#include "ScopedEnv.h"
 #include "Typesetter.h"
 
 using namespace Tehreer;
-
-static jmethodID holderComputeRoom = nullptr;
-
-/* The replacement of Core asks the holder of its span for the room when it is needed. */
-static void computeRoom(void *userData, TRFloat layoutWidth, TRReplacementRoom *room)
-{
-    ScopedEnv scoped;
-    JNIEnv *env = scoped.env();
-    auto holder = static_cast<jobject>(userData);
-
-    room->ascent = 0.0f;
-    room->descent = 0.0f;
-    room->extent = 0.0f;
-
-    if (!env) {
-        return;
-    }
-
-    jfloatArray result = env->NewFloatArray(3);
-    env->CallVoidMethod(holder, holderComputeRoom, layoutWidth, result);
-
-    if (env->ExceptionCheck()) {
-        env->ExceptionClear();
-    } else {
-        jfloat values[3];
-        env->GetFloatArrayRegion(result, 0, 3, values);
-
-        room->ascent = values[0];
-        room->descent = values[1];
-        room->extent = values[2];
-    }
-
-    env->DeleteLocalRef(result);
-}
-
-static void finalizeReplacement(void *userData)
-{
-    ScopedEnv scoped;
-
-    if (scoped.env()) {
-        scoped.env()->DeleteGlobalRef(static_cast<jobject>(userData));
-    }
-}
 
 static jlong createMutable(JNIEnv *env, jclass clazz, jintArray types, jlongArray values)
 {
@@ -157,29 +112,6 @@ static void setTypedAttribute(JNIEnv *env, jclass clazz, jlong handle, jint star
                              static_cast<TRUInteger>(end - start), &attribute);
 }
 
-/* The holder decides the room of the replacement, and has to stay alive as long as the typesetter. */
-static jlong createReplacement(JNIEnv *env, jclass clazz, jobject holder, jboolean isBlock)
-{
-    TRReplacementCallbacks callbacks = {};
-    callbacks.computeRoom = computeRoom;
-    callbacks.finalize = finalizeReplacement;
-
-    jobject global = env->NewGlobalRef(holder);
-    TRReplacementRef replacement = TRReplacementCreate(&callbacks, global,
-        isBlock ? TRReplacementKindBlock : TRReplacementKindInline);
-
-    if (!replacement) {
-        env->DeleteGlobalRef(global);
-    }
-
-    return reinterpret_cast<jlong>(replacement);
-}
-
-static void releaseReplacement(JNIEnv *env, jclass clazz, jlong replacementHandle)
-{
-    TRReplacementRelease(reinterpret_cast<TRReplacementRef>(replacementHandle));
-}
-
 static JNINativeMethod MUTABLE_TYPESETTER_METHODS[] = {
     { "nCreateMutable", "([I[J)J", (void *)createMutable },
     { "nBeginEditing", "(J)V", (void *)beginEditing },
@@ -191,23 +123,10 @@ static JNINativeMethod MUTABLE_TYPESETTER_METHODS[] = {
     { "nSetString", "(JLjava/lang/String;)Z", (void *)setString },
     { "nSetAttribute", "(JIIIJ)V", (void *)setTypedAttribute },
     { "nRemoveAttribute", "(JIII)Z", (void *)removeAttribute },
-    { "nCreateReplacement", "(Ljava/lang/Object;Z)J", (void *)createReplacement },
-    { "nReleaseReplacement", "(J)V", (void *)releaseReplacement },
 };
 
 jint register_com_mta_tehreer_layout_MutableTypesetter(JNIEnv *env)
 {
-    ScopedEnv::prepare(env);
-
-    jclass holder = env->FindClass("com/mta/tehreer/layout/ReplacementHolder");
-    if (!holder) {
-        return JNI_ERR;
-    }
-    holderComputeRoom = env->GetMethodID(holder, "computeRoom", "(F[F)V");
-    if (!holderComputeRoom) {
-        return JNI_ERR;
-    }
-
     return JavaBridge::registerClass(env, "com/mta/tehreer/layout/MutableTypesetter", MUTABLE_TYPESETTER_METHODS,
                                      sizeof(MUTABLE_TYPESETTER_METHODS) / sizeof(MUTABLE_TYPESETTER_METHODS[0]));
 }

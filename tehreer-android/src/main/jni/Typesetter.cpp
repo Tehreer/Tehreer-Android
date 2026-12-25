@@ -343,6 +343,11 @@ static void releaseFontFeatures(JNIEnv *env, jclass clazz, jlong featuresHandle)
     }
 }
 
+static jboolean isEqual(JNIEnv *env, jobject obj, jlong handle, jlong otherHandle)
+{
+    return TRTypesetterIsEqual(toTypesetter(handle), toTypesetter(otherHandle)) ? JNI_TRUE : JNI_FALSE;
+}
+
 static void disposeTypesetter(JNIEnv *env, jclass clazz, jlong handle)
 {
     TRTypesetterRelease(toTypesetter(handle));
@@ -441,6 +446,7 @@ static JNINativeMethod TYPESETTER_METHODS[] = {
     { "nReleaseFontFeatures", "(J)V", (void *)releaseFontFeatures },
     { "nDispose", "(J)V", (void *)disposeTypesetter },
     { "nGetLength", "(J)I", (void *)getLength },
+    { "nIsEqual", "(JJ)Z", (void *)isEqual },
     { "nGetString", "(JII)Ljava/lang/String;", (void *)getString },
     { "nGetAttributes", "(JI[I)[J", (void *)getAttributes },
     { "nFindBoundary", "(JIII)I", (void *)findBoundary },

@@ -316,6 +316,17 @@ open class Typesetter internal constructor(
         return SpannedString(spanned)
     }
 
+    /**
+     * Returns whether the other object is a typesetter of the same text, with the same attributes and
+     * the same default attributes. A typeface, a text replacement and a span are equal only to
+     * themselves. Whether a typesetter is mutable does not matter.
+     */
+    override fun equals(other: Any?): Boolean =
+        this === other || other is Typesetter && nIsEqual(nativeTypesetter, other.nativeTypesetter)
+
+    /** Returns a hash code of the length of the text, which editing changes. */
+    override fun hashCode(): Int = length
+
     override fun toString(): String {
         return string
     }
@@ -702,6 +713,7 @@ open class Typesetter internal constructor(
     }
 
     private external fun nGetLength(nativeTypesetter: Long): Int
+    private external fun nIsEqual(nativeTypesetter: Long, otherTypesetter: Long): Boolean
     private external fun nGetString(nativeTypesetter: Long, startIndex: Int, endIndex: Int): String?
     private external fun nGetAttributes(nativeTypesetter: Long, index: Int, runLength: IntArray): LongArray?
     private external fun nFindBoundary(nativeTypesetter: Long, index: Int, type: Int, direction: Int): Int
