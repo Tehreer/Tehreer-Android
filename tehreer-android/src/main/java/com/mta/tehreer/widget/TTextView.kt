@@ -181,7 +181,7 @@ open class TTextView : ScrollView {
             else -> DrawStyle.FILL
         }
         strokeColor = values.getColor(R.styleable.TTextView_strokeColor, Color.BLACK)
-        strokeRadius = values.getDimension(R.styleable.TTextView_strokeRadius, 0.0f)
+        strokeRadius = values.getDimension(R.styleable.TTextView_strokeRadius, 0.5f)
         strokeCap = when (values.getInt(R.styleable.TTextView_strokeCap, 0)) {
             1 -> StrokeCap.ROUND
             2 -> StrokeCap.SQUARE

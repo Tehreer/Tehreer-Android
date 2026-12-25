@@ -19,6 +19,7 @@ package com.mta.tehreer.sfnt
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -122,6 +123,20 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
             subjectBuilder.startIndex = startIndex
             subjectBuilder.endIndex = endIndex
         }
+    }
+
+    @Test
+    fun testResultsOfTheSameShapingAreEqual() {
+        val builder = ShapingResultBuilder()
+        val first = builder.buildSubject()
+        val second = builder.buildSubject()
+
+        builder.endIndex = DEFAULT_TEXT.length - 1
+        val shorter = builder.buildSubject()
+
+        assertEquals(first, second)
+        assertEquals(first.hashCode(), second.hashCode())
+        assertNotEquals(first, shorter)
     }
 
     @Test

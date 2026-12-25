@@ -24,9 +24,9 @@ import com.mta.tehreer.internal.util.StringUtils
  * The `MutableTypesetter` class is a [Typesetter] that can be edited: its characters can be
  * appended, inserted, deleted and replaced, and the attributes of its ranges set and removed. It is not thread safe, so it must not be edited while another thread uses it.
  *
- * Core shapes each paragraph that an edit changes right away, unless the edit is in a group. Edits
- * can be grouped between [beginEditing] and [endEditing], which lets Core shape each changed
- * paragraph once for all of them; this is also how a text with many attributes is built. No line
+ * Each paragraph that an edit changes is shaped right away, unless the edit is in a group. Edits can
+ * be grouped between [beginEditing] and [endEditing], which shapes each changed paragraph once for
+ * all of them; this is also how a text with many attributes is built. No line
  * can be made, no break can be suggested, no boundary can be searched for and no copy can be made
  * while the typesetter is in the middle of a group, so it must not be given to a [FrameResolver]
  * then.
@@ -97,7 +97,7 @@ class MutableTypesetter : Typesetter {
         get() = HashMap(holders)
 
     /**
-     * Begins a batch of edits, which Core handles together when [endEditing] is called. Batches do
+     * Begins a batch of edits, which are handled together when [endEditing] is called. Batches do
      * not nest.
      *
      * @throws IllegalStateException if this typesetter is already in a batch.
@@ -179,8 +179,8 @@ class MutableTypesetter : Typesetter {
     }
 
     /**
-     * Replaces the whole content of this typesetter with the string. The attributes are left to Core,
-     * which handles it as replacing the range of the whole text.
+     * Replaces the whole content of this typesetter with the string. The attributes are handled as
+     * when the range of the whole text is replaced.
      *
      * @param string The new string of the text.
      */

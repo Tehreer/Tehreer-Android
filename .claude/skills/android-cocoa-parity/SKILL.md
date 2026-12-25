@@ -14,11 +14,13 @@ Public API stays on par with [`Tehreer-Cocoa`](https://github.com/Tehreer/Tehree
 - What Swift does with value types (immutable structs) and `Sendable` is not ported.
 - `Typeface.getVariationInstance` and `getColorInstance` throw for a typeface without axes or palettes (`IllegalStateException`) and for a wrong count (`IllegalArgumentException`); Cocoa returns `nil` and fails a precondition.
 - Coordinates and colors are `FloatArray` and `IntArray`.
+- `TextReplacement` has no `leading`, as the room that Core takes has none. Cocoa's protocol still declares one, which nothing reads.
+- A `ReplacementSpan` is given only the characters that it replaces, so that typesetters with the same span can be equal.
 - The Compose functions use state objects that the caller holds; the SwiftUI views use modifiers, callbacks and a reader proxy. Compose `StyledText` has no highlights: the caller draws them from the rects of its state.
 
 ## Decisions that hold in both wrappers
 
-Check the code before relying on one of these: a decision may not be ported yet.
+Check the code before relying on one of these.
 
 - Core owns the logic; a wrapper does not work around Core.
 - A text is read and edited through `Attribute`, one case per Core attribute (a sealed class here, an enum in Cocoa), and default attributes are a list of them. The styled string of the platform only makes a typesetter or comes out of one; there is no editing by spans.

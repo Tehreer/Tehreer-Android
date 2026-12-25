@@ -1006,25 +1006,13 @@ object Script {
     const val VITHKUQI = 0xA2
 
     /**
-     * Returns the OpenType tag of specified script as an integer in big endian byte order. The
-     * association between Unicode Script property and OpenType script tags is taken from the
-     * specification:
-     * <a href="https://docs.microsoft.com/en-us/typography/opentype/spec/scripttags">
-     *     https://docs.microsoft.com/en-us/typography/opentype/spec/scripttags
-     * </a>.
+     * Returns the four-letter Unicode tag of a script, as defined by ISO 15924, such as `Arab`, as
+     * an integer in big endian byte order.
      *
-     * If more than one tag is associated with a script, then the latest one is returned. For
-     * example, Devanagari script has two tags, `deva` and `dev2`. So in this case, `dev2` will be
-     * returned.
-     *
-     * If no tag is associated with a script, then `DFLT` is returned.
-     *
-     * @param script
-     *      The script whose OpenType tag is returned.
-     * @return
-     *      The OpenType tag of specified script as an integer in big endian byte order.
+     * @param script The script whose tag is returned.
+     * @return The tag of the script, or zero if the script has no tag.
      */
-    fun getOpenTypeTag(@Value script: Int): Int {
-        return Unicode.getScriptOpenTypeTag(script)
+    fun getUnicodeTag(@Value script: Int): Int {
+        return Unicode.getScriptUnicodeTag(script)
     }
 }

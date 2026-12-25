@@ -102,7 +102,7 @@ open class TLabel : View {
             else -> DrawStyle.FILL
         }
         strokeColor = values.getColor(R.styleable.TLabel_strokeColor, Color.BLACK)
-        strokeRadius = values.getDimension(R.styleable.TLabel_strokeRadius, 0.0f)
+        strokeRadius = values.getDimension(R.styleable.TLabel_strokeRadius, 0.5f)
         strokeCap = when (values.getInt(R.styleable.TLabel_strokeCap, 0)) {
             1 -> StrokeCap.ROUND
             2 -> StrokeCap.SQUARE

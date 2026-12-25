@@ -18,9 +18,9 @@ package com.mta.tehreer.graphics
 import com.mta.tehreer.internal.JniBridge
 
 /**
- * The `TypefaceManager` class provides management activities related to typefaces. The registry
- * itself lives in Tehreer Core, which identifies typefaces by integer tags, groups them into
- * families and matches them to a style as described by CSS Fonts Level 4.
+ * The `TypefaceManager` class provides management activities related to typefaces. Typefaces are
+ * identified by integer tags, grouped into families and matched to a style as described by CSS
+ * Fonts Level 4.
  */
 object TypefaceManager {
     // Core hands out native typefaces, and this maps them back to the objects that were registered.

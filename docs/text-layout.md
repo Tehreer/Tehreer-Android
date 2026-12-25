@@ -63,7 +63,7 @@ To support a new Core attribute: the case and the name in `Attribute`, its bits 
 - `TypefaceManager` bridges `TRTypefaceManager`: tags and family IDs are positive `Int`s (0 is none), and matching, grouping and ordering are Core's. Kotlin only maps a Core handle back to the registered `Typeface`. The registry is process-global.
 - `FrameResolver` owns a `TRFrameResolverRef`; each property reads from and writes to Core. `truncationPlace` and `isTruncationEnabled` are separate, as in Core. It is a mutable configuration object.
 - `GlyphRun` and `ShapingResult` expose glyph IDs, offsets, advances and cluster maps as `IntList`, `PointList` and `FloatList` over the memory of Core. `Renderer` takes those list types and copies them into arrays for the call.
-- `LineLocator(frame, renderer)` finds the lines of a frame that a rectangle touches; `TTextView` uses it to cull lines.
+- `LineLocator(frame, renderer)` finds the lines of a frame that a rectangle touches; `TTextView` uses it to cull lines. It is internal.
 
 ## Drawing
 

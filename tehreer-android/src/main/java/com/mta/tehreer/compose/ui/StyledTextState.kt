@@ -74,8 +74,8 @@ class StyledTextState {
     }
 
     /**
-     * Returns where the insertion point of a char boundary is, from Core's caret math, so it is
-     * right inside right-to-left runs too: the top and the bottom point of the caret.
+     * Returns where the insertion point of a char boundary is: the top and the bottom point of the
+     * caret. It is right inside right-to-left runs too.
      *
      * @param charIndex The index of a char boundary, from the start of the text up to its end.
      * @return The top and the bottom point of the caret, or `null` if it is not in the text.

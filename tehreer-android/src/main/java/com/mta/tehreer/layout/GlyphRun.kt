@@ -367,8 +367,8 @@ class GlyphRun internal constructor(
     }
 
     /**
-     * Draws this run onto the given `canvas` using the given `renderer`, through Core. The
-     * background, the glyphs and the decorations of the run are drawn, in that order.
+     * Draws this run onto the given `canvas` using the given `renderer`. The background, the glyphs
+     * and the decorations of the run are drawn, in that order.
      *
      * @param renderer The renderer to use for drawing this run.
      * @param canvas The canvas onto which to draw this run.

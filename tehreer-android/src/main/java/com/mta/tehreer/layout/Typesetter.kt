@@ -45,9 +45,8 @@ import com.mta.tehreer.sfnt.OpenTypeFeature
  * boundaries, and do other contextual analysis based on the characters in the string. A
  * [FrameResolver] lays out the frames of a typesetter.
  *
- * Core shapes each paragraph of the text when the paragraph is made or changed, so lines can be
- * made over and over again for different ranges, extents and settings without shaping the text
- * again.
+ * Each paragraph of the text is shaped when the paragraph is made or changed, so lines can be made
+ * over and over again for different ranges, extents and settings without shaping the text again.
  *
  * A typesetter does not change once it is created, so it can be shared between threads. Use
  * [MutableTypesetter] to edit a text.

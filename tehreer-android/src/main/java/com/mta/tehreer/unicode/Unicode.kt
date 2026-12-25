@@ -29,5 +29,5 @@ internal object Unicode {
 
     @JvmStatic external fun getCodePointMirror(codePoint: Int): Int
 
-    @JvmStatic external fun getScriptOpenTypeTag(script: Int): Int
+    @JvmStatic external fun getScriptUnicodeTag(script: Int): Int
 }

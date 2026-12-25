@@ -51,7 +51,7 @@ internal data class TextProperties(
     var separatorColor: Int = Color.TRANSPARENT,
     var drawStyle: DrawStyle = DrawStyle.FILL,
     var strokeColor: Int = Color.BLACK,
-    var strokeRadius: Float = 0.0f,
+    var strokeRadius: Float = 0.5f,
     var strokeCap: StrokeCap = StrokeCap.BUTT,
     var strokeJoin: StrokeJoin = StrokeJoin.ROUND,
     var strokeMiter: Float = 1.0f,

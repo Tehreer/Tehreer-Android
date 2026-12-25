@@ -190,10 +190,10 @@ class ScriptTest {
     }
 
     @Test
-    fun testGetOpenTypeTag() {
-        assertEquals(Script.getOpenTypeTag(Script.COMMON), SfntTag.make("DFLT"))
-        assertEquals(Script.getOpenTypeTag(Script.ARABIC), SfntTag.make("arab"))
-        assertEquals(Script.getOpenTypeTag(Script.LATIN), SfntTag.make("latn"))
+    fun testGetUnicodeTag() {
+        assertEquals(SfntTag.make("Zyyy"), Script.getUnicodeTag(Script.COMMON))
+        assertEquals(SfntTag.make("Arab"), Script.getUnicodeTag(Script.ARABIC))
+        assertEquals(SfntTag.make("Latn"), Script.getUnicodeTag(Script.LATIN))
     }
 }
 
