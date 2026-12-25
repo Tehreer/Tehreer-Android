@@ -72,6 +72,10 @@ Core draws; the wrapper supplies primitives.
 - `GlyphRun.draw`, `ComposedLine.draw` and `ComposedFrame.draw` call `TRGlyphRunDraw`, `TRComposedLineDraw` and `TRComposedFrameDraw`. The origin is that of the run on its baseline, of the container of the line (Core adds the line origin) and of the frame.
 - For the length of a draw call, a `Drawing` on the stack installs `TRDrawCallbacks` on the renderer (`drawGlyphImage`, `fillRect`, `drawReplacement`, `beginShadow`, `endShadow`) and removes them at the end. Glyphs are drawn as bitmaps; there is no glyph path callback.
 - Core only positions a replacement. `ReplacementDrawer` finds the holder by the replacement handle of the run, so edits that move the text do not matter, and draws it.
+
+## Equality
+
+`ComposedFrame`, `ComposedLine` and `GlyphRun` compare by content, as in Cocoa: the source string, ranges, metrics, places, glyphs and looks, including the obliqueness, the link and the replacement. A frame also compares the margin and line background spans that it paints, by identity; a `LeadingMarginSpan.Standard` paints nothing and is left out. `hashCode` uses the range only, so that hashing does not read the glyphs. A line keeps the string of the typesetter from the time it was made.
 - `ComposedFrame.draw` first paints the `LineBackgroundSpan`s and `LeadingMarginSpan`s of its source text in Kotlin, then draws the frame.
 - `Renderer` writes each setting to Core when it is set, and Core restores the renderer after drawing. `Renderer.drawGlyphs` draws glyphs that are not in a run through `TRRendererEnumerateGlyphPlacements`, and applies the shadow itself. A shadow is not rendered on a hardware accelerated canvas.
 - A glyph bitmap is created once per glyph image and cached on it; `GlyphImage.bitmap` returns that same bitmap, so it must never be modified.

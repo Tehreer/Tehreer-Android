@@ -38,6 +38,7 @@ import com.mta.tehreer.internal.util.FloatCollector
  */
 class ComposedFrame internal constructor(
     internal val nativeFrame: Long,
+    private val string: String,
     private val source: Spanned,
     typefaces: Map<Long, Typeface>,
     holders: Map<Long, ReplacementHolder>
@@ -61,7 +62,7 @@ class ComposedFrame internal constructor(
      * Returns an unmodifiable list that contains all the lines of this frame.
      */
     val lines: List<ComposedLine> = List(nGetLineCount(nativeFrame)) {
-        ComposedLine(nGetLine(nativeFrame, it), typefaces, holders)
+        ComposedLine(nGetLine(nativeFrame, it), string, typefaces, holders)
     }
 
     /**
@@ -307,6 +308,45 @@ class ComposedFrame internal constructor(
             replacementDrawer, x, y
         )
     }
+
+    /** Whether a span paints anything that a frame draws. A standard margin only indents. */
+    private fun paints(style: ParagraphStyle) =
+        style is LineBackgroundSpan
+            || style is LeadingMarginSpan && style.javaClass != LeadingMarginSpan.Standard::class.java
+
+    private fun hasSamePaintedSpans(other: ComposedFrame): Boolean {
+        loadLineStyles()
+        other.loadLineStyles()
+
+        return lines.indices.all { i ->
+            val spans = lineSpans!![i].filter { paints(it) }
+            val otherSpans = other.lineSpans!![i].filter { paints(it) }
+
+            spans == otherSpans
+                && (spans.none { it is LeadingMarginSpan } || firstLines!![i] == other.firstLines!![i])
+        }
+    }
+
+    /**
+     * Returns whether the other object is a frame with the same content: the same range of the same
+     * text, the same size, equal lines, and the same spans painting its margins and line backgrounds.
+     */
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is ComposedFrame
+            && startIndex == other.startIndex
+            && endIndex == other.endIndex
+            && width == other.width
+            && height == other.height
+            && string == other.string
+            && lines == other.lines
+            && hasSamePaintedSpans(other)
+    }
+
+    override fun hashCode(): Int = 31 * startIndex + endIndex
 
     override fun toString(): String {
         return "ComposedFrame{startIndex=$startIndex" +

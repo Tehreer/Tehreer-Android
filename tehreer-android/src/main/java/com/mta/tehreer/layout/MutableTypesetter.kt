@@ -128,7 +128,7 @@ class MutableTypesetter : Typesetter {
      * @param string The string to append.
      */
     fun append(string: String) {
-        discardSpanned()
+        discardSnapshots()
         check(nAppend(nativeTypesetter, string)) { "Could not append the string" }
     }
 
@@ -141,7 +141,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if `index` is negative or greater than the length.
      */
     fun insert(index: Int, string: String) {
-        discardSpanned()
+        discardSnapshots()
         require(index in 0..length) { "Index: $index, Text Length: $length" }
 
         check(nInsert(nativeTypesetter, index, string)) { "Could not insert the string" }
@@ -156,7 +156,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun delete(startIndex: Int, endIndex: Int) {
-        discardSpanned()
+        discardSnapshots()
         checkRange(startIndex, endIndex)
 
         check(nDelete(nativeTypesetter, startIndex, endIndex)) { "Could not delete the range" }
@@ -172,7 +172,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun replace(startIndex: Int, endIndex: Int, string: String) {
-        discardSpanned()
+        discardSnapshots()
         checkRange(startIndex, endIndex)
 
         check(nReplace(nativeTypesetter, startIndex, endIndex, string)) { "Could not replace the range" }
@@ -185,7 +185,7 @@ class MutableTypesetter : Typesetter {
      * @param string The new string of the text.
      */
     fun setString(string: String) {
-        discardSpanned()
+        discardSnapshots()
         check(nSetString(nativeTypesetter, string)) { "Could not set the string" }
     }
 
@@ -201,7 +201,7 @@ class MutableTypesetter : Typesetter {
      */
     fun setAttribute(attribute: Attribute, startIndex: Int, endIndex: Int) {
         checkRange(startIndex, endIndex)
-        discardSpanned()
+        discardSnapshots()
 
         if (startIndex == endIndex) {
             return
@@ -257,7 +257,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun removeAttribute(name: Attribute.Name, startIndex: Int, endIndex: Int) {
-        discardSpanned()
+        discardSnapshots()
         checkRange(startIndex, endIndex)
 
         if (startIndex < endIndex) {

@@ -31,6 +31,7 @@ import com.mta.tehreer.internal.util.FloatCollector
  */
 class ComposedLine internal constructor(
     internal val nativeLine: Long,
+    internal val string: String,
     typefaces: Map<Long, Typeface>,
     holders: Map<Long, ReplacementHolder>
 ) {
@@ -248,6 +249,34 @@ class ComposedLine internal constructor(
             replacementDrawer, x, y
         )
     }
+
+    /**
+     * Returns whether the other object is a line with the same content: the same range of the same
+     * text, placed in the same way, with equal runs.
+     */
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is ComposedLine
+            && startIndex == other.startIndex
+            && endIndex == other.endIndex
+            && paragraphLevel == other.paragraphLevel
+            && originX == other.originX
+            && originY == other.originY
+            && width == other.width
+            && ascent == other.ascent
+            && descent == other.descent
+            && leading == other.leading
+            && trailingWhitespaceExtent == other.trailingWhitespaceExtent
+            && isTruncated == other.isTruncated
+            && isBlock == other.isBlock
+            && string == other.string
+            && runs == other.runs
+    }
+
+    override fun hashCode(): Int = 31 * startIndex + endIndex
 
     override fun toString(): String {
         return "ComposedLine{startIndex=$startIndex" +

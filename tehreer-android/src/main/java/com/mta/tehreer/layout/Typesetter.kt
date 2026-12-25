@@ -95,6 +95,7 @@ open class Typesetter internal constructor(
     val defaultAttributes: List<Attribute>
 ) {
     private var cachedSpanned: Spanned? = null
+    private var cachedString: String? = null
 
     private class Finalizable(private val nativeTypesetter: Long) {
         @Suppress("unused")
@@ -192,7 +193,7 @@ open class Typesetter internal constructor(
      * The string of this typesetter.
      */
     val string: String
-        get() = getString(0, length)
+        get() = cachedString ?: getString(0, length).also { cachedString = it }
 
     /**
      * Returns the string of a range of this typesetter.
@@ -254,7 +255,10 @@ open class Typesetter internal constructor(
         check(nativeCopy != 0L) { "Could not copy the typesetter" }
 
         return Typesetter(nativeCopy, HashMap(typefaces), HashMap(holders), defaultAttributes)
-            .also { it.cachedSpanned = cachedSpanned }
+            .also {
+                it.cachedSpanned = cachedSpanned
+                it.cachedString = cachedString
+            }
     }
 
     /**
@@ -279,9 +283,10 @@ open class Typesetter internal constructor(
     fun toSpanned(): Spanned =
         cachedSpanned ?: makeSpanned().also { cachedSpanned = it }
 
-    /** Forgets the spanned text, which an edit makes stale. */
-    internal fun discardSpanned() {
+    /** Forgets the string and the spanned text, which an edit makes stale. */
+    internal fun discardSnapshots() {
         cachedSpanned = null
+        cachedString = null
     }
 
     private fun makeSpanned(): Spanned {
@@ -696,7 +701,7 @@ open class Typesetter internal constructor(
             )
         }
 
-        return ComposedLine(nativeLine, lineTypefaces, lineHolders)
+        return ComposedLine(nativeLine, string, lineTypefaces, lineHolders)
     }
 
     /**
@@ -709,7 +714,7 @@ open class Typesetter internal constructor(
             )
         }
 
-        return ComposedFrame(nativeFrame, toSpanned(), lineTypefaces, lineHolders)
+        return ComposedFrame(nativeFrame, string, toSpanned(), lineTypefaces, lineHolders)
     }
 
     private external fun nGetLength(nativeTypesetter: Long): Int
