@@ -696,15 +696,15 @@ internal object AttributeType {
     const val BASELINE_OFFSET = 5
     const val OBLIQUENESS = 6
     const val REPLACEMENT = 7
-    const val TEXT_ALIGNMENT = 8
-    const val FIRST_LINE_HEAD_INDENT = 9
-    const val HEAD_INDENT = 10
-    const val FIRST_INDENT_LINE_COUNT = 12
-    const val FOREGROUND_COLOR = 19
-    const val LANGUAGE = 21
-    const val FONT_FEATURES = 22
-    const val BACKGROUND_COLOR = 23
-    const val UNDERLINE = 24
-    const val STRIKETHROUGH = 25
-    const val DECORATION_COLOR = 26
+    const val LANGUAGE = 8
+    const val FONT_FEATURES = 9
+    const val FOREGROUND_COLOR = 10
+    const val BACKGROUND_COLOR = 11
+    const val UNDERLINE = 12
+    const val STRIKETHROUGH = 13
+    const val DECORATION_COLOR = 14
+    const val TEXT_ALIGNMENT = 0x80
+    const val FIRST_LINE_HEAD_INDENT = 0x81
+    const val HEAD_INDENT = 0x82
+    const val FIRST_INDENT_LINE_COUNT = 0x84
 }

@@ -133,6 +133,11 @@ static jfloat getScaleY(JNIEnv *env, jobject obj, jlong handle)
     return TRGlyphRunGetScaleY(toRun(handle));
 }
 
+static jfloat getObliqueness(JNIEnv *env, jobject obj, jlong handle)
+{
+    return TRGlyphRunGetObliqueness(toRun(handle));
+}
+
 static jfloat getAscent(JNIEnv *env, jobject obj, jlong handle)
 {
     return TRGlyphRunGetAscent(toRun(handle));
@@ -273,6 +278,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "nGetTypeSize", "(J)F", (void *)getTypeSize },
     { "nGetScaleX", "(J)F", (void *)getScaleX },
     { "nGetScaleY", "(J)F", (void *)getScaleY },
+    { "nGetObliqueness", "(J)F", (void *)getObliqueness },
     { "nGetAscent", "(J)F", (void *)getAscent },
     { "nGetDescent", "(J)F", (void *)getDescent },
     { "nGetLeading", "(J)F", (void *)getLeading },

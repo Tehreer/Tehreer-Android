@@ -34,6 +34,7 @@ import com.mta.tehreer.collections.FloatList
 import com.mta.tehreer.collections.IntList
 import com.mta.tehreer.collections.PointList
 import com.mta.tehreer.sfnt.WritingDirection
+import com.mta.tehreer.util.FontFileStore
 import com.mta.tehreer.util.TypefaceStore
 
 import org.junit.Before
@@ -58,7 +59,7 @@ class RendererTest {
         assertEquals(subject.writingDirection, WritingDirection.LEFT_TO_RIGHT)
         assertNull(subject.typeface)
         assertEquals(subject.typeSize, 16.0f, 0.0f)
-        assertEquals(subject.skewX, 0.0f, 0.0f)
+        assertEquals(subject.obliqueness, 0.0f, 0.0f)
         assertEquals(subject.scaleX, 1.0f, 0.0f)
         assertEquals(subject.scaleY, 1.0f, 0.0f)
         assertEquals(subject.strokeColor, Color.BLACK)
@@ -131,13 +132,13 @@ class RendererTest {
     @Test
     fun testSlantAngleProperty() {
         // Given
-        val skewX: Float = 1.0f
+        val obliqueness: Float = 1.0f
 
         // When
-        subject.skewX = skewX
+        subject.obliqueness = obliqueness
 
         // Then
-        assertEquals(subject.skewX, skewX, 0.0f)
+        assertEquals(subject.obliqueness, obliqueness, 0.0f)
     }
 
     @Test
@@ -599,20 +600,25 @@ class RendererTest {
     }
 
     @Test
-    fun testSkewXProperty() {
+    fun testObliquenessLeansRightWhenPositive() {
         // Given
-        val glyphId = typeface.getGlyphId('ت'.code)
-        subject.typeface = typeface
+        val stem = FontFileStore.sudo.typefaces[0]
+        val glyphId = stem.getGlyphId('l'.code)
+        subject.typeface = stem
         subject.typeSize = typeSize
 
         // When
-        val upright = subject.getGlyphImage(glyphId)!!
-        subject.skewX = 0.5f
-        val skewed = subject.getGlyphImage(glyphId)!!
+        val upright = subject.computeInkBox(glyphId)
+        subject.obliqueness = 0.5f
+        val rightward = subject.computeInkBox(glyphId)
+        subject.obliqueness = -0.5f
+        val leftward = subject.computeInkBox(glyphId)
 
-        // Then
-        assertEquals(0.5f, subject.skewX, 0.0f)
-        assertTrue(skewed.width > upright.width)
+        // Then, the part above the baseline moves to the side of the slant
+        assertTrue(rightward.right > upright.right + 1.0f)
+        assertTrue(rightward.left >= upright.left - 1.0f)
+        assertTrue(leftward.left < upright.left - 1.0f)
+        assertTrue(leftward.right <= upright.right + 1.0f)
     }
 
     @Test

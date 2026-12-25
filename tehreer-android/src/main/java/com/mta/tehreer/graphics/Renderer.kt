@@ -128,13 +128,15 @@ class Renderer {
         }
 
     /**
-     * This renderer's horizontal skew for glyphs, which is the ratio of the horizontal shift to
-     * the height. The default value is 0.
+     * This renderer's slant of glyphs: the distance that a point moves to the right for each unit
+     * that it is above the baseline. A positive value leans to the right, as italic text does, and
+     * a negative one to the left. The default value is 0. It does not apply to the images of a
+     * font that has only bitmap strikes.
      */
-    var skewX: Float
-        get() = nGetSkewX(nativeRenderer)
+    var obliqueness: Float
+        get() = nGetObliqueness(nativeRenderer)
         set(value) {
-            nSetSkewX(nativeRenderer, value)
+            nSetObliqueness(nativeRenderer, value)
         }
 
     /**
@@ -435,8 +437,8 @@ class Renderer {
     private external fun nSetScaleX(nativeRenderer: Long, scaleX: Float)
     private external fun nGetScaleY(nativeRenderer: Long): Float
     private external fun nSetScaleY(nativeRenderer: Long, scaleY: Float)
-    private external fun nGetSkewX(nativeRenderer: Long): Float
-    private external fun nSetSkewX(nativeRenderer: Long, skewX: Float)
+    private external fun nGetObliqueness(nativeRenderer: Long): Float
+    private external fun nSetObliqueness(nativeRenderer: Long, obliqueness: Float)
     private external fun nGetRenderScale(nativeRenderer: Long): Float
     private external fun nSetRenderScale(nativeRenderer: Long, renderScale: Float)
     private external fun nSetGlyphCache(nativeRenderer: Long, nativeCache: Long)
