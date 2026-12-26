@@ -27,17 +27,17 @@ class SfntTagTest {
     private val URDU: Int = 0x55524420
 
     @Test(expected = IllegalArgumentException::class)
-    fun testMakeForLessCharacters() {
+    fun makeForLessCharacters() {
         SfntTag.make("URD")
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testMakeForMoreCharacters() {
+    fun makeForMoreCharacters() {
         SfntTag.make("ISLAM")
     }
 
     @Test
-    fun testMakeForInvalidCharacters() {
+    fun makeForInvalidCharacters() {
         assertThrows(IllegalArgumentException::class.java,
                      { SfntTag.make("\nrab") })
         assertThrows(IllegalArgumentException::class.java,
@@ -49,14 +49,14 @@ class SfntTagTest {
     }
 
     @Test
-    fun testMakeForValidTags() {
+    fun makeForValidTags() {
         assertEquals(SfntTag.make("arab"), ARAB)
         assertEquals(SfntTag.make("trir"), TRIR)
         assertEquals(SfntTag.make("URD "), URDU)
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         assertEquals(SfntTag.toString(ARAB), "arab")
         assertEquals(SfntTag.toString(TRIR), "trir")
         assertEquals(SfntTag.toString(URDU), "URD ")

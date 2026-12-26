@@ -41,7 +41,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testSize() {
+    fun size() {
         // When
         var size: Int = subject.size()
 
@@ -50,7 +50,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testGetForNegativeIndex() {
+    fun getForNegativeIndex() {
         // Given
         var index: Int = -1
 
@@ -60,7 +60,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test()
-    fun testGetForLimitIndex() {
+    fun getForLimitIndex() {
         // Given
         var index: Int = values.size
 
@@ -70,7 +70,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testGetForAllIndexes() {
+    fun getForAllIndexes() {
         var length: Int = values.size
         for (i in 0 until length) {
             assertEquals(subject.get(i), values[i], 0.0f)
@@ -78,7 +78,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testCopyToForInvalidIndexes() {
+    fun copyToForInvalidIndexes() {
         var array: FloatArray = FloatArray(values.size)
 
         // Invalid Start
@@ -91,7 +91,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testCopyToOnSmallArray() {
+    fun copyToOnSmallArray() {
         if (values.size == 0) {
             return
         }
@@ -105,7 +105,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testCopyToOnMatchingArray() {
+    fun copyToOnMatchingArray() {
         var array: FloatArray = FloatArray(values.size)
 
         // When
@@ -116,7 +116,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testCopyToOnLargeArrayAtStart() {
+    fun copyToOnLargeArrayAtStart() {
         var actualLength: Int = values.size
         var extraLength: Int = actualLength / 2
         var finalLength: Int = actualLength + extraLength
@@ -138,7 +138,7 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testCopyToOnLargeArrayAtEnd() {
+    fun copyToOnLargeArrayAtEnd() {
         var actualLength: Int = values.size
         var extraLength: Int = actualLength / 2
         var finalLength: Int = actualLength + extraLength
@@ -159,39 +159,39 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
         assertArrayEquals(copiedChunk, values, 0.0f)
     }
 
-    private fun testSubList(subList: FloatList, values: FloatArray) {
+    private fun checkSubList(subList: FloatList, values: FloatArray) {
         var suite: SubListTestSuite = SubListTestSuite(subList, values)
 
         // equals()
-        suite.testEqualsWithSelf()
-        suite.testEqualsWithNull()
-        suite.testEqualsWithIdenticalObject()
+        suite.equalsWithSelf()
+        suite.equalsWithNull()
+        suite.equalsWithIdenticalObject()
 
         // hashCode()
-        suite.testHashCodeByMatchingWithIdenticalObject()
-        suite.testHashCodeByGeneratingItFiveTimes()
+        suite.hashCodeByMatchingWithIdenticalObject()
+        suite.hashCodeByGeneratingItFiveTimes()
 
         // size()
-        suite.testSize()
+        suite.size()
 
         // get()
-        suite.testGetForNegativeIndex()
-        suite.testGetForLimitIndex()
-        suite.testGetForAllIndexes()
+        suite.getForNegativeIndex()
+        suite.getForLimitIndex()
+        suite.getForAllIndexes()
 
         // copyTo()
-        suite.testCopyToForInvalidIndexes()
-        suite.testCopyToOnSmallArray()
-        suite.testCopyToOnMatchingArray()
-        suite.testCopyToOnLargeArrayAtStart()
-        suite.testCopyToOnLargeArrayAtEnd()
+        suite.copyToForInvalidIndexes()
+        suite.copyToOnSmallArray()
+        suite.copyToOnMatchingArray()
+        suite.copyToOnLargeArrayAtStart()
+        suite.copyToOnLargeArrayAtEnd()
 
         // toArray()
-        suite.testToArray()
+        suite.toArray()
     }
 
     @Test
-    fun testSubListForInvalidRanges() {
+    fun subListForInvalidRanges() {
         // Invalid Start
         assertThrows(IndexOutOfBoundsException::class.java,
                      { subject.subList(-1, values.size) })
@@ -206,17 +206,17 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
     }
 
     @Test
-    fun testSubListForEmptyRanges() {
+    fun subListForEmptyRanges() {
         var fullLength: Int = values.size
         var halfLength: Int = fullLength / 2
 
-        testSubList(subject.subList(0, 0), FloatArray(0))
-        testSubList(subject.subList(halfLength, halfLength), FloatArray(0))
-        testSubList(subject.subList(fullLength, fullLength), FloatArray(0))
+        checkSubList(subject.subList(0, 0), FloatArray(0))
+        checkSubList(subject.subList(halfLength, halfLength), FloatArray(0))
+        checkSubList(subject.subList(fullLength, fullLength), FloatArray(0))
     }
 
     @Test
-    fun testSubListForFirstHalf() {
+    fun subListForFirstHalf() {
         var startIndex: Int = 0
         var endIndex: Int = values.size / 2
         var firstHalf: FloatArray = Arrays.copyOfRange(values, startIndex, endIndex)
@@ -225,11 +225,11 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
         var subList: FloatList = subject.subList(startIndex, endIndex)
 
         // Then
-        testSubList(subList, firstHalf)
+        checkSubList(subList, firstHalf)
     }
 
     @Test
-    fun testSubListForSecondHalf() {
+    fun subListForSecondHalf() {
         var startIndex: Int = values.size / 2
         var endIndex: Int = values.size
         var secondHalf: FloatArray = Arrays.copyOfRange(values, startIndex, endIndex)
@@ -238,11 +238,11 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
         var subList: FloatList = subject.subList(startIndex, endIndex)
 
         // Then
-        testSubList(subList, secondHalf)
+        checkSubList(subList, secondHalf)
     }
 
     @Test
-    fun testSubListForMidHalf() {
+    fun subListForMidHalf() {
         var halfLength: Int = values.size / 2
         var startIndex: Int = halfLength / 2
         var endIndex: Int = startIndex + halfLength
@@ -252,11 +252,11 @@ abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTest
         var subList: FloatList = subject.subList(startIndex, endIndex)
 
         // Then
-        testSubList(subList, midHalf)
+        checkSubList(subList, midHalf)
     }
 
     @Test
-    fun testToArray() {
+    fun toArray() {
         // When
         var array: FloatArray = subject.toArray()
 

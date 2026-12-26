@@ -23,14 +23,14 @@ import org.junit.Test
 
 class TypeSlopeTest {
     @Test
-    fun testOrdinals() {
+    fun ordinals() {
         assertEquals(TypeSlope.PLAIN.ordinal, 0)
         assertEquals(TypeSlope.ITALIC.ordinal, 1)
         assertEquals(TypeSlope.OBLIQUE.ordinal, 2)
     }
 
     @Test
-    fun testValuesArray() {
+    fun valuesArray() {
         val array: Array<TypeSlope> = arrayOf(TypeSlope.PLAIN,
             TypeSlope.ITALIC,
             TypeSlope.OBLIQUE)
@@ -39,7 +39,7 @@ class TypeSlopeTest {
     }
 
     @Test
-    fun testValueOf() {
+    fun valueOf() {
         assertEquals(TypeSlope.valueOf(0), TypeSlope.PLAIN)
         assertEquals(TypeSlope.valueOf(1), TypeSlope.ITALIC)
         assertEquals(TypeSlope.valueOf(2), TypeSlope.OBLIQUE)

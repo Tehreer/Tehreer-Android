@@ -42,7 +42,7 @@ class FontFeatureTest : HashableTestSuite<FontFeature>(FontFeature::class.java) 
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         val description = DescriptionBuilder
                 .of(FontFeature::class.java)
                 .put("tag", SfntTag.toString(tag))

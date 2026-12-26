@@ -28,7 +28,7 @@ class TypefaceTest {
     private val typeface = FontFileStore.sudo.typefaces[0]
 
     @Test
-    fun testIsVariableFollowsVariationAxes() {
+    fun isVariableFollowsVariationAxes() {
         // Sudo is a variable font, while NafeesWeb is not.
         assertTrue(typeface.isVariable)
         assertTrue(typeface.variationAxes != null)
@@ -37,7 +37,7 @@ class TypefaceTest {
     }
 
     @Test
-    fun testVariationInstanceIsVariable() {
+    fun variationInstanceIsVariable() {
         val axes = typeface.variationAxes!!
         val instance = typeface.getVariationInstance(FloatArray(axes.size) { axes[it].defaultValue() })!!
 
@@ -45,14 +45,14 @@ class TypefaceTest {
     }
 
     @Test
-    fun testVariantGlyphIdIsZeroWithoutVariant() {
+    fun variantGlyphIdIsZeroWithoutVariant() {
         // The font has no variation sequences, so the variant is the missing glyph.
         assertEquals(0, typeface.getVariantGlyphId('a'.code, 0xFE00))
         assertNotEquals(0, typeface.getGlyphId('a'.code))
     }
 
     @Test
-    fun testStyleNameIsNotEmpty() {
+    fun styleNameIsNotEmpty() {
         assertTrue(typeface.styleName.isNotEmpty())
     }
 }

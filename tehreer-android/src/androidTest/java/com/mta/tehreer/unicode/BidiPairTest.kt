@@ -43,7 +43,7 @@ class BidiPairTest : HashableTestSuite<BidiPair>(BidiPair::class.java) {
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         val description = DescriptionBuilder
                 .of(BidiPair::class.java)
                 .put("charIndex", charIndex)

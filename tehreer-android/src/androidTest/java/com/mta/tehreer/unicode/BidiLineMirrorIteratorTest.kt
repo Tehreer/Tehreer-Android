@@ -44,7 +44,7 @@ class BidiLineMirrorIteratorTest {
     }
 
     @Test
-    fun testHasNextForAvailablePair() {
+    fun hasNextForAvailablePair() {
         // Given
         subject.pair = mock(BidiPair::class.java)
 
@@ -56,7 +56,7 @@ class BidiLineMirrorIteratorTest {
     }
 
     @Test
-    fun testHasNextForNoAvailablePair() {
+    fun hasNextForNoAvailablePair() {
         // Given
         subject.pair = null
 
@@ -68,7 +68,7 @@ class BidiLineMirrorIteratorTest {
     }
 
     @Test
-    fun testNextForAvailablePair() {
+    fun nextForAvailablePair() {
         val firstPair = BidiPair(0, '('.code, ')'.code)
         val secondPair = BidiPair(1, ')'.code, '('.code)
 
@@ -86,7 +86,7 @@ class BidiLineMirrorIteratorTest {
     }
 
     @Test(expected = NoSuchElementException::class)
-    fun testNextForNoAvailablePair() {
+    fun nextForNoAvailablePair() {
         // Given
         subject.pair = null
 

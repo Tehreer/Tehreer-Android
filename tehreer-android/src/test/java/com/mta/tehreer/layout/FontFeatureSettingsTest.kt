@@ -26,32 +26,39 @@ class FontFeatureSettingsTest {
         features.map { FontFeature.of(SfntTag.make(it.first), it.second) }.toSet()
 
     @Test
-    fun testCssSettings() {
-        assertEquals(
-            features("smcp" to 1, "liga" to 0, "kern" to 1, "aalt" to 2),
-            parseFontFeatureSettings("'smcp', \"liga\" off, 'kern' on, 'aalt' 2")
-        )
+    fun cssSettings() {
+        // When
+        val settings = parseFontFeatureSettings("'smcp', \"liga\" off, 'kern' on, 'aalt' 2")
+
+        // Then
+        assertEquals(features("smcp" to 1, "liga" to 0, "kern" to 1, "aalt" to 2), settings)
     }
 
     @Test
-    fun testShorterSettings() {
-        assertEquals(
-            features("tnum" to 1, "liga" to 0, "kern" to 1, "aalt" to 3),
-            parseFontFeatureSettings("tnum,-liga, +kern ,aalt=3")
-        )
+    fun shorterSettings() {
+        // When
+        val settings = parseFontFeatureSettings("tnum,-liga, +kern ,aalt=3")
+
+        // Then
+        assertEquals(features("tnum" to 1, "liga" to 0, "kern" to 1, "aalt" to 3), settings)
     }
 
     @Test
-    fun testTheLastSettingOfAFeatureWins() {
-        assertEquals(features("liga" to 1), parseFontFeatureSettings("'liga' 0, 'liga'"))
+    fun theLastSettingOfAFeatureWins() {
+        // When
+        val settings = parseFontFeatureSettings("'liga' 0, 'liga'")
+
+        // Then
+        assertEquals(features("liga" to 1), settings)
     }
 
     @Test
-    fun testSettingsThatAreNotUnderstoodAreSkipped() {
-        assertEquals(
-            features("smcp" to 1),
-            parseFontFeatureSettings("ab, 'liga\", kern yes, ss012, smcp,, aalt 99999999999")
-        )
+    fun settingsThatAreNotUnderstoodAreSkipped() {
+        // When
+        val settings = parseFontFeatureSettings("ab, 'liga\", kern yes, ss012, smcp,, aalt 99999999999")
+
+        // Then
+        assertEquals(features("smcp" to 1), settings)
         assertEquals(features(), parseFontFeatureSettings(""))
     }
 }

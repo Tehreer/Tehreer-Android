@@ -72,7 +72,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testForegroundColor() {
+    fun foregroundColor() {
         val line = line()
 
         assertEquals(Color.RED, runAt(line, "red").foregroundColor)
@@ -80,7 +80,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testBackgroundColor() {
+    fun backgroundColor() {
         val line = line()
 
         assertEquals(Color.YELLOW, runAt(line, "back").backgroundColor)
@@ -88,7 +88,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testDecorations() {
+    fun decorations() {
         val line = line()
 
         assertTrue(runAt(line, "under").hasUnderline)
@@ -99,7 +99,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testDecorationColor() {
+    fun decorationColor() {
         val line = line()
 
         assertEquals(Color.BLUE, runAt(line, "deco").decorationColor)
@@ -107,7 +107,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testScales() {
+    fun scales() {
         val line = line()
 
         assertEquals(2.0f, runAt(line, "scaled").scaleX, DELTA)
@@ -116,7 +116,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testLeftToRightRunIsNotBackward() {
+    fun leftToRightRunIsNotBackward() {
         val run = line().runs[0]
 
         assertEquals(WritingDirection.LEFT_TO_RIGHT, run.writingDirection)
@@ -124,7 +124,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testRightToLeftRunIsNotBackward() {
+    fun rightToLeftRunIsNotBackward() {
         val text = "تحریر"
         val spanned = SpannableStringBuilder(text)
         spanned.setSpan(TypefaceSpan(TypefaceStore.nafeesWeb), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
@@ -138,14 +138,14 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testHeightIsSumOfMetrics() {
+    fun heightIsSumOfMetrics() {
         val run = line().runs[0]
 
         assertEquals(run.ascent + run.descent + run.leading, run.height, DELTA)
     }
 
     @Test
-    fun testClusterAndDistanceNames() {
+    fun clusterAndDistanceNames() {
         val line = line()
         val run = line.runs[0]
 
@@ -156,7 +156,7 @@ class GlyphRunTest {
     }
 
     @Test
-    fun testComputeInkBox() {
+    fun computeInkBox() {
         val run = line().runs[0]
         val renderer = Renderer()
         renderer.typeface = FontFileStore.sudo.typefaces[0]

@@ -60,7 +60,7 @@ class LineLocatorTest {
     }
 
     @Test
-    fun testLineBoxesCoverTheLines() {
+    fun lineBoxesCoverTheLines() {
         val frame = frame()
         val locator = LineLocator(frame, Renderer())
 
@@ -77,7 +77,7 @@ class LineLocatorTest {
     }
 
     @Test
-    fun testFindLinesInRect() {
+    fun findLinesInRect() {
         val frame = frame()
         val locator = LineLocator(frame, Renderer())
         val all = locator.find(RectF(
@@ -107,7 +107,7 @@ class LineLocatorTest {
     }
 
     @Test
-    fun testFirstLineIndexBelow() {
+    fun firstLineIndexBelow() {
         val frame = frame()
         val locator = LineLocator(frame, Renderer())
         val line = frame.lines[2]
@@ -119,7 +119,7 @@ class LineLocatorTest {
     }
 
     @Test(expected = IndexOutOfBoundsException::class)
-    fun testBadLineIndex() {
+    fun badLineIndex() {
         LineLocator(frame(), Renderer()).getLineBox(1000)
     }
 }

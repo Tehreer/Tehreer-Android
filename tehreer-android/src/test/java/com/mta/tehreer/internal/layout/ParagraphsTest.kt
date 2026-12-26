@@ -23,34 +23,34 @@ import org.junit.Test
 
 class ParagraphsTest {
     @Test
-    fun testBoundsOfEmptyText() {
+    fun boundsOfEmptyText() {
         assertArrayEquals(IntArray(0), Paragraphs.boundsOf(""))
     }
 
     @Test
-    fun testBoundsOfSingleParagraph() {
+    fun boundsOfSingleParagraph() {
         assertArrayEquals(intArrayOf(0, 5), Paragraphs.boundsOf("hello"))
     }
 
     @Test
-    fun testSeparatorBelongsToItsParagraph() {
+    fun separatorBelongsToItsParagraph() {
         assertArrayEquals(intArrayOf(0, 3, 3, 6), Paragraphs.boundsOf("ab\ncd\n"))
         assertArrayEquals(intArrayOf(0, 3, 3, 5), Paragraphs.boundsOf("ab\ncd"))
     }
 
     @Test
-    fun testCarriageReturnAndLineFeedMakeOneSeparator() {
+    fun carriageReturnAndLineFeedMakeOneSeparator() {
         assertArrayEquals(intArrayOf(0, 4, 4, 6), Paragraphs.boundsOf("ab\r\ncd"))
         assertArrayEquals(intArrayOf(0, 3, 3, 6), Paragraphs.boundsOf("ab\rcd\r"))
     }
 
     @Test
-    fun testOtherSeparators() {
+    fun otherSeparators() {
         assertArrayEquals(intArrayOf(0, 3, 3, 4, 4, 6), Paragraphs.boundsOf("ab\u2029\u0085cd"))
     }
 
     @Test
-    fun testIndexOf() {
+    fun indexOf() {
         val bounds = Paragraphs.boundsOf("ab\ncd\nef")
 
         assertEquals(0, Paragraphs.indexOf(bounds, 0))

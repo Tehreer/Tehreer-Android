@@ -27,13 +27,13 @@ class ShapingOrderTest {
     private val LIMIT: Int = 2
 
     @Test
-    fun testValues() {
+    fun values() {
         assertEquals(ShapingOrder.FORWARD.value, FORWARD)
         assertEquals(ShapingOrder.BACKWARD.value, BACKWARD)
     }
 
     @Test
-    fun testValueOf() {
+    fun valueOf() {
         assertEquals(ShapingOrder.valueOf(FORWARD), ShapingOrder.FORWARD)
         assertEquals(ShapingOrder.valueOf(BACKWARD), ShapingOrder.BACKWARD)
         assertNull(ShapingOrder.valueOf(LIMIT))

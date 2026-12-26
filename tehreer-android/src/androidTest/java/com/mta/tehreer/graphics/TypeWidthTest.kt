@@ -23,7 +23,7 @@ import org.junit.Test
 
 class TypeWidthTest {
     @Test
-    fun testOrdinals() {
+    fun ordinals() {
         assertEquals(TypeWidth.ULTRA_CONDENSED.ordinal, 0)
         assertEquals(TypeWidth.EXTRA_CONDENSED.ordinal, 1)
         assertEquals(TypeWidth.CONDENSED.ordinal, 2)
@@ -36,7 +36,7 @@ class TypeWidthTest {
     }
 
     @Test
-    fun testValuesArray() {
+    fun valuesArray() {
         val array: Array<TypeWidth> = arrayOf(TypeWidth.ULTRA_CONDENSED,
             TypeWidth.EXTRA_CONDENSED,
             TypeWidth.CONDENSED,
@@ -51,7 +51,7 @@ class TypeWidthTest {
     }
 
     @Test
-    fun testAssociatedValues() {
+    fun associatedValues() {
         assertEquals(TypeWidth.ULTRA_CONDENSED.value, 1)
         assertEquals(TypeWidth.EXTRA_CONDENSED.value, 2)
         assertEquals(TypeWidth.CONDENSED.value, 3)
@@ -64,7 +64,7 @@ class TypeWidthTest {
     }
 
     @Test
-    fun testValueOf() {
+    fun valueOf() {
         assertEquals(TypeWidth.valueOf(-1), TypeWidth.ULTRA_CONDENSED)
         assertEquals(TypeWidth.valueOf(0), TypeWidth.ULTRA_CONDENSED)
         assertEquals(TypeWidth.valueOf(1), TypeWidth.ULTRA_CONDENSED)

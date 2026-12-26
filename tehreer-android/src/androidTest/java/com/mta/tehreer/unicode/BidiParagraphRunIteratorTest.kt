@@ -42,7 +42,7 @@ class BidiParagraphRunIteratorTest {
     }
 
     @Test
-    fun testHasNextForAvailableRun() {
+    fun hasNextForAvailableRun() {
         // Given
         subject.run = mock(BidiRun::class.java)
 
@@ -54,7 +54,7 @@ class BidiParagraphRunIteratorTest {
     }
 
     @Test
-    fun testHasNextForNoAvailableRun() {
+    fun hasNextForNoAvailableRun() {
         // Given
         subject.run = null
 
@@ -66,7 +66,7 @@ class BidiParagraphRunIteratorTest {
     }
 
     @Test
-    fun testNextForAvailableRun() {
+    fun nextForAvailableRun() {
         val firstRun = BidiRun(0, 4, 0.toByte())
         val secondRun = BidiRun(4, 8, 1.toByte())
 
@@ -84,7 +84,7 @@ class BidiParagraphRunIteratorTest {
     }
 
     @Test(expected = NoSuchElementException::class)
-    fun testNextForNoAvailableRun() {
+    fun nextForNoAvailableRun() {
         // Given
         subject.run = null
 

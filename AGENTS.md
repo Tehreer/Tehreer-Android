@@ -96,6 +96,8 @@ The instrumented tests need a device or an emulator:
 - Add `--offline` when the dependencies are already cached.
 - CI (`.github/workflows/ci.yml`: pushes to `main` and `develop`, and pull requests, unless only Markdown files changed) runs `bundle exec fastlane android ci` with an API 29 x86_64 emulator: the first Gradle command above, then all instrumented tests. It does not run the JVM unit tests, so run them yourself.
 - Tests are JUnit 4, written in Kotlin. Add a test for every bridged capability, next to the neighbouring one.
+  - Never start the name of a test function with `test`: name it after the behaviour (`setStringRemovesTheAttributes`).
+  - Write a test as "Given, When, Then" where possible, with a `// Given`, `// When` and `// Then` comment above each part. Leave out a part that a test does not have.
   - Drawing is tested by painting onto a `Bitmap` canvas and reading its pixels (`layout/DrawTest.kt`).
   - `TypefaceManager` is process-global: a test unregisters what it registers.
   - Fixtures come from `util/FontFileStore` and `util/TypefaceStore` (Sudo, RocherColor, NafeesWeb).

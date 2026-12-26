@@ -42,7 +42,7 @@ class GlyphImageTest {
     }
 
     @Test
-    fun testAlphaImageProperties() {
+    fun alphaImageProperties() {
         val subject = image()
 
         assertEquals(GlyphImageFormat.ALPHA, subject.format)
@@ -52,7 +52,7 @@ class GlyphImageTest {
     }
 
     @Test
-    fun testBitmapOfAlphaImage() {
+    fun bitmapOfAlphaImage() {
         val subject = image()
 
         val bitmap = subject.bitmap
@@ -63,14 +63,14 @@ class GlyphImageTest {
     }
 
     @Test
-    fun testBitmapIsMadeOnce() {
+    fun bitmapIsMadeOnce() {
         val subject = image()
 
         assertSame(subject.bitmap, subject.bitmap)
     }
 
     @Test
-    fun testBitmapHasInk() {
+    fun bitmapHasInk() {
         val bitmap = image().bitmap
         var isInked = false
 
@@ -86,7 +86,7 @@ class GlyphImageTest {
     }
 
     @Test
-    fun testImageOfCachedGlyphSharesBitmapWithDrawing() {
+    fun imageOfCachedGlyphSharesBitmapWithDrawing() {
         val glyphId = typeface.getGlyphId('ت'.code)
 
         val first = renderer.getGlyphImage(glyphId)!!
@@ -97,7 +97,7 @@ class GlyphImageTest {
     }
 
     @Test
-    fun testColorImage() {
+    fun colorImage() {
         val file = FontFileStore.rocherColor
         val color = file.typefaces[0]
         val colorRenderer = Renderer()
@@ -119,7 +119,7 @@ class GlyphImageTest {
     }
 
     @Test
-    fun testStrokeImage() {
+    fun strokeImage() {
         renderer.strokeRadius = 2.0f
 
         val stroke = renderer.getStrokeImage(typeface.getGlyphId('ت'.code))!!

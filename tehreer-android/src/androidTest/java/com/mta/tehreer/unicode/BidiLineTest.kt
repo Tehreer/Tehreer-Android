@@ -70,7 +70,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testCreatorForLeftToRightHalf() {
+    fun creatorForLeftToRightHalf() {
         // Given
         startIndex = 0
         endIndex = 4
@@ -85,7 +85,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testCreatorForRightToLeftHalf() {
+    fun creatorForRightToLeftHalf() {
         // Given
         startIndex = 4
         endIndex = 8
@@ -100,7 +100,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testCreatorForMixedDirectionHalf() {
+    fun creatorForMixedDirectionHalf() {
         // Given
         startIndex = 2
         endIndex = 6
@@ -115,7 +115,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testGetRunCount() {
+    fun getRunCount() {
         buildSubject({ subject ->
             // When
             val runCount = subject.runCount
@@ -126,7 +126,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testGetVisualRunForFirstIndex() {
+    fun getVisualRunForFirstIndex() {
         buildSubject({ subject ->
             // When
             val run = subject.getVisualRun(0)
@@ -140,7 +140,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testGetVisualRunForLastIndex() {
+    fun getVisualRunForLastIndex() {
         buildSubject({ subject ->
             // When
             val run = subject.getVisualRun(1)
@@ -154,7 +154,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testGetVisualRuns() {
+    fun getVisualRuns() {
         buildSubject({ subject ->
             // When
             val visualRuns: List<BidiRun> = subject.visualRuns
@@ -168,7 +168,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testGetMirroringPairs() {
+    fun getMirroringPairs() {
         buildSubject({ subject ->
             // When
             val mirroringPairs: Iterable<BidiPair> = subject.mirroringPairs
@@ -180,7 +180,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         buildSubject({ subject ->
             val description = DescriptionBuilder
                     .of(BidiLine::class.java)

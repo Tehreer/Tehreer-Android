@@ -28,7 +28,7 @@ abstract class HashableTestSuite<T : Any>(protected val clazz: Class<T>) {
     protected abstract fun buildIdentical(obj: T): T
 
     @Test
-    open fun testEqualsWithSelf() {
+    open fun equalsWithSelf() {
         // When
         val isEqual = subject.equals(subject)
 
@@ -37,7 +37,7 @@ abstract class HashableTestSuite<T : Any>(protected val clazz: Class<T>) {
     }
 
     @Test
-    open fun testEqualsWithNull() {
+    open fun equalsWithNull() {
         // When
         val isEqual = subject.equals(null)
 
@@ -46,7 +46,7 @@ abstract class HashableTestSuite<T : Any>(protected val clazz: Class<T>) {
     }
 
     @Test
-    open fun testEqualsWithIdenticalObject() {
+    open fun equalsWithIdenticalObject() {
         // Given
         val other = buildIdentical(subject)
 
@@ -58,7 +58,7 @@ abstract class HashableTestSuite<T : Any>(protected val clazz: Class<T>) {
     }
 
     @Test
-    open fun testEqualsWithMockObject() {
+    open fun equalsWithMockObject() {
         // Given
         val mock = mock(clazz)
 
@@ -70,7 +70,7 @@ abstract class HashableTestSuite<T : Any>(protected val clazz: Class<T>) {
     }
 
     @Test
-    open fun testHashCodeByMatchingWithIdenticalObject() {
+    open fun hashCodeByMatchingWithIdenticalObject() {
         // Given
         val other = buildIdentical(subject)
 
@@ -82,7 +82,7 @@ abstract class HashableTestSuite<T : Any>(protected val clazz: Class<T>) {
     }
 
     @Test
-    open fun testHashCodeByGeneratingItFiveTimes() {
+    open fun hashCodeByGeneratingItFiveTimes() {
         // Given
         val hashCode = subject.hashCode()
 

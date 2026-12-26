@@ -43,7 +43,7 @@ class ScriptRunTest : HashableTestSuite<ScriptRun>(ScriptRun::class.java) {
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         val description = DescriptionBuilder
                 .of(ScriptRun::class.java)
                 .put("startIndex", startIndex)
