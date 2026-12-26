@@ -331,7 +331,7 @@ static jintArray getFontFeatures(JNIEnv *env, jclass clazz, jlong featuresHandle
 /* Makes the features of an attribute, which the caller releases after giving it to Core. */
 static jlong createFontFeatures(JNIEnv *env, jclass clazz, jintArray tags, jintArray values)
 {
-    vector<TROpenTypeFeature> items = readOpenTypeFeatures(env, tags, values);
+    vector<TROpenTypeFeature> items = readFontFeatures(env, tags, values);
 
     return reinterpret_cast<jlong>(TRFontFeaturesCreate(items.data(), items.size()));
 }

@@ -25,7 +25,7 @@
 namespace Tehreer {
 
 /** Reads the settings of the OpenType features from the arrays of their tags and their values. */
-inline std::vector<TROpenTypeFeature> readOpenTypeFeatures(JNIEnv *env, jintArray tags, jintArray values)
+inline std::vector<TROpenTypeFeature> readFontFeatures(JNIEnv *env, jintArray tags, jintArray values)
 {
     jsize count = env->GetArrayLength(tags);
     std::vector<jint> tagItems(count);

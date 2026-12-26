@@ -19,7 +19,7 @@ package com.mta.tehreer.sfnt
 /**
  * Represents an OpenType Layout feature.
  */
-class OpenTypeFeature private constructor(
+class FontFeature private constructor(
     private val tag: Int,
     private val value: Int
 ) {
@@ -49,7 +49,7 @@ class OpenTypeFeature private constructor(
             return false
         }
 
-        other as OpenTypeFeature
+        other as FontFeature
 
         return tag == other.tag && value == other.value
     }
@@ -59,21 +59,21 @@ class OpenTypeFeature private constructor(
     }
 
     override fun toString(): String {
-        return "OpenTypeFeature{tag=${SfntTag.toString(tag)}, value=$value}"
+        return "FontFeature{tag=${SfntTag.toString(tag)}, value=$value}"
     }
 
     companion object {
         /**
-         * Returns an open type feature object with the specified tag and value.
+         * Returns a font feature object with the specified tag and value.
          *
          * A tag can be created from string by using [SfntTag.make] method.
          *
          * @param tag The tag of the feature that identifies its typographic function and effects.
          * @param value The value of the feature that modifies its behaviour.
-         * @return A new open type feature object.
+         * @return A new font feature object.
          */
-        fun of(tag: Int, value: Int): OpenTypeFeature {
-            return OpenTypeFeature(tag, value)
+        fun of(tag: Int, value: Int): FontFeature {
+            return FontFeature(tag, value)
         }
     }
 }

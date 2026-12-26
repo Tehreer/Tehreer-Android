@@ -20,7 +20,7 @@ import android.text.style.ClickableSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.LineBackgroundSpan
 import androidx.annotation.ColorInt
-import com.mta.tehreer.sfnt.OpenTypeFeature
+import com.mta.tehreer.sfnt.FontFeature
 import com.mta.tehreer.graphics.Typeface as TehreerTypeface
 import com.mta.tehreer.layout.TextAlignment as LineAlignment
 
@@ -81,7 +81,7 @@ sealed class Attribute(val name: Name) {
     data class Language(val tag: Int) : Attribute(Name.LANGUAGE)
 
     /** The OpenType feature settings. A value of zero turns a feature off. */
-    data class FontFeatures(val features: Set<OpenTypeFeature>) : Attribute(Name.FONT_FEATURES)
+    data class FontFeatures(val features: Set<FontFeature>) : Attribute(Name.FONT_FEATURES)
 
     /** The address that the text links to. */
     data class Link(val url: String) : Attribute(Name.LINK)

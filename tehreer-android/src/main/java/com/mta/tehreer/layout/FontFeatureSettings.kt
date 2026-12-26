@@ -16,7 +16,7 @@
 
 package com.mta.tehreer.layout
 
-import com.mta.tehreer.sfnt.OpenTypeFeature
+import com.mta.tehreer.sfnt.FontFeature
 import com.mta.tehreer.sfnt.SfntTag
 
 // A tag of four characters, which can be quoted, with a value or a sign in front of it.
@@ -27,8 +27,8 @@ private val SETTING = Regex("""\s*([+-])?\s*(["']?)([A-Za-z0-9]{4})\2(?:(?:\s*=\
  * The shorter forms that Android also takes, such as `tnum`, `-liga` and `aalt=2`, are read too. A
  * setting that is not understood is skipped, and the last setting of a feature wins.
  */
-internal fun parseFontFeatureSettings(settings: String): Set<OpenTypeFeature> {
-    val features = LinkedHashMap<String, OpenTypeFeature>()
+internal fun parseFontFeatureSettings(settings: String): Set<FontFeature> {
+    val features = LinkedHashMap<String, FontFeature>()
 
     for (entry in settings.split(',')) {
         val (sign, _, tag, text) = SETTING.matchEntire(entry)?.destructured ?: continue
@@ -39,7 +39,7 @@ internal fun parseFontFeatureSettings(settings: String): Set<OpenTypeFeature> {
             else -> text.toIntOrNull() ?: continue
         }
 
-        features[tag] = OpenTypeFeature.of(SfntTag.make(tag), value)
+        features[tag] = FontFeature.of(SfntTag.make(tag), value)
     }
 
     return features.values.toSet()

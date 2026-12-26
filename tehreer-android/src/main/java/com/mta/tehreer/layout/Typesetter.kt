@@ -36,7 +36,7 @@ import com.mta.tehreer.layout.style.DecorationColorSpan
 import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
-import com.mta.tehreer.sfnt.OpenTypeFeature
+import com.mta.tehreer.sfnt.FontFeature
 
 /**
  * The `Typesetter` class holds a text, which is UTF-16 characters along with the attributes of
@@ -361,7 +361,7 @@ open class Typesetter internal constructor(
             AttributeType.FONT_FEATURES -> {
                 val values = nGetFontFeatures(value)
                 Attribute.FontFeatures(
-                    (0 until values.size step 2).map { OpenTypeFeature.of(values[it], values[it + 1]) }.toSet()
+                    (0 until values.size step 2).map { FontFeature.of(values[it], values[it + 1]) }.toSet()
                 )
             }
             AttributeType.TEXT_ALIGNMENT -> textAlignmentOf(value.toInt())?.let { Attribute.TextAlignment(it) }

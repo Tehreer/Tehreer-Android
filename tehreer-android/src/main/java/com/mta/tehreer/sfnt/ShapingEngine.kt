@@ -34,7 +34,7 @@ class ShapingEngine {
     internal val nativeEngine: Long
     private val finalizable: Finalizable
     private var currentTypeface: Typeface? = null
-    private var currentFeatures: Set<OpenTypeFeature> = emptySet()
+    private var currentFeatures: Set<FontFeature> = emptySet()
 
     /**
      * Constructs a shaping engine object.
@@ -85,19 +85,19 @@ class ShapingEngine {
         set(value) = nSetLanguageTag(nativeEngine, value)
 
     /**
-     * The user-specified open type feature settings.
+     * The user-specified font feature settings.
      *
      * If the value of a feature is set to zero, it would be disabled provided that it is not a
      * required feature of the chosen script. If the value of a feature is greater than zero, it
      * would be enabled. In case of an alternate feature, this value would be used to pick the
      * alternate glyph at this position.
      */
-    var openTypeFeatures: Set<OpenTypeFeature>
+    var fontFeatures: Set<FontFeature>
         get() = currentFeatures.toSet()
         set(value) {
             currentFeatures = LinkedHashSet(value)
 
-            nSetOpenTypeFeatures(
+            nSetFontFeatures(
                 nativeEngine,
                 value.map { it.tag() }.toIntArray(),
                 value.map { it.value() }.toIntArray()
@@ -162,7 +162,7 @@ class ShapingEngine {
             ", typeSize=$typeSize" +
             ", scriptTag=${SfntTag.toString(scriptTag)}" +
             ", languageTag=${SfntTag.toString(languageTag)}" +
-            ", openTypeFeatures=$openTypeFeatures" +
+            ", fontFeatures=$fontFeatures" +
             ", writingDirection=$writingDirection" +
             ", shapingOrder=$shapingOrder" +
             "}"
@@ -175,7 +175,7 @@ class ShapingEngine {
     private external fun nSetScriptTag(nativeEngine: Long, scriptTag: Int)
     private external fun nGetLanguageTag(nativeEngine: Long): Int
     private external fun nSetLanguageTag(nativeEngine: Long, languageTag: Int)
-    private external fun nSetOpenTypeFeatures(nativeEngine: Long, tags: IntArray, values: IntArray)
+    private external fun nSetFontFeatures(nativeEngine: Long, tags: IntArray, values: IntArray)
     private external fun nGetWritingDirection(nativeEngine: Long): Int
     private external fun nSetWritingDirection(nativeEngine: Long, writingDirection: Int)
     private external fun nGetShapingOrder(nativeEngine: Long): Int

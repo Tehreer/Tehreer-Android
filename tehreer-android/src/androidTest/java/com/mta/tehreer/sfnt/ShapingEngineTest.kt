@@ -79,7 +79,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
             assertEquals(subject.typeSize, 16.0f, 0.0f)
             assertEquals(subject.scriptTag, SfntTag.make("DFLT"))
             assertEquals(subject.languageTag, SfntTag.make("dflt"))
-            assertTrue(subject.openTypeFeatures.isEmpty())
+            assertTrue(subject.fontFeatures.isEmpty())
             assertEquals(subject.writingDirection, WritingDirection.LEFT_TO_RIGHT)
             assertEquals(subject.shapingOrder, ShapingOrder.FORWARD)
         })
@@ -150,33 +150,33 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testOpenTypeFeaturesPropertyForEmptySet() {
+    fun testFontFeaturesPropertyForEmptySet() {
         buildSubject({ subject ->
             // Given
-            val features: Set<OpenTypeFeature> = Collections.emptySet()
+            val features: Set<FontFeature> = Collections.emptySet()
 
             // When
-            subject.openTypeFeatures = features
+            subject.fontFeatures = features
 
             // Then
-            assertTrue(subject.openTypeFeatures.isEmpty())
+            assertTrue(subject.fontFeatures.isEmpty())
         })
     }
 
     @Test
-    fun testOpenTypeFeaturesPropertyForCustomValues() {
+    fun testFontFeaturesPropertyForCustomValues() {
         buildSubject({ subject ->
             // Given
-            val features = LinkedHashSet<OpenTypeFeature>()
-            features.add(OpenTypeFeature.of(SfntTag.make("aalt"), 3))
-            features.add(OpenTypeFeature.of(SfntTag.make("liga"), 0))
-            features.add(OpenTypeFeature.of(SfntTag.make("cswh"), 1))
+            val features = LinkedHashSet<FontFeature>()
+            features.add(FontFeature.of(SfntTag.make("aalt"), 3))
+            features.add(FontFeature.of(SfntTag.make("liga"), 0))
+            features.add(FontFeature.of(SfntTag.make("cswh"), 1))
 
             // When
-            subject.openTypeFeatures = features
+            subject.fontFeatures = features
 
             // Then
-            assertEquals(subject.openTypeFeatures, features)
+            assertEquals(subject.fontFeatures, features)
         })
     }
 
@@ -260,7 +260,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
                     .put("typeSize", subject.typeSize)
                     .put("scriptTag", SfntTag.toString(subject.scriptTag))
                     .put("languageTag", SfntTag.toString(subject.languageTag))
-                    .put("openTypeFeatures", subject.openTypeFeatures)
+                    .put("fontFeatures", subject.fontFeatures)
                     .put("writingDirection", subject.writingDirection)
                     .put("shapingOrder", subject.shapingOrder)
                     .build()

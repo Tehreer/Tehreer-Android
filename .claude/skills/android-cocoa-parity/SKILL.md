@@ -14,6 +14,7 @@ Public API stays on par with [`Tehreer-Cocoa`](https://github.com/Tehreer/Tehree
 - What Swift does with value types (immutable structs) and `Sendable` is not ported.
 - `Typeface.getVariationInstance` and `getColorInstance` throw for a typeface without axes or palettes (`IllegalStateException`) and for a wrong count (`IllegalArgumentException`); Cocoa returns `nil` and fails a precondition.
 - Coordinates and colors are `FloatArray` and `IntArray`.
+- A font feature is the `FontFeature` type and `ShapingEngine` has `fontFeatures`; Cocoa has dictionaries of tags, and its shaping engine has `openTypeFeatures`.
 - `TextReplacement` has no `leading`, as the room that Core takes has none. Cocoa's protocol still declares one, which nothing reads.
 - A `ReplacementSpan` is given only the characters that it replaces, so that typesetters with the same span can be equal.
 - The Compose functions use state objects that the caller holds; the SwiftUI views use modifiers, callbacks and a reader proxy. Compose `StyledText` has no highlights: the caller draws them from the rects of its state.

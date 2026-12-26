@@ -41,7 +41,7 @@ import com.mta.tehreer.layout.style.DecorationColorSpan
 import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
-import com.mta.tehreer.sfnt.OpenTypeFeature
+import com.mta.tehreer.sfnt.FontFeature
 import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.FontFileStore
 import org.junit.Assert.assertEquals
@@ -389,7 +389,7 @@ class TypesetterTest {
     }
 
     private fun features(tag: String, value: Int) =
-        OpenTypeFeature.of(SfntTag.make(tag), value)
+        FontFeature.of(SfntTag.make(tag), value)
 
     @Test
     fun testFontFeaturesOfATextAppearanceSpan() {

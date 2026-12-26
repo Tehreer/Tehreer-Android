@@ -35,7 +35,7 @@ import android.view.View
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
-import com.mta.tehreer.sfnt.OpenTypeFeature
+import com.mta.tehreer.sfnt.FontFeature
 import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.FontFileStore
 import org.junit.Assert.assertEquals
@@ -197,7 +197,7 @@ class MutableTypesetterTest {
             Attribute.DecorationColor(-0x1),
             Attribute.Underline(false),
             Attribute.Language(SfntTag.make("URD ")),
-            Attribute.FontFeatures(setOf(OpenTypeFeature.of(SfntTag.make("liga"), 0))),
+            Attribute.FontFeatures(setOf(FontFeature.of(SfntTag.make("liga"), 0))),
             Attribute.TextAlignment(TextAlignment.RIGHT),
             Attribute.FirstLineHeadIndent(4.0f),
             Attribute.HeadIndent(2.0f),
