@@ -40,7 +40,7 @@ import com.mta.tehreer.layout.ComposedLine
 import com.mta.tehreer.layout.LineLocator
 import com.mta.tehreer.layout.TextAlignment
 import com.mta.tehreer.layout.Typesetter
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
 import java.util.Queue
@@ -87,13 +87,13 @@ internal class TextContainer : ViewGroup {
     internal var viewSlots: List<ViewSlot> = emptyList()
         private set
 
-    internal val spanViews = IdentityHashMap<ViewSpan, View>()
-    internal val measuredViews = IdentityHashMap<ViewSpan, View>()
-    internal val resizingSpans = IdentityHashMap<ViewSpan, Boolean>()
+    internal val attachmentViews = IdentityHashMap<ViewAttachment, View>()
+    internal val measuredViews = IdentityHashMap<ViewAttachment, View>()
+    internal val resizingViews = IdentityHashMap<ViewAttachment, Boolean>()
     internal var isFrameFresh = false
 
     /** How far from the visible part of the container, in px, a view is already made and attached. */
-    var viewSpanPrefetchDistance = 0
+    var viewAttachmentPrefetchDistance = 0
         set(value) {
             val distance = value.coerceAtLeast(0)
 
@@ -230,7 +230,7 @@ internal class TextContainer : ViewGroup {
     }
 
     private fun performTextLayout() {
-        measureViewSpans()
+        measureAttachments()
 
         val context = properties.copy()
 
@@ -572,45 +572,48 @@ internal class TextContainer : ViewGroup {
         }
     }
 
-    /** The source that the frame is made of. */
+    /**
+     * The text that the spans of the frame are looked up in: the one that was given, else that of the
+     * typesetter that was given.
+     */
     internal val frameSpanned: Spanned?
-        get() = properties.typesetter?.spanned ?: properties.spanned
+        get() = if (isTypesetterUserDefined) properties.typesetter?.toSpanned() else properties.spanned
 
-    fun onSpanResizeRequested(span: ViewSpan) {
-        if (viewSlots.none { it.span === span }) {
+    fun onAttachmentResizeRequested(attachment: ViewAttachment) {
+        if (viewSlots.none { it.attachment === attachment }) {
             return
         }
 
-        if (span.isMeasured) {
-            (spanViews[span] ?: measuredViews[span])?.let { forceLayoutTree(it) }
+        if (attachment.isMeasured) {
+            (attachmentViews[attachment] ?: measuredViews[attachment])?.let { forceLayoutTree(it) }
 
-            if (!measureViewSpan(span)) {
+            if (!measureAttachment(attachment)) {
                 return
             }
         }
 
-        spanViews[span]?.let {
+        attachmentViews[attachment]?.let {
             updateVisibleRect()
 
-            if (span.hideWhileResizing && Rect.intersects(Rect(it.left, it.top, it.right, it.bottom), visibleRect)) {
+            if (attachment.hideWhileResizing && Rect.intersects(Rect(it.left, it.top, it.right, it.bottom), visibleRect)) {
                 it.visibility = INVISIBLE
-                resizingSpans[span] = true
+                resizingViews[attachment] = true
             }
         }
 
         requestComposedFrame()
     }
 
-    /** Whether the point, in the coordinates of the scroll view, is on the view of a span. */
-    fun isInsideViewSpan(x: Float, y: Float): Boolean {
-        if (spanViews.isEmpty() || !locateInScrollView(originInScrollView)) {
+    /** Whether the point, in the coordinates of the scroll view, is on the view of a attachment. */
+    fun isInsideAttachmentView(x: Float, y: Float): Boolean {
+        if (attachmentViews.isEmpty() || !locateInScrollView(originInScrollView)) {
             return false
         }
 
         val localX = x - originInScrollView[0]
         val localY = y - originInScrollView[1]
 
-        return spanViews.values.any {
+        return attachmentViews.values.any {
             localX >= it.left && localX < it.right && localY >= it.top && localY < it.bottom
         }
     }
@@ -683,7 +686,7 @@ internal class TextContainer : ViewGroup {
     /** The rects covered by [span] in the coordinates of the scroll view; see TTextView. */
     fun getSpanRects(span: Any): List<RectF> {
         val frame = composedFrame ?: return emptyList()
-        val source = typesetter?.spanned ?: spanned ?: return emptyList()
+        val source = frameSpanned ?: return emptyList()
 
         if (!locateInScrollView(originInScrollView)) {
             return emptyList()
@@ -711,7 +714,7 @@ internal class TextContainer : ViewGroup {
 
     /** The spanned that the displayed frame was made from, or null while it is not resolved. */
     val frameSource: Spanned?
-        get() = if (composedFrame != null) typesetter?.spanned ?: spanned else null
+        get() = if (composedFrame != null) frameSpanned else null
 
     /** Redraws the lines, which are child views that draw themselves. */
     fun invalidateLines() {

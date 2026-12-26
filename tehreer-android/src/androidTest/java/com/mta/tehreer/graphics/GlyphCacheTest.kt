@@ -23,7 +23,7 @@ import org.junit.Test
 
 class GlyphCacheTest {
     @Test
-    fun testCapacityOfNewCache() {
+    fun capacityOfNewCache() {
         val subject = GlyphCache(4096L)
 
         assertEquals(4096L, subject.capacity)
@@ -31,13 +31,13 @@ class GlyphCacheTest {
     }
 
     @Test
-    fun testDefaultCache() {
+    fun defaultCache() {
         assertSame(GlyphCache.default, GlyphCache.default)
         assertEquals(8L * 1024L * 1024L, GlyphCache.default.capacity)
     }
 
     @Test
-    fun testCapacityProperty() {
+    fun capacityProperty() {
         val subject = GlyphCache(4096L)
 
         subject.capacity = 8192L
@@ -46,12 +46,12 @@ class GlyphCacheTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testNegativeCapacityIsRejected() {
+    fun negativeCapacityIsRejected() {
         GlyphCache(-1L)
     }
 
     @Test
-    fun testSizeGrowsAndClearDropsEverything() {
+    fun sizeGrowsAndClearDropsEverything() {
         val subject = GlyphCache(1024L * 1024L)
         val renderer = Renderer()
         renderer.typeface = TypefaceStore.nafeesWeb
@@ -70,7 +70,7 @@ class GlyphCacheTest {
     }
 
     @Test
-    fun testShrinkingCapacityDropsGlyphs() {
+    fun shrinkingCapacityDropsGlyphs() {
         val subject = GlyphCache(1024L * 1024L)
         val renderer = Renderer()
         renderer.typeface = TypefaceStore.nafeesWeb

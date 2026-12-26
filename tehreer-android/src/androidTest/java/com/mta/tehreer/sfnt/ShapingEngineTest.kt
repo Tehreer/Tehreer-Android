@@ -66,27 +66,27 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testNativePointers() {
+    fun nativePointers() {
         buildSubject({ subject ->
             assertNotEquals(subject.nativeEngine, 0)
         })
     }
 
     @Test
-    fun testInitialPropertyValues() {
+    fun initialPropertyValues() {
         buildSubject({ subject ->
             assertNull(subject.typeface)
             assertEquals(subject.typeSize, 16.0f, 0.0f)
             assertEquals(subject.scriptTag, SfntTag.make("DFLT"))
             assertEquals(subject.languageTag, SfntTag.make("dflt"))
-            assertTrue(subject.openTypeFeatures.isEmpty())
+            assertTrue(subject.fontFeatures.isEmpty())
             assertEquals(subject.writingDirection, WritingDirection.LEFT_TO_RIGHT)
             assertEquals(subject.shapingOrder, ShapingOrder.FORWARD)
         })
     }
 
     @Test
-    fun testTypeSizePropertyForNegativeValue() {
+    fun typeSizePropertyForNegativeValue() {
         buildSubject({ subject ->
             assertThrows(IllegalArgumentException::class.java,
                          { subject.typeSize = -1.0f })
@@ -94,7 +94,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testTypeSizePropertyForPositiveValue() {
+    fun typeSizePropertyForPositiveValue() {
         buildSubject({ subject ->
             // Given
             val typeSize: Float = 64.0f
@@ -108,7 +108,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testTypeSizePropertyForFractionalValue() {
+    fun typeSizePropertyForFractionalValue() {
         buildSubject({ subject ->
             // Given
             val typeSize: Float = 100.0f / 3.0f
@@ -122,7 +122,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testScriptTagProperty() {
+    fun scriptTagProperty() {
         buildSubject({ subject ->
             // Given
             val scriptTag = SfntTag.make("arab")
@@ -136,7 +136,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testLanguageTagProperty() {
+    fun languageTagProperty() {
         buildSubject({ subject ->
             // Given
             val languageTag = SfntTag.make("URD ")
@@ -150,38 +150,38 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testOpenTypeFeaturesPropertyForEmptySet() {
+    fun fontFeaturesPropertyForEmptySet() {
         buildSubject({ subject ->
             // Given
-            val features: Set<OpenTypeFeature> = Collections.emptySet()
+            val features: Set<FontFeature> = Collections.emptySet()
 
             // When
-            subject.openTypeFeatures = features
+            subject.fontFeatures = features
 
             // Then
-            assertTrue(subject.openTypeFeatures.isEmpty())
+            assertTrue(subject.fontFeatures.isEmpty())
         })
     }
 
     @Test
-    fun testOpenTypeFeaturesPropertyForCustomValues() {
+    fun fontFeaturesPropertyForCustomValues() {
         buildSubject({ subject ->
             // Given
-            val features = LinkedHashSet<OpenTypeFeature>()
-            features.add(OpenTypeFeature.of(SfntTag.make("aalt"), 3))
-            features.add(OpenTypeFeature.of(SfntTag.make("liga"), 0))
-            features.add(OpenTypeFeature.of(SfntTag.make("cswh"), 1))
+            val features = LinkedHashSet<FontFeature>()
+            features.add(FontFeature.of(SfntTag.make("aalt"), 3))
+            features.add(FontFeature.of(SfntTag.make("liga"), 0))
+            features.add(FontFeature.of(SfntTag.make("cswh"), 1))
 
             // When
-            subject.openTypeFeatures = features
+            subject.fontFeatures = features
 
             // Then
-            assertEquals(subject.openTypeFeatures, features)
+            assertEquals(subject.fontFeatures, features)
         })
     }
 
     @Test
-    fun testWritingDirectionPropertyForValidValue() {
+    fun writingDirectionPropertyForValidValue() {
         buildSubject({ subject ->
             // Given
             val writingDirection = WritingDirection.RIGHT_TO_LEFT
@@ -195,7 +195,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testShapingOrderPropertyForValidValue() {
+    fun shapingOrderPropertyForValidValue() {
         buildSubject({ subject ->
             // Given
             val shapingOrder = ShapingOrder.BACKWARD
@@ -209,7 +209,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test(expected = IllegalStateException::class)
-    fun testShapeTextWithoutSpecifyingTypeface() {
+    fun shapeTextWithoutSpecifyingTypeface() {
         buildSubject({ subject ->
             // When
             subject.shapeText(text, 0, text.length)
@@ -217,7 +217,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testShapeTextForInvalidRanges() {
+    fun shapeTextForInvalidRanges() {
         typeface = TypefaceStore.nafeesWeb
 
         buildSubject({ subject ->
@@ -239,7 +239,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testShapeTextForFullRange() {
+    fun shapeTextForFullRange() {
         typeface = TypefaceStore.nafeesWeb
 
         buildSubject({ subject ->
@@ -252,7 +252,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         buildSubject({ subject ->
             val description = DescriptionBuilder
                     .of(ShapingEngine::class.java)
@@ -260,7 +260,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
                     .put("typeSize", subject.typeSize)
                     .put("scriptTag", SfntTag.toString(subject.scriptTag))
                     .put("languageTag", SfntTag.toString(subject.languageTag))
-                    .put("openTypeFeatures", subject.openTypeFeatures)
+                    .put("fontFeatures", subject.fontFeatures)
                     .put("writingDirection", subject.writingDirection)
                     .put("shapingOrder", subject.shapingOrder)
                     .build()
@@ -274,7 +274,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testGetScriptDirectionForArabic() {
+    fun getScriptDirectionForArabic() {
         // Given
         val scriptTag = SfntTag.make("arab")
 
@@ -286,7 +286,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     }
 
     @Test
-    fun testGetScriptDirectionForLatin() {
+    fun getScriptDirectionForLatin() {
         // Given
         val scriptTag = SfntTag.make("latn")
 

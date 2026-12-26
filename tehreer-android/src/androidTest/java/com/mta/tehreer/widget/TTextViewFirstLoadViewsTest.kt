@@ -17,10 +17,9 @@
 package com.mta.tehreer.widget
 
 import android.text.Spanned
+import com.mta.tehreer.layout.Attribute
 import com.mta.tehreer.layout.Typesetter
-import com.mta.tehreer.layout.style.TypeSizeSpan
-import com.mta.tehreer.layout.style.TypefaceSpan
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import com.mta.tehreer.util.TypefaceStore
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * `updateLineLocator`): FIRST LOAD of brand-new text, not just a re-frame of text already on screen.
  * Before this round's fix, `updateComposedFrame`'s `isTextNew` branch resolved `viewSlots` and
  * called `layoutLines()` (which shows the views via `layoutViews()`) immediately, well before
- * `displayedLineLocator` had anything in it - so a `ViewSpan`'s view could appear on screen before
+ * `displayedLineLocator` had anything in it - so a `ViewAttachment`'s view could appear on screen before
  * any text line did. The fix unifies first-load and re-frame through the same pending/swap
  * mechanism, so `updateLineLocator` is the only place that ever resolves `viewSlots`/shows views, for
  * either kind of pending swap.
@@ -68,11 +67,11 @@ class TTextViewFirstLoadViewsTest {
 
     /**
      * Watches [load] (which must kick off a brand-new text load on the main thread and return
-     * immediately, without waiting for it) until the load completes, and asserts a [ViewSpan]'s
+     * immediately, without waiting for it) until the load completes, and asserts a [ViewAttachment]'s
      * view is never attached while zero lines are placed - text and views must appear together,
      * or neither does yet, never "views but no text".
      */
-    private fun assertNeverShowsViewsBeforeText(span: ViewSpan, load: () -> Unit) {
+    private fun assertNeverShowsViewsBeforeText(span: ViewAttachment, load: () -> Unit) {
         val stop = AtomicBoolean(false)
         val observedBadState = AtomicBoolean(false)
         val observedGoodState = AtomicBoolean(false)
@@ -98,7 +97,7 @@ class TTextViewFirstLoadViewsTest {
         watcher.join()
 
         assertFalse(
-            "a ViewSpan's view must never be attached/visible while zero lines are placed, " +
+            "a ViewAttachment's view must never be attached/visible while zero lines are placed, " +
                 "on first load same as on a re-frame",
             observedBadState.get()
         )
@@ -113,7 +112,7 @@ class TTextViewFirstLoadViewsTest {
 
     @Test
     fun setSpannedNeverShowsViewsBeforeTextOnFirstLoad() {
-        val span = TestViewSpan(ViewSpan.Placement.BLOCK, roomHeight = 200)
+        val span = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
 
         assertNeverShowsViewsBeforeText(span) {
             host.view.spanned = spannedOf {
@@ -126,7 +125,7 @@ class TTextViewFirstLoadViewsTest {
 
     @Test
     fun setTypesetterNeverShowsViewsBeforeTextOnFirstLoad() {
-        val span = TestViewSpan(ViewSpan.Placement.BLOCK, roomHeight = 200)
+        val span = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
 
         val spanned = spannedOf {
             append("￼\n")
@@ -135,8 +134,8 @@ class TTextViewFirstLoadViewsTest {
         }
 
         val typeface = TypefaceStore.nafeesWeb
-        val defaultSpans = listOf<Any>(TypefaceSpan(typeface), TypeSizeSpan(32.0f))
-        val typesetter = Typesetter(spanned, defaultSpans)
+        val defaultAttributes = listOf(Attribute.Typeface(typeface), Attribute.TypeSize(32.0f))
+        val typesetter = Typesetter(spanned, defaultAttributes)
 
         assertNeverShowsViewsBeforeText(span) {
             host.view.typesetter = typesetter
@@ -151,7 +150,7 @@ class TTextViewFirstLoadViewsTest {
      */
     @Test
     fun aSecondFirstLoadAlsoNeverShowsViewsBeforeText() {
-        val firstSpan = TestViewSpan(ViewSpan.Placement.BLOCK, roomHeight = 200)
+        val firstSpan = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
         host.show(spannedOf {
             append("￼\n")
             setSpan(firstSpan, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -159,7 +158,7 @@ class TTextViewFirstLoadViewsTest {
         })
         assertTrue(onMain { host.spanViews().isNotEmpty() })
 
-        val secondSpan = TestViewSpan(ViewSpan.Placement.BLOCK, roomHeight = 200)
+        val secondSpan = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
 
         assertNeverShowsViewsBeforeText(secondSpan) {
             host.view.spanned = spannedOf {

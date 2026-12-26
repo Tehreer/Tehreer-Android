@@ -42,7 +42,7 @@ class BidiLineRunListTest {
     }
 
     @Test
-    fun testSize() {
+    fun size() {
         // When
         val size = subject.size
 
@@ -51,19 +51,19 @@ class BidiLineRunListTest {
     }
 
     @Test(expected = IndexOutOfBoundsException::class)
-    fun testGetForNegativeIndex() {
+    fun getForNegativeIndex() {
         // When
         subject.get(-1)
     }
 
     @Test(expected = IndexOutOfBoundsException::class)
-    fun testGetForLimitIndex() {
+    fun getForLimitIndex() {
         // When
         subject.get(DEFAULT_SIZE)
     }
 
     @Test
-    fun testGetForFirstIndex() {
+    fun getForFirstIndex() {
         val anyRun = BidiRun()
         `when`(line.getVisualRun(0)).thenReturn(anyRun)
 
@@ -75,7 +75,7 @@ class BidiLineRunListTest {
     }
 
     @Test
-    fun testGetForLastIndex() {
+    fun getForLastIndex() {
         val anyRun = BidiRun()
         `when`(line.getVisualRun(1)).thenReturn(anyRun)
 

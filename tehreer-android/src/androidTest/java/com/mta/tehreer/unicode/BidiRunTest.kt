@@ -45,7 +45,7 @@ class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
     }
 
     @Test
-    fun testIsRightToLeftForEvenLevel() {
+    fun isRightToLeftForEvenLevel() {
         // Given
         subject.embeddingLevel = 0
 
@@ -57,7 +57,7 @@ class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
     }
 
     @Test
-    fun testIsRightToLeftForOddLevel() {
+    fun isRightToLeftForOddLevel() {
         // Given
         subject.embeddingLevel = 1
 
@@ -69,7 +69,7 @@ class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         val description = DescriptionBuilder
                 .of(BidiRun::class.java)
                 .put("startIndex", startIndex)

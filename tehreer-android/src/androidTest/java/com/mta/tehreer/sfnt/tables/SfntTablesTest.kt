@@ -31,7 +31,7 @@ import org.junit.Test
 
 class SfntTablesTest {
     @Test
-    fun testHeadTable() {
+    fun headTable() {
         val typeface = TypefaceStore.nafeesWeb
         val head = requireNotNull(HeadTable.from(typeface))
 
@@ -47,7 +47,7 @@ class SfntTablesTest {
     }
 
     @Test
-    fun testHheaTable() {
+    fun hheaTable() {
         val typeface = TypefaceStore.nafeesWeb
         val hhea = requireNotNull(HheaTable.from(typeface))
 
@@ -59,7 +59,7 @@ class SfntTablesTest {
     }
 
     @Test
-    fun testMaxpTable() {
+    fun maxpTable() {
         val typeface = TypefaceStore.nafeesWeb
         val maxp = requireNotNull(MaxpTable.from(typeface))
 
@@ -69,7 +69,7 @@ class SfntTablesTest {
     }
 
     @Test
-    fun testOS2Table() {
+    fun os2Table() {
         val typeface = TypefaceStore.nafeesWeb
         val os2 = requireNotNull(OS2Table.from(typeface))
 
@@ -84,7 +84,7 @@ class SfntTablesTest {
     }
 
     @Test
-    fun testPostTable() {
+    fun postTable() {
         val typeface = TypefaceStore.nafeesWeb
         val post = requireNotNull(PostTable.from(typeface))
 
@@ -96,7 +96,7 @@ class SfntTablesTest {
     }
 
     @Test
-    fun testNameTable() {
+    fun nameTable() {
         val typeface = TypefaceStore.nafeesWeb
         val name = requireNotNull(NameTable.from(typeface))
 
@@ -136,7 +136,7 @@ class SfntTablesTest {
     }
 
     @Test
-    fun testMissingTable() {
+    fun missingTable() {
         val typeface = TypefaceStore.nafeesWeb
         val data = typeface.getTableData(SfntTag.make("head"))
 

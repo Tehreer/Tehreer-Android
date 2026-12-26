@@ -218,9 +218,9 @@ class ScrollableTextState(initialScrollOffset: Float = 0.0f) {
     }
 
     /**
-     * Returns where the insertion point of a char boundary is, from Core's caret math, so it is
-     * right inside right-to-left runs too: the x of the caret and the top and the bottom of its
-     * line as an [Offset] pair of the top and the bottom point.
+     * Returns where the insertion point of a char boundary is: the x of the caret and the top and the
+     * bottom of its line, as an [Offset] pair of the top and the bottom point. It is right inside
+     * right-to-left runs too.
      *
      * @param charIndex The index of a char boundary, from the start of the text up to its end.
      * @return The top and the bottom point of the caret, or `null` if it is not in the text that is

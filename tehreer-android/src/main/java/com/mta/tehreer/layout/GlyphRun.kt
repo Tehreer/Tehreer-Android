@@ -116,6 +116,19 @@ class GlyphRun internal constructor(
         get() = nGetScaleY(nativeRun)
 
     /**
+     * Returns the slant of this run: the distance that a point of its glyphs moves to the right for
+     * each unit that it is above the baseline. The glyph offsets already account for it, and
+     * [draw] slants the glyphs by it. A caller that draws the glyphs on its own adds it to
+     * [Renderer.obliqueness].
+     */
+    val obliqueness: Float
+        get() = nGetObliqueness(nativeRun)
+
+    /** The address that this run links to, or `null` if it is not a link. */
+    val link: String?
+        get() = nGetLink(nativeRun) as String?
+
+    /**
      * Returns the writing direction of this run.
      */
     val writingDirection: WritingDirection
@@ -354,8 +367,8 @@ class GlyphRun internal constructor(
     }
 
     /**
-     * Draws this run onto the given `canvas` using the given `renderer`, through Core. The
-     * background, the glyphs and the decorations of the run are drawn, in that order.
+     * Draws this run onto the given `canvas` using the given `renderer`. The background, the glyphs
+     * and the decorations of the run are drawn, in that order.
      *
      * @param renderer The renderer to use for drawing this run.
      * @param canvas The canvas onto which to draw this run.
@@ -407,6 +420,8 @@ class GlyphRun internal constructor(
     private external fun nGetTypeSize(nativeRun: Long): Float
     private external fun nGetScaleX(nativeRun: Long): Float
     private external fun nGetScaleY(nativeRun: Long): Float
+    private external fun nGetObliqueness(nativeRun: Long): Float
+    private external fun nGetLink(nativeRun: Long): Any?
     private external fun nGetAscent(nativeRun: Long): Float
     private external fun nGetDescent(nativeRun: Long): Float
     private external fun nGetLeading(nativeRun: Long): Float

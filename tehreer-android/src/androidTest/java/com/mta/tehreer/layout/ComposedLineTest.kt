@@ -42,19 +42,19 @@ class ComposedLineTest {
     }
 
     @Test
-    fun testHeightIsSumOfMetrics() {
+    fun heightIsSumOfMetrics() {
         val line = typesetter().createSimpleLine(0, TEXT.length)
 
         assertEquals(line.ascent + line.descent + line.leading, line.height, DELTA)
     }
 
     @Test
-    fun testSimpleLineIsNotTruncated() {
+    fun simpleLineIsNotTruncated() {
         assertFalse(typesetter().createSimpleLine(0, TEXT.length).isTruncated)
     }
 
     @Test
-    fun testSimpleLineWithLayoutWidth() {
+    fun simpleLineWithLayoutWidth() {
         val line = typesetter().createSimpleLine(0, TEXT.length, 200.0f)
 
         assertEquals(0, line.startIndex)
@@ -62,7 +62,7 @@ class ComposedLineTest {
     }
 
     @Test
-    fun testTruncatedLineIsTruncated() {
+    fun truncatedLineIsTruncated() {
         val line = typesetter().createTruncatedLine(
             0, TEXT.length, 100.0f, BreakMode.LINE, TruncationPlace.END
         )
@@ -72,7 +72,7 @@ class ComposedLineTest {
     }
 
     @Test
-    fun testCharDistances() {
+    fun charDistances() {
         val line = typesetter().createSimpleLine(0, TEXT.length)
 
         assertEquals(0.0f, line.getCharDistance(0), DELTA)
@@ -81,7 +81,7 @@ class ComposedLineTest {
     }
 
     @Test
-    fun testCharIndexAtDistance() {
+    fun charIndexAtDistance() {
         val line = typesetter().createSimpleLine(0, TEXT.length)
         val distance = line.getCharDistance(10)
 
@@ -91,7 +91,7 @@ class ComposedLineTest {
     }
 
     @Test
-    fun testClusterStartAtDistance() {
+    fun clusterStartAtDistance() {
         val line = typesetter().createSimpleLine(0, TEXT.length)
         val middle = (line.getCharDistance(10) + line.getCharDistance(11)) / 2.0f
 
@@ -103,7 +103,7 @@ class ComposedLineTest {
     }
 
     @Test
-    fun testVisualEdges() {
+    fun visualEdges() {
         val line = typesetter().createSimpleLine(0, TEXT.length)
 
         val edges = line.getVisualEdges(4, 9)
@@ -114,12 +114,12 @@ class ComposedLineTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testVisualEdgesOutOfRange() {
+    fun visualEdgesOutOfRange() {
         typesetter().createSimpleLine(0, 10).getVisualEdges(0, 20)
     }
 
     @Test
-    fun testComputeInkBox() {
+    fun computeInkBox() {
         val line = typesetter().createSimpleLine(0, TEXT.length)
         val renderer = Renderer()
         renderer.typeface = FontFileStore.sudo.typefaces[0]

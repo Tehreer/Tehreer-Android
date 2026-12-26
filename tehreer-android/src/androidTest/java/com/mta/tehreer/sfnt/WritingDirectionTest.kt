@@ -27,13 +27,13 @@ class WritingDirectionTest {
     private val LIMIT: Int = 2
 
     @Test
-    fun testValues() {
+    fun values() {
         assertEquals(WritingDirection.LEFT_TO_RIGHT.value, LEFT_TO_RIGHT)
         assertEquals(WritingDirection.RIGHT_TO_LEFT.value, RIGHT_TO_LEFT)
     }
 
     @Test
-    fun testValueOf() {
+    fun valueOf() {
         assertEquals(WritingDirection.valueOf(LEFT_TO_RIGHT), WritingDirection.LEFT_TO_RIGHT)
         assertEquals(WritingDirection.valueOf(RIGHT_TO_LEFT), WritingDirection.RIGHT_TO_LEFT)
         assertNull(WritingDirection.valueOf(LIMIT))

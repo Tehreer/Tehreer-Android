@@ -29,7 +29,7 @@ import com.mta.tehreer.sfnt.SfntTag
 
 /**
  * The `Typeface` class specifies the typeface and intrinsic style of a font. This is used in the
- * renderer, along with optionally Renderer settings like typeSize, skewX, scaleX, to specify
+ * renderer, along with optionally Renderer settings like typeSize, obliqueness, scaleX, to specify
  * how text appears when drawn (and measured).
  */
 class Typeface {

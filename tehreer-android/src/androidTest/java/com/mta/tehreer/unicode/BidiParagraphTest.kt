@@ -72,7 +72,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
 
     @Test
     @Ignore
-    fun testCreatorForLeftToRightHalf() {
+    fun creatorForLeftToRightHalf() {
         // Given
         startIndex = 0
         endIndex = 4
@@ -88,7 +88,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testCreatorForRightToLeftHalf() {
+    fun creatorForRightToLeftHalf() {
         // Given
         startIndex = 4
         endIndex = 8
@@ -105,7 +105,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
 
     @Test
     @Ignore
-    fun testCreatorForMixedDirectionHalf() {
+    fun creatorForMixedDirectionHalf() {
         // Given
         startIndex = 2
         endIndex = 6
@@ -121,7 +121,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testNativePointers() {
+    fun nativePointers() {
         buildSubject({ subject ->
             assertNotEquals(subject.nativeBuffer, 0)
             assertNotEquals(subject.nativeParagraph, 0)
@@ -129,7 +129,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testGetCharLevels() {
+    fun getCharLevels() {
         buildSubject({ subject ->
             // When
             val charLevels = subject.charLevels
@@ -142,7 +142,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testGetOnwardRunForLeftToRightRun() {
+    fun getOnwardRunForLeftToRightRun() {
         buildSubject({ subject ->
             // When
             val run = subject.getOnwardRun(0)
@@ -156,7 +156,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testGetOnwardRunForRightToLeftRun() {
+    fun getOnwardRunForRightToLeftRun() {
         buildSubject({ subject ->
             // When
             val run = subject.getOnwardRun(5)
@@ -170,7 +170,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testGetOnwardRunFromEndIndex() {
+    fun getOnwardRunFromEndIndex() {
         buildSubject({ subject ->
             // When
             val run = subject.getOnwardRun(8)
@@ -181,7 +181,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testGetLogicalRuns() {
+    fun getLogicalRuns() {
         buildSubject({ subject ->
             // When
             val iterator: Iterator<BidiRun> = subject.logicalRuns
@@ -193,7 +193,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testCreateLineForInvalidRange() {
+    fun createLineForInvalidRange() {
         buildSubject({ subject ->
             // Invalid Start
             assertThrows(IllegalArgumentException::class.java,
@@ -212,7 +212,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testCreateLineForFullRange() {
+    fun createLineForFullRange() {
         buildSubject({ subject ->
             // When
             val line = subject.createLine(startIndex, endIndex)
@@ -223,7 +223,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         buildSubject({ subject ->
             val description = DescriptionBuilder
                     .of(BidiParagraph::class.java)

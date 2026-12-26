@@ -38,7 +38,7 @@ class ScriptClassifierRunIteratorTest {
     }
 
     @Test
-    fun testHasNextForValidIndexes() {
+    fun hasNextForValidIndexes() {
         subject.index = 0
         assertTrue(subject.hasNext())
 
@@ -50,13 +50,13 @@ class ScriptClassifierRunIteratorTest {
     }
 
     @Test
-    fun testHasNextForEndingIndex() {
+    fun hasNextForEndingIndex() {
         subject.index = scripts.size()
         assertFalse(subject.hasNext())
     }
 
     @Test
-    fun testNextForFirstRun() {
+    fun nextForFirstRun() {
         var scriptRun: ScriptRun
 
         // Given
@@ -73,7 +73,7 @@ class ScriptClassifierRunIteratorTest {
     }
 
     @Test
-    fun testNextForMidRun() {
+    fun nextForMidRun() {
         var scriptRun: ScriptRun
 
         // Given
@@ -90,7 +90,7 @@ class ScriptClassifierRunIteratorTest {
     }
 
     @Test
-    fun testNextForLastRun() {
+    fun nextForLastRun() {
         var scriptRun: ScriptRun
 
         // Given
@@ -107,7 +107,7 @@ class ScriptClassifierRunIteratorTest {
     }
 
     @Test(expected = NoSuchElementException::class)
-    fun testNextForNoAvailableRun() {
+    fun nextForNoAvailableRun() {
         // Given
         subject.index = 3
 

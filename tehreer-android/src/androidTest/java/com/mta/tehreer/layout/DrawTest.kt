@@ -88,7 +88,7 @@ class DrawTest {
     }
 
     @Test
-    fun testShadowIsDrawnByCore() {
+    fun shadowIsDrawnByCore() {
         val shadowed = Renderer()
         shadowed.foregroundColor = Color.RED
         shadowed.shadowRadius = 0.5f
@@ -112,7 +112,7 @@ class DrawTest {
     }
 
     @Test
-    fun testGlyphsAreDrawnInRendererColor() {
+    fun glyphsAreDrawnInRendererColor() {
         val renderer = Renderer()
         renderer.foregroundColor = Color.RED
 
@@ -122,7 +122,7 @@ class DrawTest {
     }
 
     @Test
-    fun testForegroundColorSpanOverridesRendererColor() {
+    fun foregroundColorSpanOverridesRendererColor() {
         val spanned = styled("Hello")
         spanned.setSpan(ForegroundColorSpan(Color.BLUE), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
@@ -136,7 +136,7 @@ class DrawTest {
     }
 
     @Test
-    fun testBackgroundColorIsFilled() {
+    fun backgroundColorIsFilled() {
         val spanned = styled("Hello")
         spanned.setSpan(BackgroundColorSpan(Color.GREEN), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
@@ -146,7 +146,7 @@ class DrawTest {
     }
 
     @Test
-    fun testUnderlineUsesDecorationColor() {
+    fun underlineUsesDecorationColor() {
         val plain = styled("Hello")
         val underlined = styled("Hello")
         underlined.setSpan(UnderlineSpan(), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
@@ -157,7 +157,7 @@ class DrawTest {
     }
 
     @Test
-    fun testLineIsDrawnAtItsOrigin() {
+    fun lineIsDrawnAtItsOrigin() {
         val frame = frameOf(styled("Hello"))
         val renderer = Renderer()
         renderer.foregroundColor = Color.BLACK

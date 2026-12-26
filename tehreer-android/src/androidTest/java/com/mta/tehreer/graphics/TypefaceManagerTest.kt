@@ -32,7 +32,7 @@ class TypefaceManagerTest {
     }
 
     @Test
-    fun testTagLookup() {
+    fun tagLookup() {
         TypefaceManager.registerTypeface(typeface, 4001)
 
         assertSame(typeface, TypefaceManager.getTypeface(4001))
@@ -41,13 +41,13 @@ class TypefaceManagerTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testRegisteringTwiceFails() {
+    fun registeringTwiceFails() {
         TypefaceManager.registerTypeface(typeface, 4001)
         TypefaceManager.registerTypeface(typeface, 4002)
     }
 
     @Test
-    fun testUnregister() {
+    fun unregister() {
         TypefaceManager.registerTypeface(typeface, 4001)
         TypefaceManager.unregisterTypeface(typeface)
 
@@ -56,7 +56,7 @@ class TypefaceManagerTest {
     }
 
     @Test
-    fun testFamilyMatching() {
+    fun familyMatching() {
         TypefaceManager.registerTypeface(typeface)
 
         val family = TypefaceManager.getTypeFamily(typeface.familyName.uppercase())!!
@@ -71,21 +71,21 @@ class TypefaceManagerTest {
     }
 
     @Test
-    fun testFamilyIdLookup() {
+    fun familyIdLookup() {
         TypefaceManager.registerTypeface(typeface, 4001, 77)
 
         assertEquals(77, TypefaceManager.getTypefaceFamilyId(typeface))
     }
 
     @Test
-    fun testFamilyIdIsZeroWithoutOne() {
+    fun familyIdIsZeroWithoutOne() {
         TypefaceManager.registerTypeface(typeface)
 
         assertEquals(0, TypefaceManager.getTypefaceFamilyId(typeface))
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testFamilyIdOfUnregisteredTypefaceFails() {
+    fun familyIdOfUnregisteredTypefaceFails() {
         TypefaceManager.getTypefaceFamilyId(typeface)
     }
 }

@@ -49,7 +49,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
         private val DEFAULT_TYPE_SIZE: Float = DEFAULT_TYPEFACE.unitsPerEm / 2.0f
         private val DEFAULT_SCRIPT_TAG: String = "arab"
         private val DEFAULT_LANGUAGE_TAG: String = "dflt"
-        private val DEFAULT_OPEN_TYPE_FEATURES: Set<OpenTypeFeature> = Collections.emptySet()
+        private val DEFAULT_FONT_FEATURES: Set<FontFeature> = Collections.emptySet()
         private val DEFAULT_WRITING_DIRECTION: WritingDirection = WritingDirection.RIGHT_TO_LEFT
         private val DEFAULT_SHAPING_ORDER: ShapingOrder = ShapingOrder.FORWARD
         private val DEFAULT_TEXT: String = "ابجد ہوز حطی"
@@ -76,7 +76,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
         var typeSize: Float = DEFAULT_TYPE_SIZE
         var scriptTag: String = DEFAULT_SCRIPT_TAG
         var languageTag: String = DEFAULT_LANGUAGE_TAG
-        var openTypeFeatures: Set<OpenTypeFeature> = DEFAULT_OPEN_TYPE_FEATURES
+        var fontFeatures: Set<FontFeature> = DEFAULT_FONT_FEATURES
         var writingDirection: WritingDirection = DEFAULT_WRITING_DIRECTION
         var shapingOrder: ShapingOrder = DEFAULT_SHAPING_ORDER
         var text: String = DEFAULT_TEXT
@@ -89,7 +89,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
             shapingEngine.typeSize = typeSize
             shapingEngine.scriptTag = SfntTag.make(scriptTag)
             shapingEngine.languageTag = SfntTag.make(languageTag)
-            shapingEngine.openTypeFeatures = openTypeFeatures
+            shapingEngine.fontFeatures = fontFeatures
             shapingEngine.writingDirection = writingDirection
             shapingEngine.shapingOrder = shapingOrder
 
@@ -101,7 +101,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     val typeSize: Float = DEFAULT_TYPE_SIZE
     val scriptTag = DEFAULT_SCRIPT_TAG
     val languageTag = DEFAULT_LANGUAGE_TAG
-    val openTypeFeatures: Set<OpenTypeFeature> = DEFAULT_OPEN_TYPE_FEATURES
+    val fontFeatures: Set<FontFeature> = DEFAULT_FONT_FEATURES
     val writingDirection = DEFAULT_WRITING_DIRECTION
     var shapingOrder = DEFAULT_SHAPING_ORDER
     val text = DEFAULT_TEXT
@@ -115,7 +115,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
             subjectBuilder.typeSize = typeSize
             subjectBuilder.scriptTag = scriptTag
             subjectBuilder.languageTag = languageTag
-            subjectBuilder.openTypeFeatures = openTypeFeatures
+            subjectBuilder.fontFeatures = fontFeatures
             subjectBuilder.writingDirection = writingDirection
             subjectBuilder.shapingOrder = shapingOrder
             subjectBuilder.text = text
@@ -125,7 +125,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testIsBackwardForForwardShapingOrder() {
+    fun isBackwardForForwardShapingOrder() {
         // Given
         shapingOrder = ShapingOrder.FORWARD
 
@@ -135,7 +135,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testIsRTLFollowsTheWritingDirectionAndTheShapingOrder() {
+    fun isRTLFollowsTheWritingDirectionAndTheShapingOrder() {
         for (order in ShapingOrder.values()) {
             // Given
             shapingOrder = order
@@ -152,7 +152,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
 
 
     @Test
-    fun testGetGlyphIds() {
+    fun getGlyphIds() {
         buildSubject { subject ->
             // When
             val glyphIds = subject.glyphIds
@@ -165,7 +165,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
 
 
     @Test
-    fun testGetGlyphOffsets() {
+    fun getGlyphOffsets() {
         buildSubject { subject ->
             // When
             val glyphOffsets = subject.glyphOffsets
@@ -178,7 +178,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
 
 
     @Test
-    fun testGetGlyphAdvances() {
+    fun getGlyphAdvances() {
         buildSubject { subject ->
             // When
             val glyphAdvances = subject.glyphAdvances
@@ -190,7 +190,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testGetClusterMap() {
+    fun getClusterMap() {
         buildSubject { subject ->
             // When
             val clusterMap = subject.clusterMap
@@ -202,7 +202,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testGetCaretEdges() {
+    fun getCaretEdges() {
         buildSubject({ subject ->
             val spied = spy(subject)
 
@@ -217,7 +217,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testGetCaretEdgesForLessCaretStops() {
+    fun getCaretEdgesForLessCaretStops() {
         buildSubject({ subject ->
             // Given
             val caretStops = BooleanArray(subject.glyphCount - 1)
@@ -228,7 +228,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testGetCaretEdgesWithCaretStops() {
+    fun getCaretEdgesWithCaretStops() {
         buildSubject({ subject ->
             // Given
             val caretStops = BooleanArray((subject.endIndex - subject.startIndex))
@@ -245,7 +245,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         buildSubject({ subject ->
             val description = DescriptionBuilder
                     .of(ShapingResult::class.java)
@@ -268,7 +268,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForFullText() {
+    fun resultsForFullText() {
         buildSubject({ subject ->
             assertFalse(subject.isBackward)
             assertEquals(subject.startIndex, startIndex)
@@ -283,7 +283,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForFirstWord() {
+    fun resultsForFirstWord() {
         // Given
         startIndex = 0
         endIndex = 4
@@ -302,7 +302,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForMidWord() {
+    fun resultsForMidWord() {
         // Given
         startIndex = 5
         endIndex = 8
@@ -321,7 +321,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForLastWord() {
+    fun resultsForLastWord() {
         // Given
         startIndex = 9
         endIndex = 12

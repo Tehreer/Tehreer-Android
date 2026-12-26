@@ -42,7 +42,7 @@ class BidiLineMirrorIterableTest {
     }
 
     @Test
-    fun testIterator() {
+    fun iterator() {
         // When
         val iterator: Iterator<BidiPair> = subject.iterator()
 

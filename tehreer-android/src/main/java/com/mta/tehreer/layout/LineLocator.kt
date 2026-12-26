@@ -40,7 +40,7 @@ import com.mta.tehreer.internal.JniBridge
  * @throws IllegalStateException if the locator could not be created, for example when the lines
  *         are placed billions of units apart.
  */
-class LineLocator(frame: ComposedFrame, renderer: Renderer) {
+internal class LineLocator(frame: ComposedFrame, renderer: Renderer) {
     private class Finalizable(private val nativeLocator: Long) {
         @Suppress("unused")
         protected fun finalize() {

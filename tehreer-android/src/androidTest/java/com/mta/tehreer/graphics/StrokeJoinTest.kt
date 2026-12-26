@@ -23,14 +23,14 @@ import org.junit.Test
 
 class StrokeJoinTest {
     @Test
-    fun testOrdinals() {
+    fun ordinals() {
         assertEquals(StrokeJoin.BEVEL.ordinal, 0)
         assertEquals(StrokeJoin.MITER.ordinal, 1)
         assertEquals(StrokeJoin.ROUND.ordinal, 2)
     }
 
     @Test
-    fun testValuesArray() {
+    fun valuesArray() {
         val array: Array<StrokeJoin> = arrayOf(StrokeJoin.BEVEL,
             StrokeJoin.MITER,
             StrokeJoin.ROUND)
@@ -39,7 +39,7 @@ class StrokeJoinTest {
     }
 
     @Test
-    fun testAssociatedValues() {
+    fun associatedValues() {
         assertEquals(StrokeJoin.ROUND.value, 0)
         assertEquals(StrokeJoin.BEVEL.value, 1)
         assertEquals(StrokeJoin.MITER.value, 2)

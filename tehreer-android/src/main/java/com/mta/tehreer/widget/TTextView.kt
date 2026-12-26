@@ -39,7 +39,7 @@ import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.graphics.TypefaceManager
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.Typesetter
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import kotlin.math.roundToInt
 
 /**
@@ -54,7 +54,7 @@ import kotlin.math.roundToInt
  * the place a span occupies with [getSpanBounds] and [getSpanRects]; all three work in the
  * coordinates of this view, which are the ones a `MotionEvent` uses.
  *
- * A [ViewSpan] in the text puts a real view in it.
+ * A [ViewAttachment] in the text puts a real view in it.
  */
 open class TTextView : ScrollView {
     /**
@@ -63,8 +63,8 @@ open class TTextView : ScrollView {
     fun interface OnSpanClickListener {
         /**
          * Called when a span is clicked. The spans that can be clicked are the clickable spans
-         * (unless [linksClickable] is turned off) and the replacement spans, such as inline
-         * images. A link under a replacement span is not clickable.
+         * (unless [linksClickable] is turned off), the replacement spans, such as inline images,
+         * and the text replacements. A link under either of the latter is not clickable.
          *
          * @param view The text view containing the span.
          * @param span The span that was clicked.
@@ -181,7 +181,7 @@ open class TTextView : ScrollView {
             else -> DrawStyle.FILL
         }
         strokeColor = values.getColor(R.styleable.TTextView_strokeColor, Color.BLACK)
-        strokeRadius = values.getDimension(R.styleable.TTextView_strokeRadius, 0.0f)
+        strokeRadius = values.getDimension(R.styleable.TTextView_strokeRadius, 0.5f)
         strokeCap = when (values.getInt(R.styleable.TTextView_strokeCap, 0)) {
             1 -> StrokeCap.ROUND
             2 -> StrokeCap.SQUARE
@@ -271,10 +271,10 @@ open class TTextView : ScrollView {
     }
 
     /**
-     * Returns whether the point, in the coordinates of this view, is on the view of a [ViewSpan].
+     * Returns whether the point, in the coordinates of this view, is on the view of a [ViewAttachment].
      */
-    internal fun isInsideViewSpan(x: Float, y: Float): Boolean {
-        return textContainer.isInsideViewSpan(x, y)
+    internal fun isInsideAttachmentView(x: Float, y: Float): Boolean {
+        return textContainer.isInsideAttachmentView(x, y)
     }
 
     /**
@@ -316,7 +316,7 @@ open class TTextView : ScrollView {
      * the reader is.
      *
      * When the lines are made again, because of a change of the width, of the size of the text, of
-     * the line spacing or of the size of a [ViewSpan], the text view keeps what is on the screen
+     * the line spacing or of the size of a [ViewAttachment], the text view keeps what is on the screen
      * where it is on its own. A new text, set with [text], [spanned] or [typesetter], starts at the
      * top.
      *
@@ -365,7 +365,8 @@ open class TTextView : ScrollView {
      * The rectangles are returned even if they are scrolled out of the view. An empty list is
      * returned when the span is not in the displayed text or the text is not laid out yet.
      *
-     * @param span A span of the text being displayed.
+     * @param span A span of the text being displayed, which is [spanned], or [Typesetter.toSpanned]
+     *        of the [typesetter] if that was set.
      * @return The rectangles that the span covers, in the order of the lines.
      */
     fun getSpanRects(span: Any): List<RectF> {
@@ -400,10 +401,10 @@ open class TTextView : ScrollView {
     }
 
     /**
-     * How far from the screen, in pixels, the view of a [ViewSpan] is already made and attached.
+     * How far from the screen, in pixels, the view of a [ViewAttachment] is already made and attached.
      * The default value is 0.
      *
-     * It sets how far above and below the screen, in pixels, the view of a [ViewSpan] is made,
+     * It sets how far above and below the screen, in pixels, the view of a [ViewAttachment] is made,
      * attached and laid out, rather than when its line reaches the screen. It is what makes a view
      * that needs some time to be ready (a `ComposeView` is composed once it is attached, and tells
      * its size after that) ready before the reader scrolls to it, so that it does not appear after
@@ -411,10 +412,10 @@ open class TTextView : ScrollView {
      * not kept (unless the span retains its view), so the distance decides how many views exist at
      * a time. The default value is 0, which is the screen only. Negative values are taken as 0.
      */
-    var viewSpanPrefetchDistance: Int
-        get() = textContainer.viewSpanPrefetchDistance
+    var viewAttachmentPrefetchDistance: Int
+        get() = textContainer.viewAttachmentPrefetchDistance
         set(value) {
-            textContainer.viewSpanPrefetchDistance = value
+            textContainer.viewAttachmentPrefetchDistance = value
         }
 
     /**
@@ -441,6 +442,10 @@ open class TTextView : ScrollView {
      *
      * A typesetter is preferred over spanned as it avoids an extra step of creating typesetter
      * from spanned.
+     *
+     * The spans of the displayed text are then those of [Typesetter.toSpanned]. A plain `URLSpan` or
+     * a color span there is not the object that the typesetter was made from, so take it from that
+     * text to find its place with [getSpanRects] or [getSpanBounds].
      *
      * @see text
      * @see spanned

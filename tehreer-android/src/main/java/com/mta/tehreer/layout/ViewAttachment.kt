@@ -14,15 +14,13 @@
  * limitations under the License.
  */
 
-package com.mta.tehreer.layout.style
+package com.mta.tehreer.layout
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
-import android.text.style.ReplacementSpan
 import android.util.Size
 import android.view.View
 import android.view.ViewGroup
@@ -32,22 +30,23 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 /**
- * A replacement span whose room in the text is filled by a real [View], which a [TTextView] keeps
+ * A [TextReplacement] whose room in the text is filled by a real [View], which a [TTextView] keeps
  * in place while the text scrolls. Any view can be used, a `ComposeView` included.
  *
- * The span goes on a single character, normally the object replacement character (U+FFFC). A
- * [BLOCK][Placement.BLOCK] span has a line of its own, wherever it is, and is usually put in a
- * paragraph of its own (`"￼\n"`); an [INLINE][Placement.INLINE] span sits in a line of text like a
- * very large letter.
+ * The attachment goes on a single character, normally the object replacement character (U+FFFC),
+ * with [Attribute.Replacement] or by putting it into a `Spanned` like a span. A
+ * [BLOCK][Placement.BLOCK] attachment has a line of its own, wherever it is, and is usually put in
+ * a paragraph of its own (`"￼\n"`); an [INLINE][Placement.INLINE] attachment sits in a line of
+ * text like a very large letter.
  *
- * The span only says what it needs: [createView] makes the view, and the size of the room comes
- * from [width], [height], [margins] and [baselineOffset]. The text view creates the view when its
- * line comes near the screen, lays it out over the room and, once the line is far away again,
+ * The attachment only says what it needs: [createView] makes the view, and the size of the room
+ * comes from [width], [height], [margins] and [baselineOffset]. The text view creates the view when
+ * its line comes near the screen, lays it out over the room and, once the line is far away again,
  * removes it (unless [retainWhenOffscreen]) so a page full of views stays cheap. "Near" is the
- * screen, or as far from it as [TTextView.setViewSpanPrefetchDistance] says, so that a view that
- * takes time to be ready (a `ComposeView` that has to be composed) is ready before it is seen. The view is a
- * child of the text view, so it gets its own touches, and a drag that starts on it still scrolls
- * the text unless the view consumes it.
+ * screen, or as far from it as [TTextView.setViewAttachmentPrefetchDistance] says, so that a view
+ * that takes time to be ready (a `ComposeView` that has to be composed) is ready before it is seen.
+ * The view is a child of the text view, so it gets its own touches, and a drag that starts on it
+ * still scrolls the text unless the view consumes it.
  *
  * The height can be fixed, or decided by the view. With the default [height] of [WRAP_CONTENT] the
  * text view makes the view, and asks [onMeasure] how tall it is for the width that the text has,
@@ -57,13 +56,13 @@ import kotlin.math.roundToInt
  *
  * The properties that describe the room are read on a background thread while the text is being
  * typeset, so they must not touch views, and they must not change while the text is displayed
- * (call [requestResize] after changing them). The span is not shared between two ranges of a text,
- * or between two texts shown at the same time.
+ * (call [requestResize] after changing them). The attachment is not shared between two ranges of a
+ * text, or between two texts shown at the same time.
  *
  * Java subclasses override the getters, for example `getHeight()`.
  */
-abstract class ViewSpan : ReplacementSpan() {
-    /** Where a [ViewSpan] goes in the text. */
+abstract class ViewAttachment : TextReplacement {
+    /** Where a [ViewAttachment] goes in the text. */
     enum class Placement {
         /**
          * The view has a line of its own and is as wide as the text, at whatever place the text
@@ -72,8 +71,8 @@ abstract class ViewSpan : ReplacementSpan() {
         BLOCK,
 
         /**
-         * The view sits in a line of text, at the width [ViewSpan.width], with its bottom edge
-         * [ViewSpan.baselineOffset] below the baseline. It makes the line taller if it is taller
+         * The view sits in a line of text, at the width [ViewAttachment.width], with its bottom edge
+         * [ViewAttachment.baselineOffset] below the baseline. It makes the line taller if it is taller
          * than the text.
          */
         INLINE
@@ -88,11 +87,19 @@ abstract class ViewSpan : ReplacementSpan() {
         get() = Placement.BLOCK
 
     /**
-     * The width of the room in pixels, for an [INLINE][Placement.INLINE] span. A [BLOCK][Placement.BLOCK]
-     * span is as wide as the text.
+     * The width of the room in pixels, for an [INLINE][Placement.INLINE] attachment. A
+     * [BLOCK][Placement.BLOCK] attachment is as wide as the text.
      */
-    open val width: Int
-        get() = 0
+    override val width: Float
+        get() = 0.0f
+
+    /** The room above the baseline while the width of the text is not known. */
+    final override val ascent: Float
+        get() = computeRoom(0.0f).ascent
+
+    /** The room below the baseline while the width of the text is not known. */
+    final override val descent: Float
+        get() = computeRoom(0.0f).descent
 
     /**
      * The height of the room, and of the view, in pixels; or [WRAP_CONTENT], which is the default,
@@ -129,7 +136,7 @@ abstract class ViewSpan : ReplacementSpan() {
      * a room that is not its own, at the price of a blank for as long as the frame takes; and a
      * view that is not on the screen is never hidden, as nobody would see the difference.
      *
-     * A span whose view is likely to be on the screen when it resizes, and that would rather
+     * An attachment whose view is likely to be on the screen when it resizes, and that would rather
      * be seen at its old size for a moment than not at all (a footer that gets a list of
      * related stories), returns `false`: the view stays where it is, is clipped to the old room
      * if it has grown, and gets the new one as soon as the frame is in place.
@@ -142,7 +149,7 @@ abstract class ViewSpan : ReplacementSpan() {
 
     /**
      * Tells how big the [view] wants to be when the text is [layoutWidth] pixels wide. It is called
-     * on the main thread whenever the text is laid out again, for a span whose [height] is
+     * on the main thread whenever the text is laid out again, for an attachment whose [height] is
      * [WRAP_CONTENT], before the lines are made; whatever height is returned is the height of the
      * room. The width is not used yet: a [BLOCK][Placement.BLOCK] view is always as wide as the
      * text, and an [INLINE][Placement.INLINE] view as wide as [width].
@@ -152,7 +159,7 @@ abstract class ViewSpan : ReplacementSpan() {
      * The view has no parent yet, and may never be shown.
      */
     open fun onMeasure(layoutWidth: Int, view: View): Size {
-        val viewWidth = if (isBlock) layoutWidth else width.coerceAtLeast(0)
+        val viewWidth = if (isBlock) layoutWidth else width.coerceAtLeast(0.0f).roundToInt()
 
         view.measure(
             View.MeasureSpec.makeMeasureSpec(viewWidth, View.MeasureSpec.EXACTLY),
@@ -175,43 +182,16 @@ abstract class ViewSpan : ReplacementSpan() {
                 isResizePending.set(false)
 
                 for (host in liveHosts()) {
-                    host.onSpanResizeRequested(this)
+                    host.onAttachmentResizeRequested(this)
                 }
             }
         }
     }
 
-    /**
-     * Reports the room of this span to the typesetter. The metrics contract of Tehreer differs
-     * from the one of Android's `TextView`: the ascent that is given back is the room above the
-     * baseline, as a positive number, not the negative distance to the top of the text. Here it
-     * is done from the properties above, so a subclass does not have to.
-     *
-     * This is only the first, provisional answer, which is what the line breaking sees: a block
-     * is no wider than a point, and is put on a line of its own by the line breaking. The room
-     * that the lines have is worked out again for every frame, see [computeRoom].
-     */
-    final override fun getSize(
-        paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?
-    ): Int {
-        val room = computeRoom(0.0f)
-
-        fm?.let {
-            it.ascent = room.ascent
-            it.descent = room.descent
-            it.leading = 0
-        }
-
-        return room.extent
-    }
-
     /** Nothing is drawn: the room is filled by the view. */
-    override fun draw(
-        canvas: Canvas, text: CharSequence, start: Int, end: Int,
-        x: Float, top: Int, y: Int, bottom: Int, paint: Paint
-    ) { }
+    override fun draw(canvas: Canvas) { }
 
-    internal class Room(val ascent: Int, val descent: Int, val extent: Int)
+    internal class Room(val ascent: Float, val descent: Float, val extent: Float)
 
     internal val isBlock: Boolean
         get() = placement == Placement.BLOCK
@@ -226,8 +206,11 @@ abstract class ViewSpan : ReplacementSpan() {
 
     /**
      * The room of the line box, in the numbers of a text run, when the frame is [layoutWidth] wide.
-     * It is called every time a line with this span is made, so the frame has the width of the
+     * It is called every time a line with this attachment is made, so the frame has the width of the
      * text and the height that the view was measured to, and needs no typesetting again.
+     *
+     * The first, provisional answer, for a width of zero, is what the line breaking sees: a block
+     * is no wider than a point, and is put on a line of its own by the line breaking.
      */
     internal fun computeRoom(layoutWidth: Float): Room {
         val fixed = height
@@ -237,16 +220,21 @@ abstract class ViewSpan : ReplacementSpan() {
             val margins = margins
             val extent = if (layoutWidth.isFinite()) layoutWidth.roundToInt() else 0
 
-            return Room(margins.top.coerceAtLeast(0) + height, margins.bottom.coerceAtLeast(0), extent)
+            return Room(
+                (margins.top.coerceAtLeast(0) + height).toFloat(),
+                margins.bottom.coerceAtLeast(0).toFloat(),
+                extent.toFloat()
+            )
         }
 
         val offset = baselineOffset.coerceIn(0, height)
-        return Room(height - offset, offset, width.coerceAtLeast(0))
+
+        return Room((height - offset).toFloat(), offset.toFloat(), width.coerceAtLeast(0.0f))
     }
 
     private val hosts = mutableListOf<WeakReference<TextContainer>>()
 
-    /** Remembers the container that shows this span, to tell it about [requestResize]. */
+    /** Remembers the container that shows this attachment, to tell it about [requestResize]. */
     internal fun attachTo(host: TextContainer) {
         synchronized(hosts) {
             hosts.removeAll { it.get() == null }
@@ -264,7 +252,7 @@ abstract class ViewSpan : ReplacementSpan() {
     private val isResizePending = AtomicBoolean(false)
 
     companion object {
-        /** The height of a span that is decided by the view, see [onMeasure]. */
+        /** The height of an attachment that is decided by the view, see [onMeasure]. */
         const val WRAP_CONTENT = ViewGroup.LayoutParams.WRAP_CONTENT
 
         private val mainHandler = Handler(Looper.getMainLooper())

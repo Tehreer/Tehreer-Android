@@ -21,11 +21,13 @@ import androidx.annotation.Size
  * A `TypeFamily` object represents a collection of typefaces that relate to each other.
  *
  * @property familyName The name of this family.
+ * @property familyId The ID that the typefaces of this family were registered with, or zero if they
+ *           are grouped by the name of their family.
  * @property typefaces The list of typefaces belonging to this family.
  */
 class TypeFamily internal constructor(
     val familyName: String,
-    internal val familyId: Int,
+    val familyId: Int,
     @Size(min = 1) val typefaces: List<Typeface>
 ) {
     init {
@@ -33,8 +35,8 @@ class TypeFamily internal constructor(
     }
 
     /**
-     * Returns a typeface best matching the specified style, as Tehreer Core picks it by the CSS
-     * font matching algorithm.
+     * Returns a typeface best matching the specified style, as picked by the CSS font matching
+     * algorithm.
      *
      * @param typeWidth The typographic width of desired typeface.
      * @param typeWeight The typographic weight of desired typeface.

@@ -17,65 +17,89 @@
 package com.mta.tehreer.layout
 
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Paint.FontMetricsInt
-import android.text.style.ReplacementSpan
 import androidx.annotation.Keep
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.internal.JniBridge
 
 /**
- * Holds a replacement span for Core, which asks it for the room of the span whenever a line is
- * made. The metrics of the typeface are what the span starts from, as it can change them.
+ * Holds a text replacement and the replacement of Core that stands for it, which asks for the room
+ * whenever a line is made.
+ *
+ * There is one holder for a replacement and a way of placing it, so that typesetters with the same
+ * replacement are equal. Typesetters, lines and frames keep the holders that they use alive.
+ *
+ * @property isBlock Whether the replacement has a line of its own.
  */
 @Keep
-internal class ReplacementHolder(
-    val span: ReplacementSpan,
-    private val text: CharSequence,
-    private val start: Int,
-    private val end: Int,
-    private val typefaceAscent: Float,
-    private val typefaceDescent: Float,
-    private val typefaceLeading: Float
-) {
-    /** Whether the span has a line of its own. */
+internal class ReplacementHolder private constructor(
+    val replacement: TextReplacement,
     val isBlock: Boolean
-        get() = (span as? ViewSpan)?.isBlock == true
+) {
+    private class Finalizable(private val handle: Long) {
+        @Suppress("unused")
+        protected fun finalize() {
+            nRelease(handle)
+        }
+    }
 
-    private fun makeMetrics(): FontMetricsInt {
-        val metrics = FontMetricsInt()
-        metrics.ascent = -(typefaceAscent + 0.5f).toInt()
-        metrics.descent = (typefaceDescent + 0.5f).toInt()
-        metrics.leading = (typefaceLeading + 0.5f).toInt()
+    /** The handle of the replacement of Core, which this holds a reference to. */
+    val handle: Long = nCreate(this, isBlock)
 
-        return metrics
+    private val finalizable: Finalizable
+
+    init {
+        check(handle != 0L) { "Could not create the replacement" }
+        finalizable = Finalizable(handle)
     }
 
     /** Fills the ascent, the descent and the extent of the room, for a frame of the given width. */
     @Keep
     fun computeRoom(layoutWidth: Float, room: FloatArray) {
-        if (span is ViewSpan) {
-            val viewRoom = span.computeRoom(layoutWidth)
-            room[0] = viewRoom.ascent.toFloat()
-            room[1] = viewRoom.descent.toFloat()
-            room[2] = viewRoom.extent.toFloat()
-        } else {
-            val metrics = makeMetrics()
-            val extent = span.getSize(Paint(), text, start, end, metrics)
-
-            room[0] = (-metrics.ascent).toFloat()
-            room[1] = metrics.descent.toFloat()
-            room[2] = extent.toFloat()
+        when (replacement) {
+            is ViewAttachment -> {
+                val viewRoom = replacement.computeRoom(layoutWidth)
+                room[0] = viewRoom.ascent
+                room[1] = viewRoom.descent
+                room[2] = viewRoom.extent
+            }
+            // The span is asked once for all of the room.
+            is SpanReplacement -> replacement.computeRoom(room)
+            else -> {
+                room[0] = replacement.ascent
+                room[1] = replacement.descent
+                room[2] = replacement.width
+            }
         }
     }
 
-    /** Draws the span at the origin of its run, with the baseline at zero. */
+    /** Draws the replacement at the origin of its run, with the baseline at zero. */
     fun draw(canvas: Canvas, ascent: Float, descent: Float) {
-        span.draw(
-            canvas, text, start, end,
-            0.0f, -(ascent + 0.5f).toInt(),
-            0, (descent + 0.5f).toInt(),
-            Paint()
-        )
+        if (replacement is SpanReplacement) {
+            replacement.draw(canvas, ascent, descent)
+        } else {
+            replacement.draw(canvas)
+        }
+    }
+
+    companion object {
+        private val interner = WeakInterner<ReplacementHolder>()
+
+        init {
+            JniBridge.loadLibrary()
+        }
+
+        /** Returns the holder of a replacement. */
+        fun of(replacement: TextReplacement): ReplacementHolder {
+            val isBlock = (replacement as? ViewAttachment)?.isBlock == true
+
+            return interner.intern(
+                replacement, { it.replacement === replacement && it.isBlock == isBlock }
+            ) {
+                ReplacementHolder(replacement, isBlock)
+            }
+        }
+
+        @JvmStatic external fun nCreate(holder: Any, isBlock: Boolean): Long
+        @JvmStatic external fun nRelease(handle: Long)
     }
 }
 

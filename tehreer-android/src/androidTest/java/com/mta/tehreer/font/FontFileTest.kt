@@ -36,7 +36,7 @@ import java.util.Arrays
 
 class FontFileTest {
     @Test
-    fun testWithSudoFont() {
+    fun withSudoFont() {
         val sudo = FontFileStore.sudo
         val typefaces: List<Typeface> = sudo.typefaces
 
@@ -164,7 +164,7 @@ class FontFileTest {
     }
 
     @Test
-    fun testWithRocherColorFont() {
+    fun withRocherColorFont() {
         val rocherColor = FontFileStore.rocherColor
         val typefaces: List<Typeface> = rocherColor.typefaces
 

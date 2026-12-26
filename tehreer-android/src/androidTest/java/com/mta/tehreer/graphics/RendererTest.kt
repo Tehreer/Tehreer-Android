@@ -34,6 +34,7 @@ import com.mta.tehreer.collections.FloatList
 import com.mta.tehreer.collections.IntList
 import com.mta.tehreer.collections.PointList
 import com.mta.tehreer.sfnt.WritingDirection
+import com.mta.tehreer.util.FontFileStore
 import com.mta.tehreer.util.TypefaceStore
 
 import org.junit.Before
@@ -52,13 +53,13 @@ class RendererTest {
     }
 
     @Test
-    fun testInitialValues() {
+    fun initialValues() {
         assertEquals(subject.foregroundColor, Color.BLACK)
         assertEquals(subject.drawStyle, DrawStyle.FILL)
         assertEquals(subject.writingDirection, WritingDirection.LEFT_TO_RIGHT)
         assertNull(subject.typeface)
         assertEquals(subject.typeSize, 16.0f, 0.0f)
-        assertEquals(subject.skewX, 0.0f, 0.0f)
+        assertEquals(subject.obliqueness, 0.0f, 0.0f)
         assertEquals(subject.scaleX, 1.0f, 0.0f)
         assertEquals(subject.scaleY, 1.0f, 0.0f)
         assertEquals(subject.strokeColor, Color.BLACK)
@@ -75,7 +76,7 @@ class RendererTest {
     }
 
     @Test
-    fun testFillColorProperty() {
+    fun fillColorProperty() {
         // Given
         val foregroundColor = Color.RED
 
@@ -87,7 +88,7 @@ class RendererTest {
     }
 
     @Test
-    fun testDrawStyleProperty() {
+    fun drawStyleProperty() {
         // Given
         val drawStyle = DrawStyle.FILL_STROKE
 
@@ -99,7 +100,7 @@ class RendererTest {
     }
 
     @Test
-    fun testWritingDirectionProperty() {
+    fun writingDirectionProperty() {
         // Given
         val writingDirection = WritingDirection.RIGHT_TO_LEFT
 
@@ -111,7 +112,7 @@ class RendererTest {
     }
 
     @Test
-    fun testTypefaceProperty() {
+    fun typefaceProperty() {
         // When
         subject.typeface = typeface
 
@@ -120,7 +121,7 @@ class RendererTest {
     }
 
     @Test
-    fun testTypeSizeProperty() {
+    fun typeSizeProperty() {
         // When
         subject.typeSize = typeSize
 
@@ -129,19 +130,19 @@ class RendererTest {
     }
 
     @Test
-    fun testSlantAngleProperty() {
+    fun slantAngleProperty() {
         // Given
-        val skewX: Float = 1.0f
+        val obliqueness: Float = 1.0f
 
         // When
-        subject.skewX = skewX
+        subject.obliqueness = obliqueness
 
         // Then
-        assertEquals(subject.skewX, skewX, 0.0f)
+        assertEquals(subject.obliqueness, obliqueness, 0.0f)
     }
 
     @Test
-    fun testScaleXProperty() {
+    fun scaleXProperty() {
         // Given
         val scaleX: Float = 2.5f
 
@@ -153,7 +154,7 @@ class RendererTest {
     }
 
     @Test
-    fun testScaleYProperty() {
+    fun scaleYProperty() {
         // Given
         val scaleY: Float = 2.5f
 
@@ -165,7 +166,7 @@ class RendererTest {
     }
 
     @Test
-    fun testStrokeColorProperty() {
+    fun strokeColorProperty() {
         // Given
         val strokeColor = Color.BLUE
 
@@ -177,7 +178,7 @@ class RendererTest {
     }
 
     @Test
-    fun testStrokeRadiusProperty() {
+    fun strokeRadiusProperty() {
         // Given
         val strokeRadius: Float = 2.5f
 
@@ -189,7 +190,7 @@ class RendererTest {
     }
 
     @Test
-    fun testStrokeCapProperty() {
+    fun strokeCapProperty() {
         // Given
         val strokeCap = StrokeCap.SQUARE
 
@@ -201,7 +202,7 @@ class RendererTest {
     }
 
     @Test
-    fun testStrokeJoinProperty() {
+    fun strokeJoinProperty() {
         // Given
         val strokeJoin = StrokeJoin.MITER
 
@@ -213,7 +214,7 @@ class RendererTest {
     }
 
     @Test
-    fun testStrokeMiterProperty() {
+    fun strokeMiterProperty() {
         // Given
         val strokeMiter: Float = 2.5f
 
@@ -225,7 +226,7 @@ class RendererTest {
     }
 
     @Test
-    fun testShadowRadiusProperty() {
+    fun shadowRadiusProperty() {
         // Given
         val shadowRadius: Float = 2.5f
 
@@ -237,7 +238,7 @@ class RendererTest {
     }
 
     @Test
-    fun testShadowDxProperty() {
+    fun shadowDxProperty() {
         // Given
         val shadowDx: Float = 2.5f
 
@@ -249,7 +250,7 @@ class RendererTest {
     }
 
     @Test
-    fun testShadowDyProperty() {
+    fun shadowDyProperty() {
         // Given
         val shadowDy: Float = 2.5f
 
@@ -261,7 +262,7 @@ class RendererTest {
     }
 
     @Test
-    fun testShadowColorProperty() {
+    fun shadowColorProperty() {
         // Given
         val shadowColor = Color.GRAY
 
@@ -273,7 +274,7 @@ class RendererTest {
     }
 
     @Test
-    fun testComputeInkBoxForSingleGlyph() {
+    fun computeInkBoxForSingleGlyph() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -288,7 +289,7 @@ class RendererTest {
     }
 
     @Test
-    fun testComputeInkBoxForMultipleGlyphs() {
+    fun computeInkBoxForMultipleGlyphs() {
         // Given
         val glyphIds = IntList.of(51, 85, 120, 77, 120)
         val glyphOffsets = PointList.of(*FloatArray(10))
@@ -334,7 +335,7 @@ class RendererTest {
     }
 
     @Test
-    fun testDrawGlyphsFillsPixels() {
+    fun drawGlyphsFillsPixels() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -358,7 +359,7 @@ class RendererTest {
     }
 
     @Test
-    fun testDrawGlyphsInRightToLeftMode() {
+    fun drawGlyphsInRightToLeftMode() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -375,7 +376,7 @@ class RendererTest {
     }
 
     @Test
-    fun testDrawGlyphsInStrokeStyle() {
+    fun drawGlyphsInStrokeStyle() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -394,7 +395,7 @@ class RendererTest {
     }
 
     @Test
-    fun testDrawGlyphsOfTinySizeDrawsNothing() {
+    fun drawGlyphsOfTinySizeDrawsNothing() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -408,7 +409,7 @@ class RendererTest {
     }
 
     @Test
-    fun testGetGlyphPath() {
+    fun getGlyphPath() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -426,7 +427,7 @@ class RendererTest {
     }
 
     @Test
-    fun testGenerateCumulativePath() {
+    fun generateCumulativePath() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -448,7 +449,7 @@ class RendererTest {
     }
 
     @Test
-    fun testRenderScaleProperty() {
+    fun renderScaleProperty() {
         // When
         subject.renderScale = 2.0f
 
@@ -457,12 +458,12 @@ class RendererTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testRenderScaleMustBePositive() {
+    fun renderScaleMustBePositive() {
         subject.renderScale = 0.0f
     }
 
     @Test
-    fun testGlyphCacheProperty() {
+    fun glyphCacheProperty() {
         // Given
         val cache = GlyphCache(1024L * 1024L)
 
@@ -474,7 +475,7 @@ class RendererTest {
     }
 
     @Test
-    fun testGlyphCacheKeepsGlyphsOfRenderer() {
+    fun glyphCacheKeepsGlyphsOfRenderer() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         val cache = GlyphCache(1024L * 1024L)
@@ -491,7 +492,7 @@ class RendererTest {
     }
 
     @Test
-    fun testRenderScaleChangesImageSize() {
+    fun renderScaleChangesImageSize() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -508,7 +509,7 @@ class RendererTest {
     }
 
     @Test
-    fun testGetGlyphImage() {
+    fun getGlyphImage() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -524,7 +525,7 @@ class RendererTest {
     }
 
     @Test
-    fun testGetGlyphImageOfSpaceIsNull() {
+    fun getGlyphImageOfSpaceIsNull() {
         // Given
         subject.typeface = typeface
         subject.typeSize = typeSize
@@ -535,12 +536,12 @@ class RendererTest {
     }
 
     @Test
-    fun testGetGlyphImageWithoutTypefaceIsNull() {
+    fun getGlyphImageWithoutTypefaceIsNull() {
         assertNull(subject.getGlyphImage(10))
     }
 
     @Test
-    fun testGetStrokeImageIsLargerThanOutlineForThickStroke() {
+    fun getStrokeImageIsLargerThanOutlineForThickStroke() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -557,7 +558,7 @@ class RendererTest {
     }
 
     @Test
-    fun testStrokeRadiusChangesStrokeImage() {
+    fun strokeRadiusChangesStrokeImage() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -575,7 +576,7 @@ class RendererTest {
     }
 
     @Test
-    fun testForegroundColorDrawsGlyphs() {
+    fun foregroundColorDrawsGlyphs() {
         // Given
         val glyphId = typeface.getGlyphId('ت'.code)
         subject.typeface = typeface
@@ -599,24 +600,29 @@ class RendererTest {
     }
 
     @Test
-    fun testSkewXProperty() {
+    fun obliquenessLeansRightWhenPositive() {
         // Given
-        val glyphId = typeface.getGlyphId('ت'.code)
-        subject.typeface = typeface
+        val stem = FontFileStore.sudo.typefaces[0]
+        val glyphId = stem.getGlyphId('l'.code)
+        subject.typeface = stem
         subject.typeSize = typeSize
 
         // When
-        val upright = subject.getGlyphImage(glyphId)!!
-        subject.skewX = 0.5f
-        val skewed = subject.getGlyphImage(glyphId)!!
+        val upright = subject.computeInkBox(glyphId)
+        subject.obliqueness = 0.5f
+        val rightward = subject.computeInkBox(glyphId)
+        subject.obliqueness = -0.5f
+        val leftward = subject.computeInkBox(glyphId)
 
-        // Then
-        assertEquals(0.5f, subject.skewX, 0.0f)
-        assertTrue(skewed.width > upright.width)
+        // Then, the part above the baseline moves to the side of the slant
+        assertTrue(rightward.right > upright.right + 1.0f)
+        assertTrue(rightward.left >= upright.left - 1.0f)
+        assertTrue(leftward.left < upright.left - 1.0f)
+        assertTrue(leftward.right <= upright.right + 1.0f)
     }
 
     @Test
-    fun testGlyphPathIsEmptyForSpace() {
+    fun glyphPathIsEmptyForSpace() {
         // Given
         subject.typeface = typeface
         subject.typeSize = typeSize

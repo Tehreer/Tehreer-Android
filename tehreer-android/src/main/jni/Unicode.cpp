@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2021 Muhammad Tayyab Akram
+ * Copyright (C) 2018-2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -61,12 +61,12 @@ static jint getCodePointMirror(JNIEnv *env, jobject obj, jint codePoint)
     return static_cast<jint>(mirror);
 }
 
-static jint getScriptOpenTypeTag(JNIEnv *env, jobject obj, jint script)
+static jint getScriptUnicodeTag(JNIEnv *env, jobject obj, jint script)
 {
     auto numValue = static_cast<SBScript>(script);
-    SBUInt32 openTypeTag = SBScriptGetOpenTypeTag(numValue);
+    SBUInt32 unicodeTag = SBScriptGetUnicodeTag(numValue);
 
-    return static_cast<jint>(openTypeTag);
+    return static_cast<jint>(unicodeTag);
 }
 
 static JNINativeMethod JNI_METHODS[] = {
@@ -74,7 +74,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "getCodePointGeneralCategory", "(I)I", (void *)getCodePointGeneralCategory },
     { "getCodePointScript", "(I)I", (void *)getCodePointScript },
     { "getCodePointMirror", "(I)I", (void *)getCodePointMirror },
-    { "getScriptOpenTypeTag", "(I)I", (void *)getScriptOpenTypeTag },
+    { "getScriptUnicodeTag", "(I)I", (void *)getScriptUnicodeTag },
 };
 
 jint register_com_mta_tehreer_unicode_Unicode(JNIEnv *env)

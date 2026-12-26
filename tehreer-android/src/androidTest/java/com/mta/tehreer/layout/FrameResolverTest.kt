@@ -70,7 +70,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testLinesCoverTheRange() {
+    fun linesCoverTheRange() {
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val lines: List<ComposedLine> = frame.lines
 
@@ -94,7 +94,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testLeadingMargins() {
+    fun leadingMargins() {
         val spanned = styled(TEXT)
         spanned.setSpan(LeadingMarginSpan.Standard(30, 12), 0, TEXT.length,
                         Spanned.SPAN_INCLUSIVE_INCLUSIVE)
@@ -109,7 +109,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testAlignmentSpanWinsOverTheResolver() {
+    fun alignmentSpanWinsOverTheResolver() {
         val plain = styled(TEXT)
         val centered = styled(TEXT)
         centered.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), 0, TEXT.length,
@@ -127,7 +127,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testMaxLinesAndTruncation() {
+    fun maxLinesAndTruncation() {
         val resolver = resolver(200.0f, 1000.0f)
         resolver.maxLines = 2
 
@@ -145,7 +145,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testMaxLinesRequiresAtLeastOneLine() {
+    fun maxLinesRequiresAtLeastOneLine() {
         val resolver = FrameResolver()
 
         resolver.maxLines = 1
@@ -160,7 +160,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testFittingChangesTheSizeOfTheFrame() {
+    fun fittingChangesTheSizeOfTheFrame() {
         val resolver = resolver(400.0f, 1000.0f)
         resolver.fitsHorizontally = true
         resolver.fitsVertically = true
@@ -173,7 +173,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testLineLookups() {
+    fun lineLookups() {
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val lines: List<ComposedLine> = frame.lines
 
@@ -191,7 +191,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testClusterStartAtPosition() {
+    fun clusterStartAtPosition() {
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val line = frame.lines.get(1)
         val y = line.originY + (line.descent - line.ascent) / 2.0f
@@ -203,7 +203,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testSelectionPath() {
+    fun selectionPath() {
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val lines: List<ComposedLine> = frame.lines
 
@@ -223,7 +223,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testSubrangeFrame() {
+    fun subrangeFrame() {
         val spanned = styled(TEXT)
         val resolver = resolver(200.0f, 1000.0f)
         resolver.typesetter = Typesetter(spanned)
@@ -236,7 +236,7 @@ class FrameResolverTest {
     }
 
     @Test
-    fun testPropertiesAreReadFromCore() {
+    fun propertiesAreReadFromCore() {
         val resolver = FrameResolver()
 
         assertFalse(resolver.fitsHorizontally)

@@ -38,7 +38,7 @@ import com.mta.tehreer.internal.util.FloatCollector
  */
 class ComposedFrame internal constructor(
     internal val nativeFrame: Long,
-    private val source: Spanned,
+    source: Lazy<Spanned>,
     typefaces: Map<Long, Typeface>,
     holders: Map<Long, ReplacementHolder>
 ) {
@@ -50,6 +50,9 @@ class ComposedFrame internal constructor(
     }
 
     private val finalizable = Finalizable(nativeFrame)
+
+    /** The text with its spans, of which the frame paints the margins and the line backgrounds. */
+    private val source by source
 
     private val replacementDrawer = ReplacementDrawer(holders)
 

@@ -14,12 +14,29 @@
  * limitations under the License.
  */
 
-package com.mta.tehreer.layout.style
+#include <jni.h>
 
-import com.mta.tehreer.sfnt.OpenTypeFeature
+#include "ScopedEnv.h"
 
-/**
- * Applies the settings of OpenType features to the text it is applied to, on top of the defaults of
- * the font and of the script. The text is shaped with them.
- */
-class OpenTypeFeaturesSpan(val features: Set<OpenTypeFeature>)
+static JavaVM *javaVM = nullptr;
+
+void ScopedEnv::prepare(JNIEnv *env)
+{
+    env->GetJavaVM(&javaVM);
+}
+
+ScopedEnv::ScopedEnv() : m_env(nullptr), m_isAttached(false)
+{
+    if (javaVM->GetEnv(reinterpret_cast<void **>(&m_env), JNI_VERSION_1_6) == JNI_EDETACHED) {
+        if (javaVM->AttachCurrentThread(&m_env, nullptr) == JNI_OK) {
+            m_isAttached = true;
+        }
+    }
+}
+
+ScopedEnv::~ScopedEnv()
+{
+    if (m_isAttached) {
+        javaVM->DetachCurrentThread();
+    }
+}

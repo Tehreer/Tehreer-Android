@@ -22,7 +22,8 @@ import android.text.style.ClickableSpan
 import android.text.style.ReplacementSpan
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.TextReplacement
+import com.mta.tehreer.layout.ViewAttachment
 import kotlin.math.abs
 
 /**
@@ -164,16 +165,18 @@ internal class SpanTouchHandler(private val view: TTextView) {
 
         // The room of a view is the view's business, so the text under it, and the margins around
         // it, are inert.
-        if (view.isInsideViewSpan(x, y)) {
+        if (view.isInsideAttachmentView(x, y)) {
             return null
         }
 
-        val replacementSpans = source.getSpans(offset, offset, ReplacementSpan::class.java)
-        if (replacementSpans.any { it is ViewSpan }) {
+        if (source.getSpans(offset, offset, ViewAttachment::class.java).isNotEmpty()) {
             return null
         }
-        if (replacementSpans.isNotEmpty()) {
-            return replacementSpans[0]
+
+        val replacement = source.getSpans(offset, offset, ReplacementSpan::class.java).firstOrNull()
+            ?: source.getSpans(offset, offset, TextReplacement::class.java).firstOrNull()
+        if (replacement != null) {
+            return replacement
         }
 
         if (!view.linksClickable) {

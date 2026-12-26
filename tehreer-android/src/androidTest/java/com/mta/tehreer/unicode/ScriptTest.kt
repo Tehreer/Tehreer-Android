@@ -24,7 +24,7 @@ import org.junit.Test
 
 class ScriptTest {
     @Test
-    fun testValues() {
+    fun valuesAreThoseOfUnicode() {
         assertEquals(Script.INHERITED, 0x01)
         assertEquals(Script.COMMON, 0x02)
         assertEquals(Script.UNKNOWN, 0x03)
@@ -190,10 +190,11 @@ class ScriptTest {
     }
 
     @Test
-    fun testGetOpenTypeTag() {
-        assertEquals(Script.getOpenTypeTag(Script.COMMON), SfntTag.make("DFLT"))
-        assertEquals(Script.getOpenTypeTag(Script.ARABIC), SfntTag.make("arab"))
-        assertEquals(Script.getOpenTypeTag(Script.LATIN), SfntTag.make("latn"))
+    fun getUnicodeTag() {
+        // Then
+        assertEquals(SfntTag.make("Zyyy"), Script.getUnicodeTag(Script.COMMON))
+        assertEquals(SfntTag.make("Arab"), Script.getUnicodeTag(Script.ARABIC))
+        assertEquals(SfntTag.make("Latn"), Script.getUnicodeTag(Script.LATIN))
     }
 }
 

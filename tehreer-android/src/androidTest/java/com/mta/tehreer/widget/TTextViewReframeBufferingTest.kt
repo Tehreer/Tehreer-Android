@@ -18,7 +18,7 @@ package com.mta.tehreer.widget
 
 import android.text.SpannableStringBuilder
 import android.view.View
-import com.mta.tehreer.layout.style.ViewSpan
+import com.mta.tehreer.layout.ViewAttachment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -226,13 +226,13 @@ class TTextViewReframeBufferingTest {
      * The scenario the brief describes: a view's line moves (here, because the text around it is
      * reframed to a new size - the same kind of reframe a footer/hero-image view sits through on
      * a theme or text-size change) must not show the view at a new position before the text
-     * around it catches up. A plain [ViewSpan.requestResize] is not used to trigger this: it only
+     * around it catches up. A plain [ViewAttachment.requestResize] is not used to trigger this: it only
      * reframes (no retypesetting), so on this codebase/device it resolves fast enough that the
      * pending window is too short to reliably poll into - unlike a text-size change, which
      * retypesets the whole document and so reliably takes long enough to observe mid-flight.
      */
     @Test
-    fun aViewSpanStaysAtItsOldRectDuringAPendingReframe() {
+    fun aViewAttachmentStaysAtItsOldRectDuringAPendingReframe() {
         val span = FlexibleSpan(ratio = 0.2f, hides = false)
         var start = 0
 

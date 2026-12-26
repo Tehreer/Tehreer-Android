@@ -28,23 +28,23 @@ import org.junit.runner.RunWith
 import org.mockito.junit.MockitoJUnitRunner
 
 @RunWith(MockitoJUnitRunner::class)
-class OpenTypeFeatureTest : HashableTestSuite<OpenTypeFeature>(OpenTypeFeature::class.java) {
+class FontFeatureTest : HashableTestSuite<FontFeature>(FontFeature::class.java) {
     private var tag: Int = SfntTag.make("aalt")
     private var value: Int = 2
 
-    protected override fun buildIdentical(openTypeFeature: OpenTypeFeature): OpenTypeFeature {
-        return OpenTypeFeature.of(openTypeFeature.tag(), openTypeFeature.value())
+    protected override fun buildIdentical(fontFeature: FontFeature): FontFeature {
+        return FontFeature.of(fontFeature.tag(), fontFeature.value())
     }
 
     @Before
     fun setUp() {
-        subject = OpenTypeFeature.of(tag, value)
+        subject = FontFeature.of(tag, value)
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         val description = DescriptionBuilder
-                .of(OpenTypeFeature::class.java)
+                .of(FontFeature::class.java)
                 .put("tag", SfntTag.toString(tag))
                 .put("value", value)
                 .build()

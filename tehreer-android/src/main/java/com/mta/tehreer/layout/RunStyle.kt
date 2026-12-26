@@ -42,14 +42,45 @@ import com.mta.tehreer.layout.style.TypefaceSpan
  * this class knows what the spans of Android mean. Core takes the result as attributes.
  */
 internal class RunStyle private constructor(
-    var typeface: Typeface?,
+    initialTypeface: Typeface?,
     private var typeWeight: TypeWeight,
     private var typeSlope: TypeSlope,
-    var typeSize: Float,
-    var scaleX: Float
+    initialTypeSize: Float,
+    initialScaleX: Float
 ) {
-    var baselineShift = 0.0f
+    // What no span sets is left to the default attributes, which Core applies.
+    var hasTypeface = false
         private set
+    var hasTypeSize = false
+        private set
+    var hasScaleX = false
+        private set
+    var hasBaselineShift = false
+        private set
+
+    var typeface: Typeface? = initialTypeface
+        private set(value) {
+            field = value
+            hasTypeface = true
+        }
+
+    var typeSize: Float = initialTypeSize
+        private set(value) {
+            field = value
+            hasTypeSize = true
+        }
+
+    var scaleX: Float = initialScaleX
+        private set(value) {
+            field = value
+            hasScaleX = true
+        }
+
+    var baselineShift = 0.0f
+        private set(value) {
+            field = value
+            hasBaselineShift = true
+        }
 
     var replacement: ReplacementSpan? = null
         private set
@@ -87,13 +118,18 @@ internal class RunStyle private constructor(
                     updateTypeface()
                 }
                 is TextAppearanceSpan -> {
-                    typeSize = span.textSize.toFloat()
-                    resolveStyle(span.textStyle)
+                    // What the appearance does not say is left as it is, as Android does.
+                    if (span.textSize > 0) {
+                        typeSize = span.textSize.toFloat()
+                    }
+                    if (span.textStyle != NORMAL) {
+                        resolveStyle(span.textStyle)
+                    }
 
                     val familyName = span.family
                     if (familyName != null) {
                         resolveTypeface(familyName, TypeWidth.NORMAL)
-                    } else {
+                    } else if (span.textStyle != NORMAL) {
                         updateTypeface()
                     }
                 }
@@ -145,20 +181,28 @@ internal class RunStyle private constructor(
     }
 
     companion object {
-        /** Makes the style of a range that has the given typeface, type size and horizontal scale. */
-        fun of(typeface: Typeface?, typeSize: Float, scaleX: Float): RunStyle {
+        /** The type size of Core for text that has none. */
+        private const val DEFAULT_TYPE_SIZE = 16.0f
+
+        /** Makes the initial style, which the default attributes give to all of the text. */
+        fun initial(defaultAttributes: List<Attribute>): RunStyle {
+            var typeface: Typeface? = null
+            var typeSize = DEFAULT_TYPE_SIZE
+            var scaleX = 1.0f
+
+            for (attribute in defaultAttributes) {
+                when (attribute) {
+                    is Attribute.Typeface -> typeface = attribute.typeface
+                    is Attribute.TypeSize -> typeSize = attribute.size
+                    is Attribute.ScaleX -> scaleX = attribute.scale
+                    else -> Unit
+                }
+            }
+
             return RunStyle(
                 typeface, typeface?.weight ?: TypeWeight.REGULAR, typeface?.slope ?: TypeSlope.PLAIN,
                 typeSize, scaleX
             )
-        }
-
-        /** Makes the initial style, which the default spans give to all of the text. */
-        fun initial(defaultSpans: List<Any>): RunStyle {
-            val style = RunStyle(null, TypeWeight.REGULAR, TypeSlope.PLAIN, 16.0f, 1.0f)
-            style.apply(defaultSpans.toTypedArray())
-
-            return style
         }
     }
 }

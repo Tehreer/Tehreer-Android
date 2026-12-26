@@ -35,6 +35,7 @@ import com.mta.tehreer.graphics.StrokeCap
 import com.mta.tehreer.graphics.StrokeJoin
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.graphics.TypefaceManager
+import com.mta.tehreer.layout.Attribute
 import com.mta.tehreer.layout.BreakMode
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.FrameResolver
@@ -42,8 +43,6 @@ import com.mta.tehreer.layout.TextAlignment
 import com.mta.tehreer.layout.TruncationPlace
 import com.mta.tehreer.layout.Typesetter
 import com.mta.tehreer.layout.VerticalAlignment
-import com.mta.tehreer.layout.style.TypeSizeSpan
-import com.mta.tehreer.layout.style.TypefaceSpan
 
 /**
  * Displays read-only text to the user.
@@ -103,7 +102,7 @@ open class TLabel : View {
             else -> DrawStyle.FILL
         }
         strokeColor = values.getColor(R.styleable.TLabel_strokeColor, Color.BLACK)
-        strokeRadius = values.getDimension(R.styleable.TLabel_strokeRadius, 0.0f)
+        strokeRadius = values.getDimension(R.styleable.TLabel_strokeRadius, 0.5f)
         strokeCap = when (values.getInt(R.styleable.TLabel_strokeCap, 0)) {
             1 -> StrokeCap.ROUND
             2 -> StrokeCap.SQUARE
@@ -197,7 +196,7 @@ open class TLabel : View {
             resolver.frameWidth = layoutWidth
             resolver.frameHeight = layoutHeight
 
-            val frame = resolver.createFrame(0, typesetter.spanned.length)
+            val frame = resolver.createFrame(0, typesetter.length)
             composedFrame = frame
 
             textWidth = (frame.width + 0.5f).toInt()
@@ -227,14 +226,12 @@ open class TLabel : View {
             }
         } else if (spanned != null) {
             if (spanned.isNotEmpty()) {
-                val defaultSpans = ArrayList<Any>()
+                val defaultAttributes = listOfNotNull(
+                    typeface?.let { Attribute.Typeface(it) },
+                    Attribute.TypeSize(textSize)
+                )
 
-                if (typeface != null) {
-                    defaultSpans.add(TypefaceSpan(typeface))
-                }
-                defaultSpans.add(TypeSizeSpan(textSize))
-
-                currentTypesetter = Typesetter(spanned, defaultSpans)
+                currentTypesetter = Typesetter(spanned, defaultAttributes)
             }
         }
 

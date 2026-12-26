@@ -112,14 +112,14 @@ static void setScaleY(JNIEnv *env, jobject obj, jlong handle, jfloat scaleY)
     TRRendererSetScaleY(toRenderer(handle), static_cast<TRFloat>(scaleY));
 }
 
-static jfloat getSkewX(JNIEnv *env, jobject obj, jlong handle)
+static jfloat getObliqueness(JNIEnv *env, jobject obj, jlong handle)
 {
-    return static_cast<jfloat>(TRRendererGetSkewX(toRenderer(handle)));
+    return static_cast<jfloat>(TRRendererGetObliqueness(toRenderer(handle)));
 }
 
-static void setSkewX(JNIEnv *env, jobject obj, jlong handle, jfloat skewX)
+static void setObliqueness(JNIEnv *env, jobject obj, jlong handle, jfloat obliqueness)
 {
-    TRRendererSetSkewX(toRenderer(handle), static_cast<TRFloat>(skewX));
+    TRRendererSetObliqueness(toRenderer(handle), static_cast<TRFloat>(obliqueness));
 }
 
 static jfloat getRenderScale(JNIEnv *env, jobject obj, jlong handle)
@@ -513,8 +513,8 @@ static JNINativeMethod JNI_METHODS[] = {
     { "nSetScaleX", "(JF)V", (void *)setScaleX },
     { "nGetScaleY", "(J)F", (void *)getScaleY },
     { "nSetScaleY", "(JF)V", (void *)setScaleY },
-    { "nGetSkewX", "(J)F", (void *)getSkewX },
-    { "nSetSkewX", "(JF)V", (void *)setSkewX },
+    { "nGetObliqueness", "(J)F", (void *)getObliqueness },
+    { "nSetObliqueness", "(JF)V", (void *)setObliqueness },
     { "nGetRenderScale", "(J)F", (void *)getRenderScale },
     { "nSetRenderScale", "(JF)V", (void *)setRenderScale },
     { "nSetGlyphCache", "(JJ)V", (void *)setGlyphCache },

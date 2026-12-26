@@ -62,7 +62,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testNativePointers() {
+    fun nativePointers() {
         buildSubject({ subject ->
             assertNotEquals(subject.nativeBuffer, 0)
             assertNotEquals(subject.nativeAlgorithm, 0)
@@ -70,7 +70,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testGetCharBidiClasses() {
+    fun getCharBidiClasses() {
         buildSubject({ subject ->
             // When
             val bidiClasses = subject.charBidiClasses
@@ -82,7 +82,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
         })
     }
 
-    private fun testRangeExceptions(consumer: (Int, Int) -> Unit) {
+    private fun checkRangeExceptions(consumer: (Int, Int) -> Unit) {
         // Invalid Start
         assertThrows(IllegalArgumentException::class.java, "From Index: -1",
                      { consumer(-1, 8) })
@@ -97,16 +97,16 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testGetParagraphBoundaryForInvalidRange() {
+    fun getParagraphBoundaryForInvalidRange() {
         buildSubject({ subject ->
-            testRangeExceptions { startIndex, endIndex ->
+            checkRangeExceptions { startIndex, endIndex ->
                 subject.getParagraphBoundary(startIndex, endIndex)
             }
         })
     }
 
     @Test
-    fun testGetParagraphBoundaryForFullRange() {
+    fun getParagraphBoundaryForFullRange() {
         buildSubject({ subject ->
             // Given
             val startIndex = 0
@@ -121,16 +121,16 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testCreateParagraphWithBaseDirectionForInvalidRange() {
+    fun createParagraphWithBaseDirectionForInvalidRange() {
         buildSubject({ subject ->
-            testRangeExceptions({ startIndex, endIndex ->
+            checkRangeExceptions({ startIndex, endIndex ->
                 subject.createParagraph(startIndex, endIndex, BaseDirection.LEFT_TO_RIGHT)
             })
         })
     }
 
     @Test
-    fun testCreateParagraphForFullRangeAndLTRBaseDirection() {
+    fun createParagraphForFullRangeAndLTRBaseDirection() {
         buildSubject({ subject ->
             // Given
             val startIndex = 0
@@ -146,16 +146,16 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testCreateParagraphWithBaseLevelForInvalidRange() {
+    fun createParagraphWithBaseLevelForInvalidRange() {
         buildSubject({ subject ->
-            testRangeExceptions({ startIndex, endIndex ->
+            checkRangeExceptions({ startIndex, endIndex ->
                 subject.createParagraph(startIndex, endIndex, 0.toByte())
             })
         })
     }
 
     @Test
-    fun testCreateParagraphForInvalidBaseLevel() {
+    fun createParagraphForInvalidBaseLevel() {
         buildSubject({ subject ->
             // Negative Value
             assertThrows(IllegalArgumentException::class.java, "Base Level: -1",
@@ -168,7 +168,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testCreateParagraphForFullRangeAndZeroBaseLevel() {
+    fun createParagraphForFullRangeAndZeroBaseLevel() {
         buildSubject({ subject ->
             // Given
             val startIndex = 0
@@ -184,7 +184,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         buildSubject({ subject ->
             val description = DescriptionBuilder
                     .of(BidiAlgorithm::class.java)
@@ -201,13 +201,13 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun testMaxLevel() {
+    fun maxLevel() {
         assertEquals(BidiAlgorithm.MAX_LEVEL, 125.toByte())
     }
 
 
     @Test
-    fun testConstructorForEmptyText() {
+    fun constructorForEmptyText() {
         // Given
         text = ""
 

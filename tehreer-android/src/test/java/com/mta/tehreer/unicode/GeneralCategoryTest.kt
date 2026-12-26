@@ -22,7 +22,7 @@ import org.junit.Assert.assertEquals
 
 class GeneralCategoryTest {
     @Test
-    fun testValues() {
+    fun values() {
         assertEquals(GeneralCategory.UPPERCASE_LETTER, 0x01)
         assertEquals(GeneralCategory.LOWERCASE_LETTER, 0x02)
         assertEquals(GeneralCategory.TITLECASE_LETTER, 0x03)

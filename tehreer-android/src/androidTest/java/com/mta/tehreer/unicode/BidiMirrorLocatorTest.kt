@@ -40,12 +40,12 @@ class BidiMirrorLocatorTest {
     }
 
     @Test
-    fun testNativePointers() {
+    fun nativePointers() {
         assertNotEquals(subject.nativeMirrorLocator, 0)
     }
 
     @Test
-    fun testFinalizeWithoutLine() {
+    fun finalizeWithoutLine() {
         // Given
         repeat(16) {
             BidiMirrorLocator()
@@ -62,7 +62,7 @@ class BidiMirrorLocatorTest {
     }
 
     @Test
-    fun testNextPair() {
+    fun nextPair() {
         subject.loadLine(bidiLine)
 
         // For First Mirror

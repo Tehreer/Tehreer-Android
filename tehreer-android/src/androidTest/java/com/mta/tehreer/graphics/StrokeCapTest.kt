@@ -23,14 +23,14 @@ import org.junit.Test
 
 class StrokeCapTest {
     @Test
-    fun testOrdinals() {
+    fun ordinals() {
         assertEquals(StrokeCap.BUTT.ordinal, 0)
         assertEquals(StrokeCap.ROUND.ordinal, 1)
         assertEquals(StrokeCap.SQUARE.ordinal, 2)
     }
 
     @Test
-    fun testValuesArray() {
+    fun valuesArray() {
         val array: Array<StrokeCap> = arrayOf(StrokeCap.BUTT,
             StrokeCap.ROUND,
             StrokeCap.SQUARE)
@@ -39,7 +39,7 @@ class StrokeCapTest {
     }
 
     @Test
-    fun testAssociatedValues() {
+    fun associatedValues() {
         assertEquals(StrokeCap.BUTT.value, 0)
         assertEquals(StrokeCap.ROUND.value, 1)
         assertEquals(StrokeCap.SQUARE.value, 2)
