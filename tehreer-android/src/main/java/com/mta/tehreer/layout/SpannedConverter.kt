@@ -16,6 +16,7 @@
 
 package com.mta.tehreer.layout
 
+import android.os.Build
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.text.style.ClickableSpan
@@ -26,11 +27,12 @@ import android.text.style.LocaleSpan
 import android.text.style.MetricAffectingSpan
 import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
+import android.text.style.TextAppearanceSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.layout.style.DecorationColorSpan
-import com.mta.tehreer.layout.style.OpenTypeFeaturesSpan
+import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.sfnt.ShapingEngine
 import java.util.IdentityHashMap
 
@@ -136,7 +138,16 @@ internal class SpannedConverter(
 
             forEachRange(span) { start, end -> set(Attribute.Language(languageTag), start, end) }
         }
-        for (span in spanned.getSpans(0, spanned.length, OpenTypeFeaturesSpan::class.java)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            for (span in spanned.getSpans(0, spanned.length, TextAppearanceSpan::class.java)) {
+                val features = parseFontFeatureSettings(span.fontFeatureSettings ?: continue)
+                if (features.isNotEmpty()) {
+                    forEachRange(span) { start, end -> set(Attribute.FontFeatures(features), start, end) }
+                }
+            }
+        }
+        // After the above, so that the span of this library is kept where the two overlap.
+        for (span in spanned.getSpans(0, spanned.length, FontFeaturesSpan::class.java)) {
             forEachRange(span) { start, end -> set(Attribute.FontFeatures(span.features), start, end) }
         }
     }

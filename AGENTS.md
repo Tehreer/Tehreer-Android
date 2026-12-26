@@ -47,7 +47,7 @@ tehreer-android/src/main/
     font/          FontFile, VariationAxis, NamedStyle, ColorPalette
     layout/        Typesetter, MutableTypesetter, Attribute, TextReplacement, ViewAttachment, FrameResolver,
                    ComposedFrame/Line, GlyphRun, LineLocator (internal)
-    layout/style/  TypefaceSpan, TypeSizeSpan, DecorationColorSpan, OpenTypeFeaturesSpan
+    layout/style/  TypefaceSpan, TypeSizeSpan, DecorationColorSpan, FontFeaturesSpan
     sfnt/          ShapingEngine, ShapingResult, SfntTag, OpenTypeFeature, tables/
     unicode/       SheenBidi wrappers (Bidi*, Script, CodePoint, BidiClass, GeneralCategory)
     widget/        TLabel, TTextView

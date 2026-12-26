@@ -19,23 +19,26 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.os.Build
 import android.text.Layout
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.style.AbsoluteSizeSpan
 import android.text.style.AlignmentSpan
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
-import android.text.style.AbsoluteSizeSpan
 import android.text.style.ReplacementSpan
 import android.text.style.ScaleXSpan
 import android.text.style.StrikethroughSpan
+import android.text.style.TextAppearanceSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import android.view.View
+import androidx.test.platform.app.InstrumentationRegistry
 import com.mta.tehreer.layout.style.DecorationColorSpan
-import com.mta.tehreer.layout.style.OpenTypeFeaturesSpan
+import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
 import com.mta.tehreer.sfnt.OpenTypeFeature
@@ -49,6 +52,7 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class TypesetterTest {
@@ -371,6 +375,47 @@ class TypesetterTest {
         spanned.setSpan(attachment, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
         assertEquals(Typesetter(spanned, defaults), Typesetter(spanned, defaults))
+    }
+
+    private fun appearance(): SpannableString {
+        val context = InstrumentationRegistry.getInstrumentation().context
+        val spanned = SpannableString("Hello")
+        spanned.setSpan(
+            TextAppearanceSpan(context, com.mta.tehreer.test.R.style.FontFeaturesOnly),
+            0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        return spanned
+    }
+
+    private fun features(tag: String, value: Int) =
+        OpenTypeFeature.of(SfntTag.make(tag), value)
+
+    @Test
+    fun testFontFeaturesOfATextAppearanceSpan() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+
+        val subject = Typesetter(appearance(), defaults)
+        val run = subject.createSimpleLine(0, 5).runs.single()
+
+        assertEquals(
+            Attribute.FontFeatures(setOf(features("smcp", 1), features("liga", 0))),
+            subject.getAttribute(Attribute.Name.FONT_FEATURES, 0)
+        )
+        // The appearance says nothing about the size and the typeface, so they stay.
+        assertEquals(20.0f, run.typeSize)
+        assertEquals(typeface, run.typeface)
+    }
+
+    @Test
+    fun testFontFeaturesSpanIsKeptOverATextAppearanceSpan() {
+        val set = setOf(features("tnum", 1))
+        val spanned = appearance()
+        spanned.setSpan(FontFeaturesSpan(set), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        val subject = Typesetter(spanned, defaults)
+
+        assertEquals(Attribute.FontFeatures(set), subject.getAttribute(Attribute.Name.FONT_FEATURES, 0))
     }
 
     @Test

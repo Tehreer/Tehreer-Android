@@ -118,13 +118,18 @@ internal class RunStyle private constructor(
                     updateTypeface()
                 }
                 is TextAppearanceSpan -> {
-                    typeSize = span.textSize.toFloat()
-                    resolveStyle(span.textStyle)
+                    // What the appearance does not say is left as it is, as Android does.
+                    if (span.textSize > 0) {
+                        typeSize = span.textSize.toFloat()
+                    }
+                    if (span.textStyle != NORMAL) {
+                        resolveStyle(span.textStyle)
+                    }
 
                     val familyName = span.family
                     if (familyName != null) {
                         resolveTypeface(familyName, TypeWidth.NORMAL)
-                    } else {
+                    } else if (span.textStyle != NORMAL) {
                         updateTypeface()
                     }
                 }

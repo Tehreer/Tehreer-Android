@@ -33,7 +33,7 @@ import android.text.style.UnderlineSpan
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.internal.JniBridge
 import com.mta.tehreer.layout.style.DecorationColorSpan
-import com.mta.tehreer.layout.style.OpenTypeFeaturesSpan
+import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
 import com.mta.tehreer.sfnt.OpenTypeFeature
@@ -67,7 +67,7 @@ import com.mta.tehreer.sfnt.OpenTypeFeature
  * | underline | `UnderlineSpan` |
  * | strikethrough | `StrikethroughSpan` |
  * | decoration color | [DecorationColorSpan] |
- * | font features | [OpenTypeFeaturesSpan] |
+ * | font features | [FontFeaturesSpan], or the settings of a `TextAppearanceSpan` from Android 10 |
  * | replacement | the `ReplacementSpan` or [TextReplacement] that was set |
  * | text alignment (leading, center, trailing) | `AlignmentSpan.Standard` |
  * | first line and other indents | `LeadingMarginSpan.Standard` |
@@ -403,7 +403,7 @@ open class Typesetter internal constructor(
                 is Attribute.Underline -> if (attribute.isDrawn) UnderlineSpan() else null
                 is Attribute.Strikethrough -> if (attribute.isDrawn) StrikethroughSpan() else null
                 is Attribute.DecorationColor -> DecorationColorSpan(attribute.color)
-                is Attribute.FontFeatures -> OpenTypeFeaturesSpan(attribute.features)
+                is Attribute.FontFeatures -> FontFeaturesSpan(attribute.features)
                 is Attribute.Replacement ->
                     (attribute.replacement as? SpanReplacement)?.span ?: attribute.replacement
                 is Attribute.Link -> URLSpan(attribute.url)

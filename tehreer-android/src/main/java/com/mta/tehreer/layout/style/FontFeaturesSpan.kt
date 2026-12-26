@@ -22,4 +22,4 @@ import com.mta.tehreer.sfnt.OpenTypeFeature
  * Applies the settings of OpenType features to the text it is applied to, on top of the defaults of
  * the font and of the script. The text is shaped with them.
  */
-class OpenTypeFeaturesSpan(val features: Set<OpenTypeFeature>)
+class FontFeaturesSpan(val features: Set<OpenTypeFeature>)

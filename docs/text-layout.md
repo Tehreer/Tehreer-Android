@@ -36,7 +36,7 @@ A typesetter is read and edited through `Attribute`, a sealed class with a case 
 | `UnderlineSpan`, `StrikethroughSpan` | underline, strikethrough |
 | `DecorationColorSpan` | decoration color |
 | `LocaleSpan` | language (`ShapingEngine.getLanguageTag`) |
-| `OpenTypeFeaturesSpan` | font features |
+| `FontFeaturesSpan`, and the font feature settings of a `TextAppearanceSpan` from Android 10 (`FontFeatureSettings.kt`), which the former overrides | font features |
 | `AlignmentSpan` (normal, center, opposite) | text alignment (leading, center, trailing) |
 | `LeadingMarginSpan`, `LeadingMarginSpan2` | first line head indent, head indent, first indent line count, and the leading margin unless it is a `LeadingMarginSpan.Standard` |
 | `URLSpan` (not a subclass) | link |
