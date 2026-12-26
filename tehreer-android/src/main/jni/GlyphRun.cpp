@@ -151,7 +151,7 @@ static jobject getLink(JNIEnv *env, jobject obj, jlong handle)
             const TRAttribute *attribute = TRAttributeListGetItem(list, i);
 
             if (attribute->type == ATTRIBUTE_LINK) {
-                return newCustomObject(env, attribute->value.custom);
+                return newLinkString(env, attribute->value.custom);
             }
         }
     }

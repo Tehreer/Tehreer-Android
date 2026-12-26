@@ -19,16 +19,18 @@ package com.mta.tehreer.layout
 import com.mta.tehreer.internal.JniBridge
 
 /**
- * The values of the attributes that the wrapper registers with Core, which are objects: the string
- * of a link, and the spans that Core does not know.
+ * The values of the attributes that the wrapper registers with Core: the string of a link, and the
+ * spans that Core does not know. A value only refers to its spans weakly, as a span can refer back
+ * to what shows the text; the typesetter keeps them.
  */
 internal object CustomAttributes {
     init {
         JniBridge.loadLibrary()
     }
 
-    /** Makes a value for an object, which the caller has to release after giving it to Core. */
-    @JvmStatic external fun nCreateValue(value: Any): Long
+    /** These make a value, which the caller has to release after giving it to Core. */
+    @JvmStatic external fun nCreateLink(url: String): Long
+    @JvmStatic external fun nCreateSpans(spans: Array<Any>): Long
     @JvmStatic external fun nReleaseValue(handle: Long)
-    @JvmStatic external fun nGetObject(handle: Long): Any
+    @JvmStatic external fun nGetLink(handle: Long): String
 }

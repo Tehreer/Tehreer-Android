@@ -17,6 +17,7 @@
 #include <atomic>
 #include <jni.h>
 #include <string>
+#include <vector>
 
 #include <Tehreer/TRAttribute.h>
 
@@ -27,18 +28,27 @@
 using namespace Tehreer;
 
 /*
- * A value of an attribute of the wrapper, which Core and Kotlin hold references to. The object of
- * a link is its string, which is kept here as well, so that links can be compared without Java.
+ * A value of an attribute of the wrapper, which Core and Kotlin hold references to. It has either the
+ * address of a link or spans. The spans are only referred to weakly, so that a span which refers back
+ * to its typesetter does not keep it alive; the typesetter of Kotlin keeps them.
  */
 struct CustomValue {
     std::atomic<int> retainCount;
-    jobject object;
-    std::u16string text;
+    std::u16string link;
+    std::vector<jweak> spans;
 };
 
 static const CustomValue *toValue(const void *value)
 {
     return static_cast<const CustomValue *>(value);
+}
+
+static CustomValue *newValue()
+{
+    auto custom = new CustomValue();
+    custom->retainCount = 1;
+
+    return custom;
 }
 
 static void retainValue(const void *value)
@@ -51,9 +61,13 @@ static void releaseValue(const void *value)
     auto custom = const_cast<CustomValue *>(toValue(value));
 
     if (custom->retainCount.fetch_sub(1) == 1) {
-        ScopedEnv scoped;
-        if (scoped.env()) {
-            scoped.env()->DeleteGlobalRef(custom->object);
+        if (!custom->spans.empty()) {
+            ScopedEnv scoped;
+            if (scoped.env()) {
+                for (jweak span : custom->spans) {
+                    scoped.env()->DeleteWeakGlobalRef(span);
+                }
+            }
         }
 
         delete custom;
@@ -62,33 +76,59 @@ static void releaseValue(const void *value)
 
 static TRBoolean equalLinks(const void *first, const void *second)
 {
-    return toValue(first)->text == toValue(second)->text ? TRTrue : TRFalse;
+    return toValue(first)->link == toValue(second)->link ? TRTrue : TRFalse;
 }
 
 /* A span is equal only to itself. */
 static TRBoolean equalSpans(const void *first, const void *second)
 {
+    const std::vector<jweak> &spans = toValue(first)->spans;
+    const std::vector<jweak> &others = toValue(second)->spans;
+
+    if (first == second) {
+        return TRTrue;
+    }
+    if (spans.size() != others.size()) {
+        return TRFalse;
+    }
+
     ScopedEnv scoped;
     JNIEnv *env = scoped.env();
+    if (!env) {
+        return TRFalse;
+    }
 
-    return env && env->IsSameObject(toValue(first)->object, toValue(second)->object) ? TRTrue : TRFalse;
+    for (size_t i = 0; i < spans.size(); i++) {
+        if (!env->IsSameObject(spans[i], others[i])) {
+            return TRFalse;
+        }
+    }
+
+    return TRTrue;
 }
 
-/* Makes a value for an object, with a reference that the caller releases. */
-static jlong createValue(JNIEnv *env, jclass clazz, jobject object)
+/* These make a value with a reference that the caller releases. */
+static jlong createLink(JNIEnv *env, jclass clazz, jstring url)
 {
-    auto custom = new CustomValue();
-    custom->retainCount = 1;
-    custom->object = env->NewGlobalRef(object);
+    auto custom = newValue();
+    jsize length = env->GetStringLength(url);
+    custom->link.resize(static_cast<size_t>(length));
+    env->GetStringRegion(url, 0, length, reinterpret_cast<jchar *>(&custom->link[0]));
 
-    jclass stringClass = env->FindClass("java/lang/String");
-    if (env->IsInstanceOf(object, stringClass)) {
-        auto string = static_cast<jstring>(object);
-        jsize length = env->GetStringLength(string);
-        custom->text.resize(static_cast<size_t>(length));
-        env->GetStringRegion(string, 0, length, reinterpret_cast<jchar *>(&custom->text[0]));
+    return reinterpret_cast<jlong>(custom);
+}
+
+static jlong createSpans(JNIEnv *env, jclass clazz, jobjectArray spans)
+{
+    auto custom = newValue();
+    jsize count = env->GetArrayLength(spans);
+    custom->spans.reserve(static_cast<size_t>(count));
+
+    for (jsize i = 0; i < count; i++) {
+        jobject span = env->GetObjectArrayElement(spans, i);
+        custom->spans.push_back(env->NewWeakGlobalRef(span));
+        env->DeleteLocalRef(span);
     }
-    env->DeleteLocalRef(stringClass);
 
     return reinterpret_cast<jlong>(custom);
 }
@@ -98,14 +138,16 @@ static void releaseCreatedValue(JNIEnv *env, jclass clazz, jlong handle)
     releaseValue(reinterpret_cast<const void *>(handle));
 }
 
-jobject newCustomObject(JNIEnv *env, const void *value)
+jstring newLinkString(JNIEnv *env, const void *value)
 {
-    return env->NewLocalRef(toValue(value)->object);
+    const std::u16string &link = toValue(value)->link;
+
+    return env->NewString(reinterpret_cast<const jchar *>(link.data()), static_cast<jsize>(link.size()));
 }
 
-static jobject getObject(JNIEnv *env, jclass clazz, jlong handle)
+static jstring getLink(JNIEnv *env, jclass clazz, jlong handle)
 {
-    return newCustomObject(env, reinterpret_cast<const void *>(handle));
+    return newLinkString(env, reinterpret_cast<const void *>(handle));
 }
 
 static TRCustomAttributeInfo makeInfo(TRAttributeScope scope, TRAttributeGroup group,
@@ -136,9 +178,10 @@ static bool registerAttributes()
 }
 
 static JNINativeMethod CUSTOM_ATTRIBUTES_METHODS[] = {
-    { "nCreateValue", "(Ljava/lang/Object;)J", (void *)createValue },
+    { "nCreateLink", "(Ljava/lang/String;)J", (void *)createLink },
+    { "nCreateSpans", "([Ljava/lang/Object;)J", (void *)createSpans },
     { "nReleaseValue", "(J)V", (void *)releaseCreatedValue },
-    { "nGetObject", "(J)Ljava/lang/Object;", (void *)getObject },
+    { "nGetLink", "(J)Ljava/lang/String;", (void *)getLink },
 };
 
 jint register_com_mta_tehreer_layout_CustomAttributes(JNIEnv *env)

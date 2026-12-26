@@ -161,28 +161,6 @@ class ShapingResult {
         return nGetCaretEdges(nativeResult, caretStops)
     }
 
-    /**
-     * Returns whether the other object is a result with the same content: the same range and
-     * direction, with the same glyphs.
-     */
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-
-        return other is ShapingResult
-            && startIndex == other.startIndex
-            && endIndex == other.endIndex
-            && isBackward == other.isBackward
-            && isRTL == other.isRTL
-            && glyphIds == other.glyphIds
-            && glyphOffsets == other.glyphOffsets
-            && glyphAdvances == other.glyphAdvances
-            && clusterMap == other.clusterMap
-    }
-
-    override fun hashCode(): Int = 31 * startIndex + endIndex
-
     override fun toString(): String {
         return "ShapingResult{isBackward=$isBackward" +
             ", startIndex=$startIndex" +

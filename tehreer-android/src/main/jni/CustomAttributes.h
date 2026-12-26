@@ -27,8 +27,8 @@ static const TRAttributeType ATTRIBUTE_CLICKABLE = TRAttributeFirstCustom + 1;
 static const TRAttributeType ATTRIBUTE_LEADING_MARGIN = TRAttributeFirstCustom + 2;
 static const TRAttributeType ATTRIBUTE_LINE_BACKGROUND = TRAttributeFirstCustom + 3;
 
-/* Returns a local reference to the object that a value of these attributes holds. */
-jobject newCustomObject(JNIEnv *env, const void *value);
+/* Returns a local reference to a new string of the address that a value of a link has. */
+jstring newLinkString(JNIEnv *env, const void *value);
 
 jint register_com_mta_tehreer_layout_CustomAttributes(JNIEnv *env);
 

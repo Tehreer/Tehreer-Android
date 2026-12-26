@@ -382,58 +382,6 @@ class GlyphRun internal constructor(
         )
     }
 
-    private fun hasSamePlacement(other: GlyphRun) =
-        startIndex == other.startIndex
-            && endIndex == other.endIndex
-            && startExtraLength == other.startExtraLength
-            && endExtraLength == other.endExtraLength
-            && bidiLevel == other.bidiLevel
-            && writingDirection == other.writingDirection
-            && originX == other.originX
-            && originY == other.originY
-            && width == other.width
-            && ascent == other.ascent
-            && descent == other.descent
-            && leading == other.leading
-
-    private fun hasSameLooks(other: GlyphRun) =
-        nGetTypeface(nativeRun) == other.nGetTypeface(other.nativeRun)
-            && typeSize == other.typeSize
-            && scaleX == other.scaleX
-            && scaleY == other.scaleY
-            && obliqueness == other.obliqueness
-            && replacement?.replacement === other.replacement?.replacement
-            && link == other.link
-            && foregroundColor == other.foregroundColor
-            && backgroundColor == other.backgroundColor
-            && decorationColor == other.decorationColor
-            && hasUnderline == other.hasUnderline
-            && hasStrikethrough == other.hasStrikethrough
-
-    private fun hasSameGlyphs(other: GlyphRun) =
-        glyphIds == other.glyphIds
-            && glyphOffsets == other.glyphOffsets
-            && glyphAdvances == other.glyphAdvances
-            && clusterMap == other.clusterMap
-
-    /**
-     * Returns whether the other object is a glyph run with the same content: the same range of the
-     * same text, placed in the same way, with the same glyphs and the same looks.
-     */
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-
-        return other is GlyphRun
-            && hasSamePlacement(other)
-            && hasSameLooks(other)
-            && hasSameGlyphs(other)
-            && owner.string == other.owner.string
-    }
-
-    override fun hashCode(): Int = 31 * startIndex + endIndex
-
     override fun toString(): String {
         return "GlyphRun{startIndex=$startIndex" +
             ", endIndex=$endIndex" +

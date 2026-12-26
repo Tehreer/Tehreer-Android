@@ -177,15 +177,10 @@ static jint getLength(JNIEnv *env, jobject obj, jlong handle)
 
 static jstring getString(JNIEnv *env, jobject obj, jlong handle, jint start, jint end)
 {
-    vector<jchar> chars(static_cast<size_t>(end - start));
-    jstring string = nullptr;
+    // The pointer can be null if the text is empty, which Kotlin takes as an empty string.
+    auto chars = static_cast<const jchar *>(TRTypesetterGetCodeUnitsPtr(toTypesetter(handle)));
 
-    if (TRTypesetterGetCodeUnits(toTypesetter(handle), static_cast<TRUInteger>(start),
-                           static_cast<TRUInteger>(end - start), chars.data())) {
-        string = env->NewString(chars.data(), static_cast<jsize>(chars.size()));
-    }
-
-    return string;
+    return chars ? env->NewString(chars + start, end - start) : nullptr;
 }
 
 /* Puts the value of an attribute in 64 bits, as the bits of a float, a number or a pointer. */

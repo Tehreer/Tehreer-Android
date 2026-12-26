@@ -30,7 +30,7 @@ Check the code before relying on one of these.
 - `LineLocator` is internal.
 - Content that takes the place of text is a `TextReplacement`; the one that shows a view is a `ViewAttachment`.
 - Every default attribute that is given to a typesetter reaches Core, and a `false` underline or strikethrough switches off a default one.
-- Composed frames, lines and glyph runs are equal by content. Typesetters are compared by Core (`TRTypesetterIsEqual`), so one replacement object is one Core replacement. On Android, a cheap `hashCode` agrees with every `equals`.
+- Composed frames, lines, glyph runs and shaping results are equal by content only in Cocoa, where they are structs. On Android they are compared by identity; do not add `equals` to them. Typesetters are compared by Core on both (`TRTypesetterIsEqual`), so one replacement object is one Core replacement, and the `hashCode` of Android agrees with `equals`.
 - A text replacement is for a single character.
 - Removing a paragraph attribute from a part of a paragraph does nothing.
 - Public doc comments say what a caller can observe.

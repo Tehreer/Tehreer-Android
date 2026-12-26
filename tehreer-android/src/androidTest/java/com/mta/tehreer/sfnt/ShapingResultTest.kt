@@ -19,7 +19,6 @@ package com.mta.tehreer.sfnt
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -126,21 +125,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsOfTheSameShapingAreEqual() {
-        val builder = ShapingResultBuilder()
-        val first = builder.buildSubject()
-        val second = builder.buildSubject()
-
-        builder.endIndex = DEFAULT_TEXT.length - 1
-        val shorter = builder.buildSubject()
-
-        assertEquals(first, second)
-        assertEquals(first.hashCode(), second.hashCode())
-        assertNotEquals(first, shorter)
-    }
-
-    @Test
-    fun testIsBackwardForForwardShapingOrder() {
+    fun isBackwardForForwardShapingOrder() {
         // Given
         shapingOrder = ShapingOrder.FORWARD
 
@@ -150,7 +135,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testIsRTLFollowsTheWritingDirectionAndTheShapingOrder() {
+    fun isRTLFollowsTheWritingDirectionAndTheShapingOrder() {
         for (order in ShapingOrder.values()) {
             // Given
             shapingOrder = order
@@ -167,7 +152,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
 
 
     @Test
-    fun testGetGlyphIds() {
+    fun getGlyphIds() {
         buildSubject { subject ->
             // When
             val glyphIds = subject.glyphIds
@@ -180,7 +165,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
 
 
     @Test
-    fun testGetGlyphOffsets() {
+    fun getGlyphOffsets() {
         buildSubject { subject ->
             // When
             val glyphOffsets = subject.glyphOffsets
@@ -193,7 +178,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
 
 
     @Test
-    fun testGetGlyphAdvances() {
+    fun getGlyphAdvances() {
         buildSubject { subject ->
             // When
             val glyphAdvances = subject.glyphAdvances
@@ -205,7 +190,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testGetClusterMap() {
+    fun getClusterMap() {
         buildSubject { subject ->
             // When
             val clusterMap = subject.clusterMap
@@ -217,7 +202,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testGetCaretEdges() {
+    fun getCaretEdges() {
         buildSubject({ subject ->
             val spied = spy(subject)
 
@@ -232,7 +217,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun testGetCaretEdgesForLessCaretStops() {
+    fun getCaretEdgesForLessCaretStops() {
         buildSubject({ subject ->
             // Given
             val caretStops = BooleanArray(subject.glyphCount - 1)
@@ -243,7 +228,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testGetCaretEdgesWithCaretStops() {
+    fun getCaretEdgesWithCaretStops() {
         buildSubject({ subject ->
             // Given
             val caretStops = BooleanArray((subject.endIndex - subject.startIndex))
@@ -260,7 +245,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testToString() {
+    fun describesItself() {
         buildSubject({ subject ->
             val description = DescriptionBuilder
                     .of(ShapingResult::class.java)
@@ -283,7 +268,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForFullText() {
+    fun resultsForFullText() {
         buildSubject({ subject ->
             assertFalse(subject.isBackward)
             assertEquals(subject.startIndex, startIndex)
@@ -298,7 +283,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForFirstWord() {
+    fun resultsForFirstWord() {
         // Given
         startIndex = 0
         endIndex = 4
@@ -317,7 +302,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForMidWord() {
+    fun resultsForMidWord() {
         // Given
         startIndex = 5
         endIndex = 8
@@ -336,7 +321,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     }
 
     @Test
-    fun testResultsForLastWord() {
+    fun resultsForLastWord() {
         // Given
         startIndex = 9
         endIndex = 12

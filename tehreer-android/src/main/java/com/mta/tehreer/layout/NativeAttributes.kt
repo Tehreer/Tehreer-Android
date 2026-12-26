@@ -68,20 +68,28 @@ internal fun textAlignmentOf(value: Int): TextAlignment? = CORE_ALIGNMENTS.getOr
  * released after the action, as Core keeps its own reference to what it takes.
  *
  * Replacements are left out, as they are made and set on their own. The typefaces are added to
- * `typefaces`, so that the glyph runs can find them by their handles.
+ * `typefaces`, so that the glyph runs can find them by their handles, and the spans to `spans`,
+ * which has to keep them for as long as Core has their values.
  */
 internal fun <T> withNativeAttributes(
     attributes: List<Attribute>,
     typefaces: MutableMap<Long, Typeface>,
+    spans: MutableMap<Long, List<Any>>,
     action: (types: IntArray, values: LongArray) -> T
 ): T {
     val types = IntArray(attributes.size)
     val values = LongArray(attributes.size)
     val features = ArrayList<Long>()
-    val objects = ArrayList<Long>()
+    val customValues = ArrayList<Long>()
     var count = 0
 
-    fun valueOf(value: Any) = CustomAttributes.nCreateValue(value).also { objects.add(it) }
+    fun valueOf(objects: List<Any>): Long {
+        val value = CustomAttributes.nCreateSpans(objects.toTypedArray())
+        customValues.add(value)
+        spans[value] = objects.toList()
+
+        return value
+    }
 
     try {
         for (attribute in attributes) {
@@ -117,10 +125,10 @@ internal fun <T> withNativeAttributes(
                 is Attribute.MinimumLineHeight -> bitsOf(attribute.height)
                 is Attribute.MaximumLineHeight -> bitsOf(attribute.height)
                 is Attribute.LineSpacing -> bitsOf(attribute.spacing)
-                is Attribute.Link -> valueOf(attribute.url)
-                is Attribute.Clickable -> valueOf(attribute.span)
-                is Attribute.LeadingMargin -> valueOf(attribute.span)
-                is Attribute.LineBackground -> valueOf(attribute.span)
+                is Attribute.Link -> CustomAttributes.nCreateLink(attribute.url).also { customValues.add(it) }
+                is Attribute.Clickable -> valueOf(attribute.spans)
+                is Attribute.LeadingMargin -> valueOf(attribute.spans)
+                is Attribute.LineBackground -> valueOf(attribute.spans)
             }
 
             types[count] = attribute.name.type
@@ -131,7 +139,7 @@ internal fun <T> withNativeAttributes(
         return action(types.copyOf(count), values.copyOf(count))
     } finally {
         features.forEach { Typesetter.nReleaseFontFeatures(it) }
-        objects.forEach { CustomAttributes.nReleaseValue(it) }
+        customValues.forEach { CustomAttributes.nReleaseValue(it) }
     }
 }
 

@@ -42,11 +42,17 @@ class MutableTypesetter : Typesetter {
      *        replacement is not used as a default.
      */
     @JvmOverloads
-    constructor(defaultAttributes: List<Attribute> = emptyList()) : this(defaultAttributes, HashMap())
+    constructor(defaultAttributes: List<Attribute> = emptyList()) : this(
+        defaultAttributes, HashMap(), HashMap()
+    )
 
-    private constructor(defaultAttributes: List<Attribute>, typefaces: HashMap<Long, Typeface>) : super(
-        withNativeAttributes(defaultAttributes, typefaces) { types, values -> nCreateMutable(types, values) },
-        typefaces, HashMap(), defaultAttributes.toList()
+    private constructor(
+        defaultAttributes: List<Attribute>, typefaces: HashMap<Long, Typeface>, spans: HashMap<Long, List<Any>>
+    ) : super(
+        withNativeAttributes(defaultAttributes, typefaces, spans) { types, values ->
+            nCreateMutable(types, values)
+        },
+        typefaces, HashMap(), spans, defaultAttributes.toList()
     )
 
     /**
@@ -82,8 +88,9 @@ class MutableTypesetter : Typesetter {
 
     internal constructor(
         nativeTypesetter: Long, typefaces: HashMap<Long, Typeface>,
-        holders: HashMap<Long, ReplacementHolder>, defaultAttributes: List<Attribute>
-    ) : super(nativeTypesetter, typefaces, holders, defaultAttributes)
+        holders: HashMap<Long, ReplacementHolder>, spans: HashMap<Long, List<Any>>,
+        defaultAttributes: List<Attribute>
+    ) : super(nativeTypesetter, typefaces, holders, spans, defaultAttributes)
 
     private var isEditing = false
 
@@ -95,6 +102,9 @@ class MutableTypesetter : Typesetter {
 
     override val lineHolders: Map<Long, ReplacementHolder>
         get() = HashMap(holders)
+
+    override val frameSource: Lazy<Spanned>
+        get() = lazyOf(toSpanned())
 
     /**
      * Begins a batch of edits, which are handled together when [endEditing] is called. Batches do
@@ -128,7 +138,7 @@ class MutableTypesetter : Typesetter {
      * @param string The string to append.
      */
     fun append(string: String) {
-        discardSnapshots()
+        discardSpanned()
         check(nAppend(nativeTypesetter, string)) { "Could not append the string" }
     }
 
@@ -141,7 +151,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if `index` is negative or greater than the length.
      */
     fun insert(index: Int, string: String) {
-        discardSnapshots()
+        discardSpanned()
         require(index in 0..length) { "Index: $index, Text Length: $length" }
 
         check(nInsert(nativeTypesetter, index, string)) { "Could not insert the string" }
@@ -156,7 +166,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun delete(startIndex: Int, endIndex: Int) {
-        discardSnapshots()
+        discardSpanned()
         checkRange(startIndex, endIndex)
 
         check(nDelete(nativeTypesetter, startIndex, endIndex)) { "Could not delete the range" }
@@ -172,21 +182,25 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun replace(startIndex: Int, endIndex: Int, string: String) {
-        discardSnapshots()
+        discardSpanned()
         checkRange(startIndex, endIndex)
 
         check(nReplace(nativeTypesetter, startIndex, endIndex, string)) { "Could not replace the range" }
     }
 
     /**
-     * Replaces the whole content of this typesetter with the string. The attributes are handled as
-     * when the range of the whole text is replaced.
+     * Replaces the whole content of this typesetter with the string, which has no attributes: those
+     * of the old text are removed, and only the default attributes apply. To keep the attributes of
+     * the first character, [replace] the range of the whole text instead.
      *
      * @param string The new string of the text.
      */
     fun setString(string: String) {
-        discardSnapshots()
+        discardSpanned()
         check(nSetString(nativeTypesetter, string)) { "Could not set the string" }
+
+        // Nothing in the text refers to a replacement any more.
+        holders.clear()
     }
 
     /**
@@ -201,7 +215,7 @@ class MutableTypesetter : Typesetter {
      */
     fun setAttribute(attribute: Attribute, startIndex: Int, endIndex: Int) {
         checkRange(startIndex, endIndex)
-        discardSnapshots()
+        discardSpanned()
 
         if (startIndex == endIndex) {
             return
@@ -213,7 +227,7 @@ class MutableTypesetter : Typesetter {
 
             nSetAttribute(nativeTypesetter, startIndex, endIndex, AttributeType.REPLACEMENT, holder.handle)
         } else {
-            withNativeAttributes(listOf(attribute), typefaces) { types, values ->
+            withNativeAttributes(listOf(attribute), typefaces, spans) { types, values ->
                 nSetAttribute(nativeTypesetter, startIndex, endIndex, types[0], values[0])
             }
         }
@@ -257,7 +271,7 @@ class MutableTypesetter : Typesetter {
      * @throws IllegalArgumentException if the range is not within this typesetter.
      */
     fun removeAttribute(name: Attribute.Name, startIndex: Int, endIndex: Int) {
-        discardSnapshots()
+        discardSpanned()
         checkRange(startIndex, endIndex)
 
         if (startIndex < endIndex) {

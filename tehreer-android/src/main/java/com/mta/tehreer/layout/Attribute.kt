@@ -87,23 +87,35 @@ sealed class Attribute(val name: Name) {
     data class Link(val url: String) : Attribute(Name.LINK)
 
     /**
-     * A span of Android that is clicked, other than a plain link. The text views look it up in the
-     * spans of the text; it changes nothing in the layout.
+     * The spans of Android that are clicked, other than a plain link. The text views look them up in
+     * the spans of the text; they change nothing in the layout.
+     *
+     * @property spans The spans that cover the range, in the order in which they were set.
      */
-    data class Clickable(val span: ClickableSpan) : Attribute(Name.CLICKABLE)
+    data class Clickable(val spans: List<ClickableSpan>) : Attribute(Name.CLICKABLE) {
+        constructor(span: ClickableSpan) : this(listOf(span))
+    }
 
     /**
-     * A span of Android that paints a line background, such as the highlight of a range of lines.
-     * A [ComposedFrame] paints it.
+     * The spans of Android that paint a line background, such as the highlight of a range of lines.
+     * A [ComposedFrame] paints them.
+     *
+     * @property spans The spans that cover the range, in the order in which they are painted.
      */
-    data class LineBackground(val span: LineBackgroundSpan) : Attribute(Name.LINE_BACKGROUND)
+    data class LineBackground(val spans: List<LineBackgroundSpan>) : Attribute(Name.LINE_BACKGROUND) {
+        constructor(span: LineBackgroundSpan) : this(listOf(span))
+    }
 
     /**
-     * A span of Android that paints a leading margin, such as the stripe of a quote. A
-     * [ComposedFrame] paints it. It does not indent the text, which [FirstLineHeadIndent] and
-     * [HeadIndent] do. It applies to whole paragraphs, as do the ones below.
+     * The spans of Android that paint a leading margin, such as the stripe of a quote. A
+     * [ComposedFrame] paints them. They do not indent the text, which [FirstLineHeadIndent] and
+     * [HeadIndent] do. They apply to whole paragraphs, as do the attributes below.
+     *
+     * @property spans The spans of the paragraph, from its leading edge towards the text.
      */
-    data class LeadingMargin(val span: LeadingMarginSpan) : Attribute(Name.LEADING_MARGIN)
+    data class LeadingMargin(val spans: List<LeadingMarginSpan>) : Attribute(Name.LEADING_MARGIN) {
+        constructor(span: LeadingMarginSpan) : this(listOf(span))
+    }
 
     /** The alignment of the lines. This and the ones below apply to whole paragraphs. */
     data class TextAlignment(val alignment: LineAlignment) : Attribute(Name.TEXT_ALIGNMENT)

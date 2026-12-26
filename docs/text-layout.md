@@ -43,9 +43,12 @@ A typesetter is read and edited through `Attribute`, a sealed class with a case 
 | any other `ClickableSpan` | clickable |
 | `LineBackgroundSpan` | line background |
 
-The last four are **registered attributes** (`CustomAttributes.cpp`), which hold objects. They are registered in `JNI_OnLoad`, as Core takes them only before the first typesetter. Only the link is in the paint group, so that glyph runs split where it changes and `GlyphRun.link` can report it. The other three exist only here, so that `toSpanned()` gives the spans back and frames can paint them.
+The last four are **registered attributes** (`CustomAttributes.cpp`), which hold a string or a list of spans. They are registered in `JNI_OnLoad`, as Core takes them only before the first typesetter. Only the link is in the paint group, so that glyph runs split where it changes and `GlyphRun.link` can report it. The other three exist only here, so that `toSpanned()` gives the spans back and frames can paint them.
 
-- A character has one value of an attribute, so where two spans of one kind overlap, the later one is kept. The indents of overlapping margins still add up, and `toSpanned()` gives what a kept margin span does not indent by as a `LeadingMarginSpan.Standard` before it.
+- A character has one value of an attribute, so where two links or two spans of a value (a color, say) overlap, the later one is kept. The value of the clickable, leading margin and line background attributes is the list of all the spans that cover the range, so nested ones are all kept and `toSpanned()` gives each back over its whole range.
+- The indents of overlapping margins add up, and `toSpanned()` gives what the margin spans do not indent by as a `LeadingMarginSpan.Standard` before them. It sets the spans in the order in which they start, which is the order in which a frame paints them.
+- A margin span applies to whole paragraphs, also when it is empty; `ParagraphInput` finds them.
+- The native value refers to its spans weakly, and the typesetter keeps them (`Typesetter.spans`). A strong reference would leak: a span often refers to a screen that holds the typesetter, and the garbage collector does not see a cycle that goes through Core.
 - A span object can be in a `Spanned` only once: one that was set on separate ranges is on the last of them.
 
 - **Default attributes** go to Core as they are, all but replacements, and Core applies them where the text sets nothing. The converter only sets what a span changes, resolving a contextual span against the default typeface, size and horizontal scale.
@@ -72,10 +75,6 @@ Core draws; the wrapper supplies primitives.
 - `GlyphRun.draw`, `ComposedLine.draw` and `ComposedFrame.draw` call `TRGlyphRunDraw`, `TRComposedLineDraw` and `TRComposedFrameDraw`. The origin is that of the run on its baseline, of the container of the line (Core adds the line origin) and of the frame.
 - For the length of a draw call, a `Drawing` on the stack installs `TRDrawCallbacks` on the renderer (`drawGlyphImage`, `fillRect`, `drawReplacement`, `beginShadow`, `endShadow`) and removes them at the end. Glyphs are drawn as bitmaps; there is no glyph path callback.
 - Core only positions a replacement. `ReplacementDrawer` finds the holder by the replacement handle of the run, so edits that move the text do not matter, and draws it.
-
-## Equality
-
-`ComposedFrame`, `ComposedLine` and `GlyphRun` compare by content, as in Cocoa: the source string, ranges, metrics, places, glyphs and looks, including the obliqueness, the link and the replacement. A frame also compares the margin and line background spans that it paints, by identity; a `LeadingMarginSpan.Standard` paints nothing and is left out. `hashCode` uses the range only, so that hashing does not read the glyphs. A line keeps the string of the typesetter from the time it was made.
-- `ComposedFrame.draw` first paints the `LineBackgroundSpan`s and `LeadingMarginSpan`s of its source text in Kotlin, then draws the frame.
+- `ComposedFrame.draw` first paints the `LineBackgroundSpan`s and `LeadingMarginSpan`s of its source text in Kotlin, then draws the frame. The source text is the `toSpanned()` of the typesetter, made on the first draw if the typesetter is immutable (`Typesetter.frameSource`), as the views that draw line by line do not need it.
 - `Renderer` writes each setting to Core when it is set, and Core restores the renderer after drawing. `Renderer.drawGlyphs` draws glyphs that are not in a run through `TRRendererEnumerateGlyphPlacements`, and applies the shadow itself. A shadow is not rendered on a hardware accelerated canvas.
 - A glyph bitmap is created once per glyph image and cached on it; `GlyphImage.bitmap` returns that same bitmap, so it must never be modified.

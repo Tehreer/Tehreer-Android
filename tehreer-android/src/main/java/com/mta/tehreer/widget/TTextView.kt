@@ -365,7 +365,8 @@ open class TTextView : ScrollView {
      * The rectangles are returned even if they are scrolled out of the view. An empty list is
      * returned when the span is not in the displayed text or the text is not laid out yet.
      *
-     * @param span A span of the text being displayed.
+     * @param span A span of the text being displayed, which is [spanned], or [Typesetter.toSpanned]
+     *        of the [typesetter] if that was set.
      * @return The rectangles that the span covers, in the order of the lines.
      */
     fun getSpanRects(span: Any): List<RectF> {
@@ -441,6 +442,10 @@ open class TTextView : ScrollView {
      *
      * A typesetter is preferred over spanned as it avoids an extra step of creating typesetter
      * from spanned.
+     *
+     * The spans of the displayed text are then those of [Typesetter.toSpanned]. A plain `URLSpan` or
+     * a color span there is not the object that the typesetter was made from, so take it from that
+     * text to find its place with [getSpanRects] or [getSpanBounds].
      *
      * @see text
      * @see spanned

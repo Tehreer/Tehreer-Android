@@ -44,8 +44,14 @@ internal sealed class TextSource {
     /** A spanned text with the attributes that apply where its spans give none. */
     data class SpannedSource(val spanned: Spanned, val defaultAttributes: List<Attribute>) : TextSource()
 
-    /** A typesetter that is made by the caller and stays owned by it. */
-    data class TypesetterSource(val typesetter: Typesetter) : TextSource()
+    /**
+     * A typesetter that is made by the caller and stays owned by it. It is compared by identity: a
+     * mutable typesetter can be edited after it is shown, and would then be equal to its new copy.
+     */
+    class TypesetterSource(val typesetter: Typesetter) : TextSource() {
+        override fun equals(other: Any?) = other is TypesetterSource && typesetter === other.typesetter
+        override fun hashCode() = System.identityHashCode(typesetter)
+    }
 
     /** Makes the typesetter of the source, or `null` if there is nothing to show. */
     fun createTypesetter(): Typesetter? {

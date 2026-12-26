@@ -21,7 +21,6 @@ import android.text.Spanned
 import android.text.style.BackgroundColorSpan
 import android.text.style.ClickableSpan
 import android.text.style.ForegroundColorSpan
-import android.text.style.LeadingMarginSpan
 import android.text.style.LineBackgroundSpan
 import android.text.style.LocaleSpan
 import android.text.style.MetricAffectingSpan
@@ -173,30 +172,50 @@ internal class SpannedConverter(
                 set(Attribute.HeadIndent(paragraph.restMargin), start, end)
                 set(Attribute.FirstIndentLineCount(paragraph.firstLineCount), start, end)
             }
+            if (paragraph.paintedMargins.isNotEmpty()) {
+                set(Attribute.LeadingMargin(paragraph.paintedMargins), start, end)
+            }
         }
     }
 
-    // The spans that Core does not know, which the frames and the text views look for. Where two
-    // of one kind overlap, the later one is kept.
+    // The spans that Core does not know, which the frames and the text views look for. The margins
+    // are set with the paragraphs.
     private fun setUnknownSpanAttributes() {
-        for (span in spanned.getSpans(0, spanned.length, ClickableSpan::class.java)) {
-            // A subclass can do something else than opening its address.
-            val attribute = if (span.javaClass == URLSpan::class.java) {
-                Attribute.Link((span as URLSpan).url ?: "")
-            } else {
-                Attribute.Clickable(span)
+        // A subclass can do something else than opening its address.
+        fun isLink(span: ClickableSpan) = span.javaClass == URLSpan::class.java
+
+        for (span in spanned.getSpans(0, spanned.length, URLSpan::class.java)) {
+            if (isLink(span)) {
+                forEachRange(span) { start, end -> set(Attribute.Link(span.url ?: ""), start, end) }
+            }
+        }
+        forEachOverlap(ClickableSpan::class.java) { spans, start, end ->
+            val clickables = spans.filterNot { isLink(it) }
+            if (clickables.isNotEmpty()) {
+                set(Attribute.Clickable(clickables), start, end)
+            }
+        }
+        forEachOverlap(LineBackgroundSpan::class.java) { spans, start, end ->
+            set(Attribute.LineBackground(spans), start, end)
+        }
+    }
+
+    /** Goes through the ranges that the same spans of a kind cover, with these spans. */
+    private inline fun <T : Any> forEachOverlap(
+        kind: Class<T>, action: (spans: List<T>, start: Int, end: Int) -> Unit
+    ) {
+        var start = 0
+
+        while (start < spanned.length) {
+            val end = spanned.nextSpanTransition(start, spanned.length, kind)
+            // An empty span is found as well where the range begins.
+            val spans = spanned.getSpans(start, end, kind).filter { spanned.getSpanEnd(it) > start }
+
+            if (spans.isNotEmpty()) {
+                action(spans, start, end)
             }
 
-            forEachRange(span) { start, end -> set(attribute, start, end) }
-        }
-        for (span in spanned.getSpans(0, spanned.length, LineBackgroundSpan::class.java)) {
-            forEachRange(span) { start, end -> set(Attribute.LineBackground(span), start, end) }
-        }
-        for (span in spanned.getSpans(0, spanned.length, LeadingMarginSpan::class.java)) {
-            // A standard margin only indents, which the indent attributes do.
-            if (span.javaClass != LeadingMarginSpan.Standard::class.java) {
-                forEachRange(span) { start, end -> set(Attribute.LeadingMargin(span), start, end) }
-            }
+            start = end
         }
     }
 }

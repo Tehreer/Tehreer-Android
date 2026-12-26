@@ -53,6 +53,9 @@ internal class ParagraphInput(
     var firstLineCount = 1
         private set
 
+    /** The spans that paint a margin, which a standard one does not. */
+    val paintedMargins = ArrayList<LeadingMarginSpan>()
+
     private fun add(span: Any) {
         if (span is AlignmentSpan) {
             alignment = when (span.alignment) {
@@ -67,6 +70,9 @@ internal class ParagraphInput(
             firstMargin += span.getLeadingMargin(true)
             restMargin += span.getLeadingMargin(false)
 
+            if (span.javaClass != LeadingMarginSpan.Standard::class.java) {
+                paintedMargins.add(span)
+            }
             if (span is LeadingMarginSpan2) {
                 firstLineCount = maxOf(firstLineCount, span.leadingMarginLineCount)
             }
