@@ -109,6 +109,9 @@ jobject getGlyphImageBitmap(JNIEnv *env, TRGlyphImageRef image)
             env->DeleteLocalRef(bitmap);
             return env->NewLocalRef(static_cast<jobject>(data));
         }
+    } else {
+        /* The bitmap is a copy of the pixels, which the glyph cache has to count as well. */
+        TRGlyphImageSetNativeByteCount(image, TRGlyphImageGetByteCount(image));
     }
 
     return bitmap;

@@ -15,6 +15,11 @@
  */
 package com.mta.tehreer.graphics
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import com.mta.tehreer.collections.FloatList
+import com.mta.tehreer.collections.IntList
+import com.mta.tehreer.collections.PointList
 import com.mta.tehreer.util.TypefaceStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -67,6 +72,52 @@ class GlyphCacheTest {
         subject.clear()
 
         assertEquals(0L, subject.size)
+    }
+
+    @Test
+    fun sizeIncludesTheBitmapOfAGlyph() {
+        // Given
+        val subject = GlyphCache(1024L * 1024L)
+        val renderer = Renderer()
+        renderer.typeface = TypefaceStore.nafeesWeb
+        renderer.typeSize = 32.0f
+        renderer.glyphCache = subject
+
+        val glyphId = renderer.typeface!!.getGlyphId('ت'.code)
+        val image = renderer.getGlyphImage(glyphId)!!
+        val size = subject.size
+
+        // When
+        image.bitmap
+        renderer.getGlyphImage(glyphId)
+
+        // Then
+        assertEquals(size + image.width * image.height, subject.size)
+    }
+
+    @Test
+    fun drawnGlyphsStayWithinTheCapacity() {
+        // Given
+        val subject = GlyphCache(16L * 1024L)
+        val renderer = Renderer()
+        renderer.typeface = TypefaceStore.nafeesWeb
+        renderer.typeSize = 64.0f
+        renderer.glyphCache = subject
+
+        val glyphIds = IntArray(40) { it + 20 }
+        val canvas = Canvas(Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888))
+
+        // When
+        renderer.drawGlyphs(
+            canvas,
+            IntList.of(*glyphIds),
+            PointList.of(*FloatArray(glyphIds.size * 2)),
+            FloatList.of(*FloatArray(glyphIds.size))
+        )
+
+        // Then
+        assertTrue(subject.size > 0L)
+        assertTrue(subject.size <= subject.capacity)
     }
 
     @Test

@@ -64,7 +64,8 @@ class GlyphCache private constructor(
         }
 
     /**
-     * The number of bytes that this cache holds at the moment.
+     * The number of bytes that this cache holds at the moment, the bitmaps of the glyphs that were
+     * drawn included.
      */
     val size: Long
         get() = nGetSize(nativeCache)
