@@ -74,7 +74,7 @@ import com.mta.tehreer.layout.Typesetter
  * @param strokeMiter The limit at which a miter is cut off.
  * @param state The state that answers the questions about the text.
  * @param onTap Called when the text is tapped, with the index of the char under the finger, or
- *     `null` if there is no char there.
+ *     `null` if there is no char there. Without it, a tap goes to what is around the text.
  * @param onFrameReady Called each time the text has been laid out for its size, with the number of
  *     its lines and the size of its frame in pixels.
  */
@@ -335,17 +335,25 @@ private fun StyledTextLayout(
     onTap: State<((Int?) -> Unit)?>,
     content: @Composable () -> Unit
 ) {
+    // Detecting taps consumes them, so without a listener they are left to what is around the text,
+    // such as a clickable row.
+    val tapModifier = if (onTap.value != null) {
+        Modifier.pointerInput(Unit) {
+            detectTapGestures { position ->
+                onTap.value?.invoke(state.getCharIndexAtPosition(position.x, position.y))
+            }
+        }
+    } else {
+        Modifier
+    }
+
     Layout(
         content = content,
         modifier = modifier
             .onSizeChanged { newSize ->
                 manager.refreshLayout(Point(newSize.width, newSize.height))
             }
-            .pointerInput(Unit) {
-                detectTapGestures { position ->
-                    onTap.value?.invoke(state.getCharIndexAtPosition(position.x, position.y))
-                }
-            },
+            .then(tapModifier),
         measurePolicy = { measurables, constraints ->
             // Determine the container size to request from manager (in pixels).
             val containerWidth = if (constraints.hasBoundedWidth) {
