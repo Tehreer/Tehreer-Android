@@ -72,8 +72,31 @@ internal fun TextContainer.detachOrphanViews() {
 
 private fun TextContainer.detachView(attachment: ViewAttachment, view: View) {
     attachmentViews.remove(attachment)
-    attachment.view = null
+    forgetView(attachment, view)
     removeView(view)
+}
+
+/** The same text can be in another container by now, whose view is left alone. */
+private fun forgetView(attachment: ViewAttachment, view: View) {
+    if (attachment.view === view) {
+        attachment.view = null
+    }
+}
+
+/**
+ * Lets the attachments go of the views, which this container keeps in case it comes back. The text
+ * can live much longer than the container, and would keep the views and their activity with it.
+ */
+internal fun TextContainer.forgetAttachmentViews() {
+    for ((attachment, view) in attachmentViews) {
+        forgetView(attachment, view)
+    }
+}
+
+internal fun TextContainer.restoreAttachmentViews() {
+    for ((attachment, view) in attachmentViews) {
+        attachment.view = view
+    }
 }
 
 /**
@@ -113,7 +136,9 @@ internal fun TextContainer.layoutViews() {
             view = measuredViews.remove(attachment) ?: attachment.createView(context)
 
             attachmentViews[attachment] = view
-            attachment.view = view
+            if (!hasLeftWindow) {
+                attachment.view = view
+            }
 
             addView(view, ViewGroup.LayoutParams(rect.width(), rect.height()))
         }

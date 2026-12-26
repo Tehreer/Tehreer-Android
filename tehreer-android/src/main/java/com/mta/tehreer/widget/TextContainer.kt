@@ -107,8 +107,11 @@ internal class TextContainer : ViewGroup {
     private var isTextNew = true
     private var pendingScrollCharIndex = -1
 
-    private val executor: Executor = Executors.newCachedThreadPool()
     private var textTask: TextResolvingTask? = null
+
+    /** Whether this container has left its window, when no attachment may hold on to its view. */
+    internal var hasLeftWindow = false
+        private set
 
     constructor(context: Context) : super(context) {
         setup()
@@ -197,6 +200,20 @@ internal class TextContainer : ViewGroup {
         } else {
             visibleRect.set(0, 0, scrollWidth, scrollHeight)
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+
+        hasLeftWindow = false
+        restoreAttachmentViews()
+    }
+
+    override fun onDetachedFromWindow() {
+        hasLeftWindow = true
+        forgetAttachmentViews()
+
+        super.onDetachedFromWindow()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -868,4 +885,9 @@ internal class TextContainer : ViewGroup {
             properties.strokeMiter = strokeMiter
             updateLineViews()
         }
+
+    private companion object {
+        /** Shared by all containers, so that each of them does not keep idle threads of its own. */
+        val executor: Executor = Executors.newCachedThreadPool()
+    }
 }

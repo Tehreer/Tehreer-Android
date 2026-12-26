@@ -23,7 +23,6 @@ import android.graphics.Color
 import android.graphics.RectF
 import android.text.Spanned
 import android.util.AttributeSet
-import android.util.Log
 import android.view.Gravity
 import android.view.View
 import androidx.annotation.ColorInt
@@ -169,16 +168,11 @@ open class TLabel : View {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val t1 = System.nanoTime()
-
         canvas.save()
 
         composedFrame?.let { it.draw(renderer, canvas, frameLeft, frameTop) }
 
         canvas.restore()
-
-        val t2 = System.nanoTime()
-        Log.i("Tehreer", "Time taken to render label: " + ((t2 - t1) * 1E-6))
     }
 
     private fun updateFrame(paddingLeft: Float, paddingTop: Float, layoutWidth: Float, layoutHeight: Float) {
@@ -187,8 +181,6 @@ open class TLabel : View {
         textHeight = 0
 
         currentTypesetter?.let { typesetter ->
-            val t1 = System.nanoTime()
-
             frameLeft = paddingLeft
             frameTop = paddingTop
 
@@ -201,9 +193,6 @@ open class TLabel : View {
 
             textWidth = (frame.width + 0.5f).toInt()
             textHeight = (frame.height + 0.5f).toInt()
-
-            val t2 = System.nanoTime()
-            Log.i("Tehreer", "Time taken to resolve frame: " + ((t2 - t1) * 1E-6))
         }
     }
 
@@ -213,8 +202,6 @@ open class TLabel : View {
         }
 
         currentTypesetter = null
-
-        val t1 = System.nanoTime()
 
         val text = currentText
         val spanned = currentSpanned
@@ -234,9 +221,6 @@ open class TLabel : View {
                 currentTypesetter = Typesetter(spanned, defaultAttributes)
             }
         }
-
-        val t2 = System.nanoTime()
-        Log.i("Tehreer", "Time taken to create typesetter: " + ((t2 - t1) * 1E-6))
 
         requestLayout()
         invalidate()

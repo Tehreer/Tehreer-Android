@@ -111,6 +111,56 @@ class TTextViewViewAttachmentTest {
     /** The rect of the view in the coordinates of the container. */
     private fun rectOf(span: ViewAttachment): Rect = onMain { boundsOf(span.view!!) }
 
+    /** What a window does to the container; the host has none. */
+    private fun sendWindowEvent(name: String) = onMain {
+        val method = host.container.javaClass.getDeclaredMethod(name)
+        method.isAccessible = true
+        method.invoke(host.container)
+    }
+
+    // The window.
+
+    @Test
+    fun anAttachmentLetsGoOfItsViewWhileTheTextViewIsOutOfTheWindow() {
+        // Given
+        val span = block()
+        host.show(spannedOf { appendView(span) })
+        val view = span.view!!
+
+        // When
+        sendWindowEvent("onDetachedFromWindow")
+
+        // Then
+        assertNull(span.view)
+        assertSame(host.container, view.parent)
+
+        // When
+        sendWindowEvent("onAttachedToWindow")
+
+        // Then
+        assertSame(view, span.view)
+        assertEquals(1, span.created.size)
+    }
+
+    @Test
+    fun leavingTheWindowKeepsTheViewThatAnotherTextViewMade() {
+        // Given
+        val span = block()
+        val text = spannedOf { appendView(span) }
+        host.show(text)
+
+        val other = TextViewHost()
+        other.show(text)
+        val view = span.view!!
+
+        // When
+        sendWindowEvent("onDetachedFromWindow")
+
+        // Then
+        assertSame(other.container, view.parent)
+        assertSame(view, span.view)
+    }
+
     // Blocks.
 
     @Test

@@ -78,7 +78,10 @@ abstract class ViewAttachment : TextReplacement {
         INLINE
     }
 
-    /** The view that is attached to the text view right now, or `null` if there is none. */
+    /**
+     * The view that is attached to the text view right now, or `null` if there is none or if the
+     * text view has left its window.
+     */
     var view: View? = null
         internal set
 
