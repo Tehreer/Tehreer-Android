@@ -95,7 +95,7 @@ The instrumented tests need a device or an emulator:
 
 - `:tehreer-android:buildCMakeDebug` compiles only the native code, the quickest check of a JNI change.
 - Add `--offline` when the dependencies are already cached.
-- CI (`.github/workflows/ci.yml`: pushes to `main` and `develop`, and pull requests, unless only Markdown files changed) runs `bundle exec fastlane android ci` with an API 29 x86_64 emulator: the first Gradle command above, then all instrumented tests. It does not run the JVM unit tests, so run them yourself.
+- CI (`.github/workflows/ci.yml`: pushes to `main` and `develop`, and pull requests, unless only Markdown files changed) runs `bundle exec fastlane android ci` with an API 29 x86_64 emulator: the first Gradle command above, then the JVM unit tests, then all instrumented tests.
 - Tests are JUnit 4, written in Kotlin. Add a test for every bridged capability, next to the neighbouring one.
   - Never start the name of a test function with `test`: name it after the behaviour (`setStringRemovesTheAttributes`).
   - Write a test as "Given, When, Then" where possible, with a `// Given`, `// When` and `// Then` comment above each part. Leave out a part that a test does not have.

@@ -13,6 +13,14 @@ platform :android do
     )
   end
 
+  desc "Run the JVM unit tests"
+  lane :unit_test do
+    gradle(
+      task: ":tehreer-android:testDebugUnitTest",
+      flags: "--stacktrace"
+    )
+  end
+
   desc "Run the instrumentation tests on the attached device or emulator"
   lane :test do
     gradle(
@@ -24,6 +32,7 @@ platform :android do
   desc "Build everything and run all tests"
   lane :ci do
     build
+    unit_test
     test
   end
 end

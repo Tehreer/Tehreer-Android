@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Build and Instrumentation Tests
+    name: Build and Tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -78,4 +78,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: android-test-reports
-          path: tehreer-android/build/reports/androidTests
+          path: |
+            tehreer-android/build/reports/tests
+            tehreer-android/build/reports/androidTests
