@@ -376,7 +376,7 @@ open class Typesetter internal constructor(
             AttributeType.FONT_FEATURES -> {
                 val values = nGetFontFeatures(value)
                 Attribute.FontFeatures(
-                    (0 until values.size step 2).map { FontFeature.of(values[it], values[it + 1]) }.toSet()
+                    (0 until values.size step 2).map { FontFeature(values[it], values[it + 1]) }.toSet()
                 )
             }
             AttributeType.TEXT_ALIGNMENT -> textAlignmentOf(value.toInt())?.let { Attribute.TextAlignment(it) }

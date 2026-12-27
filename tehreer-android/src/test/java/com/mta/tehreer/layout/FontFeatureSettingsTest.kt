@@ -23,7 +23,7 @@ import org.junit.Test
 
 class FontFeatureSettingsTest {
     private fun features(vararg features: Pair<String, Int>) =
-        features.map { FontFeature.of(SfntTag.make(it.first), it.second) }.toSet()
+        features.map { FontFeature(SfntTag.make(it.first), it.second) }.toSet()
 
     @Test
     fun cssSettings() {

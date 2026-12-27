@@ -168,9 +168,9 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
         buildSubject({ subject ->
             // Given
             val features = LinkedHashSet<FontFeature>()
-            features.add(FontFeature.of(SfntTag.make("aalt"), 3))
-            features.add(FontFeature.of(SfntTag.make("liga"), 0))
-            features.add(FontFeature.of(SfntTag.make("cswh"), 1))
+            features.add(FontFeature(SfntTag.make("aalt"), 3))
+            features.add(FontFeature(SfntTag.make("liga"), 0))
+            features.add(FontFeature(SfntTag.make("cswh"), 1))
 
             // When
             subject.fontFeatures = features

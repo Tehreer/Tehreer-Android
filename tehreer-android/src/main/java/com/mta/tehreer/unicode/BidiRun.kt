@@ -21,28 +21,16 @@ import androidx.annotation.Keep
 /**
  * A `BidiRun` object represents a sequence of characters which have the same embedding level. The
  * direction of run is considered right-to-left, if its embedding level is odd.
+ *
+ * @property startIndex The index to the first character of this run in source text.
+ * @property endIndex The index after the last character of this run in source text.
+ * @property embeddingLevel The embedding level of this run.
  */
-class BidiRun @Keep constructor(
-    /**
-     * The index to the first character of this run in source text.
-     */
-    @JvmField var startIndex: Int,
-
-    /**
-     * The index after the last character of this run in source text.
-     */
-    @JvmField var endIndex: Int,
-
-    /**
-     * The embedding level of this run.
-     */
-    @JvmField var embeddingLevel: Byte
+data class BidiRun @Keep constructor(
+    val startIndex: Int,
+    val endIndex: Int,
+    val embeddingLevel: Byte
 ) {
-    /**
-     * Constructs a bidi run object.
-     */
-    constructor() : this(0, 0, 0)
-
     /**
      * Returns `true` if the embedding level of this run is odd.
      *
@@ -50,34 +38,4 @@ class BidiRun @Keep constructor(
      */
     val isRightToLeft: Boolean
         get() = (embeddingLevel.toInt() and 1) == 1
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-        if (other == null || javaClass != other.javaClass) {
-            return false
-        }
-
-        other as BidiRun
-
-        return startIndex == other.startIndex
-            && endIndex == other.endIndex
-            && embeddingLevel == other.embeddingLevel
-    }
-
-    override fun hashCode(): Int {
-        var result = startIndex
-        result = 31 * result + endIndex
-        result = 31 * result + embeddingLevel
-
-        return result
-    }
-
-    override fun toString(): String {
-        return "BidiRun{startIndex=$startIndex" +
-            ", endIndex=$endIndex" +
-            ", embeddingLevel=$embeddingLevel" +
-            "}"
-    }
 }

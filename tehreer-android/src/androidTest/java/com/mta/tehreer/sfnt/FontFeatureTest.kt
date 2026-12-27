@@ -20,7 +20,6 @@ import org.junit.Assert.assertEquals
 
 
 import com.mta.tehreer.test.HashableTestSuite
-import com.mta.tehreer.util.DescriptionBuilder
 
 import org.junit.Before
 import org.junit.Test
@@ -33,27 +32,21 @@ class FontFeatureTest : HashableTestSuite<FontFeature>(FontFeature::class.java) 
     private var value: Int = 2
 
     protected override fun buildIdentical(fontFeature: FontFeature): FontFeature {
-        return FontFeature.of(fontFeature.tag(), fontFeature.value())
+        return FontFeature(fontFeature.tag, fontFeature.value)
     }
 
     @Before
     fun setUp() {
-        subject = FontFeature.of(tag, value)
+        subject = FontFeature(tag, value)
     }
 
     @Test
     fun describesItself() {
-        val description = DescriptionBuilder
-                .of(FontFeature::class.java)
-                .put("tag", SfntTag.toString(tag))
-                .put("value", value)
-                .build()
-
         // When
         val string = subject.toString()
 
         // Then
-        assertEquals(string, description)
+        assertEquals("FontFeature(tag=aalt, value=2)", string)
     }
 }
 

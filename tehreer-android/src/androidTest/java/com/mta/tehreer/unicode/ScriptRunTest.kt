@@ -20,7 +20,6 @@ import org.junit.Assert.assertEquals
 
 
 import com.mta.tehreer.test.HashableTestSuite
-import com.mta.tehreer.util.DescriptionBuilder
 
 import org.junit.Before
 import org.junit.Test
@@ -44,18 +43,11 @@ class ScriptRunTest : HashableTestSuite<ScriptRun>(ScriptRun::class.java) {
 
     @Test
     fun describesItself() {
-        val description = DescriptionBuilder
-                .of(ScriptRun::class.java)
-                .put("startIndex", startIndex)
-                .put("endIndex", endIndex)
-                .put("script", script)
-                .build()
-
         // When
         val string = subject.toString()
 
         // Then
-        assertEquals(string, description)
+        assertEquals("ScriptRun(startIndex=0, endIndex=4, script=$script)", string)
     }
 }
 

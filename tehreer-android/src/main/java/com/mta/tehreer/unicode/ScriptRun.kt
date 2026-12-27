@@ -18,50 +18,13 @@ package com.mta.tehreer.unicode
 
 /**
  * A `ScriptRun` object represents a sequence of characters which have the same script.
+ *
+ * @property startIndex The index to the first character of this run in source text.
+ * @property endIndex The index after the last character of this run in source text.
+ * @property script The resolved script of this run, which is one of the constants of [Script].
  */
-class ScriptRun(
-    /**
-     * The index to the first character of this run in source text.
-     */
-    @JvmField var startIndex: Int,
-
-    /**
-     * The index after the last character of this run in source text.
-     */
-    @JvmField var endIndex: Int,
-
-    /**
-     * The resolved script of this run.
-     */
-    @JvmField var script: Int
-) {
-    /**
-     * Constructs a script run object.
-     */
-    constructor() : this(0, 0, 0)
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-        if (other == null || javaClass != other.javaClass) {
-            return false
-        }
-
-        other as ScriptRun
-
-        return startIndex == other.startIndex && endIndex == other.endIndex && script == other.script
-    }
-
-    override fun hashCode(): Int {
-        var result = startIndex
-        result = 31 * result + endIndex
-        result = 31 * result + script
-
-        return result
-    }
-
-    override fun toString(): String {
-        return "ScriptRun{startIndex=$startIndex, endIndex=$endIndex, script=$script}"
-    }
-}
+data class ScriptRun(
+    val startIndex: Int,
+    val endIndex: Int,
+    val script: Int
+)

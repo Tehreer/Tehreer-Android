@@ -20,79 +20,19 @@ import androidx.annotation.Size
 
 /**
  * Represents font named style.
+ *
+ * @property styleName The style name.
+ * @property coordinates The variation coordinates, in the order of the variation axes.
+ * @property postScriptName The post script name.
+ *
+ * @throws IllegalArgumentException if `coordinates` is empty.
  */
-class NamedStyle private constructor(
-    private val styleName: String,
-    private val coordinates: FloatArray,
-    private val postScriptName: String?
+data class NamedStyle(
+    val styleName: String,
+    @Size(min = 1) val coordinates: List<Float>,
+    val postScriptName: String?
 ) {
-    /**
-     * Returns the style name.
-     *
-     * @return The style name.
-     */
-    fun styleName(): String {
-        return styleName
-    }
-
-    /**
-     * Returns the coordinates.
-     *
-     * @return The coordinates.
-     */
-    fun coordinates(): FloatArray {
-        return coordinates.copyOf()
-    }
-
-    /**
-     * Returns the post script name.
-     *
-     * @return The post script name.
-     */
-    fun postScriptName(): String? {
-        return postScriptName
-    }
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-        if (other == null || javaClass != other.javaClass) {
-            return false
-        }
-
-        other as NamedStyle
-
-        return styleName == other.styleName
-            && coordinates.contentEquals(other.coordinates)
-            && postScriptName == other.postScriptName
-    }
-
-    override fun hashCode(): Int {
-        var result = styleName.hashCode()
-        result = 31 * result + coordinates.contentHashCode()
-        result = 31 * result + (postScriptName?.hashCode() ?: 0)
-
-        return result
-    }
-
-    companion object {
-        /**
-         * Returns a named style object with the specified values.
-         *
-         * @param styleName The style name.
-         * @param coordinates The variation coordinates.
-         * @param postScriptName The post script name.
-         * @return A new named style object.
-         */
-        fun of(
-            styleName: String,
-            @Size(min = 1) coordinates: FloatArray,
-            postScriptName: String?
-        ): NamedStyle {
-            require(coordinates.isNotEmpty()) { "The coordinates array is empty" }
-
-            return NamedStyle(styleName, coordinates, postScriptName)
-        }
+    init {
+        require(coordinates.isNotEmpty()) { "The coordinates list is empty" }
     }
 }

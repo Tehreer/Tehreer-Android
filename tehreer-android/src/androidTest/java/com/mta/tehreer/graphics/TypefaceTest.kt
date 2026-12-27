@@ -39,7 +39,7 @@ class TypefaceTest {
     @Test
     fun variationInstanceIsVariable() {
         val axes = typeface.variationAxes!!
-        val instance = typeface.getVariationInstance(FloatArray(axes.size) { axes[it].defaultValue() })!!
+        val instance = typeface.getVariationInstance(FloatArray(axes.size) { axes[it].defaultValue })!!
 
         assertTrue(instance.isVariable)
     }

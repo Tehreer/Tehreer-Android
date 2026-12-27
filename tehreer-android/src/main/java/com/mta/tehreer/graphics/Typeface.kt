@@ -49,7 +49,7 @@ class Typeface {
             val handle = root.nativeTypeface
 
             List(root.nGetVariationAxisCount(handle)) {
-                VariationAxis.of(
+                VariationAxis(
                     root.nGetVariationAxisTag(handle, it),
                     root.nGetVariationAxisName(handle, it),
                     root.nGetVariationAxisFlags(handle, it),
@@ -66,9 +66,10 @@ class Typeface {
 
             if (axisCount > 0) {
                 List(root.nGetNamedStyleCount(handle)) {
-                    NamedStyle.of(
+                    NamedStyle(
                         root.nGetNamedStyleName(handle, it),
-                        FloatBufferList(root, root.nGetNamedStyleCoordinatesPtr(handle, it), axisCount).toArray(),
+                        FloatBufferList(root, root.nGetNamedStyleCoordinatesPtr(handle, it), axisCount)
+                            .toArray().asList(),
                         root.nGetNamedStylePostScriptName(handle, it)
                     )
                 }.takeIf { it.isNotEmpty() }
@@ -90,10 +91,11 @@ class Typeface {
 
             if (entryCount > 0) {
                 List(root.nGetPredefinedPaletteCount(handle)) {
-                    ColorPalette.of(
+                    ColorPalette(
                         root.nGetPredefinedPaletteName(handle, it),
                         root.nGetPredefinedPaletteFlags(handle, it),
-                        Int32BufferIntList(root, root.nGetPredefinedPaletteColorsPtr(handle, it), entryCount).toArray()
+                        Int32BufferIntList(root, root.nGetPredefinedPaletteColorsPtr(handle, it), entryCount)
+                            .toArray().asList()
                     )
                 }.takeIf { it.isNotEmpty() }
             } else {

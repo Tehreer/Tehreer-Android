@@ -482,7 +482,7 @@ class TypesetterTest {
     }
 
     private fun features(tag: String, value: Int) =
-        FontFeature.of(SfntTag.make(tag), value)
+        FontFeature(SfntTag.make(tag), value)
 
     @Test
     fun fontFeaturesOfATextAppearanceSpan() {

@@ -22,7 +22,6 @@ import org.junit.Assert.assertTrue
 
 
 import com.mta.tehreer.test.HashableTestSuite
-import com.mta.tehreer.util.DescriptionBuilder
 
 import org.junit.Before
 import org.junit.Test
@@ -47,7 +46,7 @@ class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
     @Test
     fun isRightToLeftForEvenLevel() {
         // Given
-        subject.embeddingLevel = 0
+        subject = BidiRun(startIndex, endIndex, 0)
 
         // When
         val isRightToLeft = subject.isRightToLeft
@@ -59,7 +58,7 @@ class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
     @Test
     fun isRightToLeftForOddLevel() {
         // Given
-        subject.embeddingLevel = 1
+        subject = BidiRun(startIndex, endIndex, 1)
 
         // When
         val isRightToLeft = subject.isRightToLeft
@@ -70,18 +69,11 @@ class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
 
     @Test
     fun describesItself() {
-        val description = DescriptionBuilder
-                .of(BidiRun::class.java)
-                .put("startIndex", startIndex)
-                .put("endIndex", endIndex)
-                .put("embeddingLevel", embeddingLevel)
-                .build()
-
         // When
         val string = subject.toString()
 
         // Then
-        assertEquals(string, description)
+        assertEquals("BidiRun(startIndex=0, endIndex=4, embeddingLevel=1)", string)
     }
 }
 

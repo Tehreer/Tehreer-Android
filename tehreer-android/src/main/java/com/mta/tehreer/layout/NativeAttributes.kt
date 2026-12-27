@@ -111,8 +111,8 @@ internal fun <T> withNativeAttributes(
                 is Attribute.DecorationColor -> attribute.color.toLong()
                 is Attribute.Language -> attribute.tag.toLong()
                 is Attribute.FontFeatures -> Typesetter.nCreateFontFeatures(
-                    attribute.features.map { it.tag() }.toIntArray(),
-                    attribute.features.map { it.value() }.toIntArray()
+                    attribute.features.map { it.tag }.toIntArray(),
+                    attribute.features.map { it.value }.toIntArray()
                 ).also { features.add(it) }
                 is Attribute.TextAlignment -> CORE_ALIGNMENTS.indexOf(attribute.alignment).toLong()
                 is Attribute.FirstLineHeadIndent -> bitsOf(attribute.indent)

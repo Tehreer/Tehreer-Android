@@ -17,12 +17,14 @@
 package com.mta.tehreer.sfnt.tables
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 
 import android.graphics.Rect
 
+import com.mta.tehreer.collections.ByteList
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.TypefaceStore
@@ -107,32 +109,32 @@ class SfntTablesTest {
         val mac = name.recordAt(0)
         assertEquals(1, mac.nameId)
         assertEquals(1, mac.platformId)
-        assertEquals("Nafees Web Naskh", mac.string())
-        assertEquals("en", mac.locale().getLanguage())
+        assertEquals("Nafees Web Naskh", mac.string)
+        assertEquals("en", mac.locale.language)
 
         val windows = name.recordAt(11)
         assertEquals(1, windows.nameId)
         assertEquals(3, windows.platformId)
         assertEquals(1033, windows.languageId)
-        assertEquals("Nafees Web Naskh", windows.string())
-        assertEquals("en_US", windows.locale().toString())
+        assertEquals("Nafees Web Naskh", windows.string)
+        assertEquals("en_US", windows.locale.toString())
 
         var hasFamilyName = false
         for (i in 0 until name.recordCount()) {
             val record = name.recordAt(i)
-            assertTrue(record.bytes!!.size > 0)
+            assertTrue(record.bytes.size() > 0)
 
             // The typographic family name is the one that a typeface reports.
-            if (record.nameId == 16 && typeface.familyName.equals(record.string())) {
+            if (record.nameId == 16 && typeface.familyName.equals(record.string)) {
                 hasFamilyName = true
             }
         }
 
         assertTrue(hasFamilyName)
 
-        // A record is a copy, so changing it does not affect the table.
-        mac.bytes!![0] = 0
-        assertEquals("Nafees Web Naskh", name.recordAt(0).string())
+        // The records are equal by their values.
+        assertEquals(mac, mac.copy(bytes = ByteList.of(*mac.bytes.toArray())))
+        assertNotEquals(mac, windows)
     }
 
     @Test

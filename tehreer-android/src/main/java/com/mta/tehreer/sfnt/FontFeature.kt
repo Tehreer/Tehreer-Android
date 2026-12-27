@@ -18,62 +18,13 @@ package com.mta.tehreer.sfnt
 
 /**
  * Represents an OpenType Layout feature.
+ *
+ * @property tag The tag of the feature that identifies its typographic function and effects. It can
+ *           be made from a string with [SfntTag.make].
+ * @property value The value of the feature that modifies its behaviour.
  */
-class FontFeature private constructor(
-    private val tag: Int,
-    private val value: Int
-) {
-    /**
-     * Returns the tag of the feature that identifies its typographic function and effects.
-     *
-     * @return The tag of the feature that identifies its typographic function and effects.
-     */
-    fun tag(): Int {
-        return tag
-    }
-
-    /**
-     * Returns the value of the feature that modifies its behaviour.
-     *
-     * @return The value of the feature that modifies its behaviour.
-     */
-    fun value(): Int {
-        return value
-    }
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) {
-            return true
-        }
-        if (other == null || javaClass != other.javaClass) {
-            return false
-        }
-
-        other as FontFeature
-
-        return tag == other.tag && value == other.value
-    }
-
-    override fun hashCode(): Int {
-        return 31 * tag + value
-    }
-
+data class FontFeature(val tag: Int, val value: Int) {
     override fun toString(): String {
-        return "FontFeature{tag=${SfntTag.toString(tag)}, value=$value}"
-    }
-
-    companion object {
-        /**
-         * Returns a font feature object with the specified tag and value.
-         *
-         * A tag can be created from string by using [SfntTag.make] method.
-         *
-         * @param tag The tag of the feature that identifies its typographic function and effects.
-         * @param value The value of the feature that modifies its behaviour.
-         * @return A new font feature object.
-         */
-        fun of(tag: Int, value: Int): FontFeature {
-            return FontFeature(tag, value)
-        }
+        return "FontFeature(tag=${SfntTag.toString(tag)}, value=$value)"
     }
 }

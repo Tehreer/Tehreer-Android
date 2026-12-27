@@ -85,19 +85,19 @@ fun VariableFontsScreen(onBack: () -> Unit) {
 
     val base = remember(file, instanceIndex) { file?.typefaces?.getOrNull(instanceIndex) }
     val palettes = remember(base) {
-        base?.predefinedPalettes.orEmpty().map { PaletteInfo(it.name(), it.colors().toList()) }
+        base?.predefinedPalettes.orEmpty().map { PaletteInfo(it.name, it.colors) }
     }
     val coordinates = edited ?: base?.variationCoordinates
     val axes = remember(base, coordinates) {
         base?.variationAxes.orEmpty().withIndex()
-            .filter { (_, axis) -> axis.flags() and VariationAxis.FLAG_HIDDEN_AXIS == 0 }
+            .filter { (_, axis) -> axis.flags and VariationAxis.FLAG_HIDDEN_AXIS == 0 }
             .map { (index, axis) ->
                 AxisInfo(
                     index = index,
-                    name = axis.name().ifEmpty { SfntTag.toString(axis.tag()) },
-                    min = axis.minValue(),
-                    max = axis.maxValue(),
-                    value = coordinates?.getOrNull(index) ?: axis.defaultValue()
+                    name = axis.name.ifEmpty { SfntTag.toString(axis.tag) },
+                    min = axis.minValue,
+                    max = axis.maxValue,
+                    value = coordinates?.getOrNull(index) ?: axis.defaultValue
                 )
             }
     }
@@ -109,7 +109,8 @@ fun VariableFontsScreen(onBack: () -> Unit) {
             current = current.getVariationInstance(edited!!) ?: current
         }
         if (current != null && paletteIndex > 0) {
-            current = current.getColorInstance(base!!.predefinedPalettes!![paletteIndex].colors()) ?: current
+            val colors = base!!.predefinedPalettes!![paletteIndex].colors
+            current = current.getColorInstance(colors.toIntArray()) ?: current
         }
         current
     }

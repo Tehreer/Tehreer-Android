@@ -16,7 +16,8 @@
 
 package com.mta.tehreer.sfnt.tables
 
-import com.mta.tehreer.collections.Description
+import com.mta.tehreer.collections.ByteList
+import com.mta.tehreer.collections.JByteArrayList
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.sfnt.SfntTag
 import java.nio.charset.Charset
@@ -64,106 +65,54 @@ class NameTable private constructor(data: ByteArray) {
             throw IndexOutOfBoundsException("Index: $index")
         }
 
-        // The record is a copy, as its fields can be changed.
-        val record = records[index]
-
-        return Record(
-            record.nameId, record.platformId, record.languageId, record.encodingId,
-            record.bytes?.clone()
-        )
+        return records[index]
     }
 
     /**
      * Represents a single record of OpenType `name' table.
+     *
+     * @property nameId The name id of this record.
+     * @property platformId The platform id of this record.
+     * @property languageId The language id of this record.
+     * @property encodingId The encoding id of this record.
+     * @property bytes The encoded bytes of this record.
      */
-    class Record @JvmOverloads constructor(
-        /** The name id of this record. */
-        @JvmField var nameId: Int = 0,
-        /** The platform id of this record. */
-        @JvmField var platformId: Int = 0,
-        /** The language id of this record. */
-        @JvmField var languageId: Int = 0,
-        /** The encoding id of this record. */
-        @JvmField var encodingId: Int = 0,
-        /** The encoded bytes of this record. */
-        @JvmField var bytes: ByteArray? = null
+    data class Record(
+        val nameId: Int,
+        val platformId: Int,
+        val languageId: Int,
+        val encodingId: Int,
+        val bytes: ByteList
     ) {
         /**
          * Returns the locale of this record.
          */
-        fun locale(): Locale {
-            return Locale.Builder()
+        val locale: Locale
+            get() = Locale.Builder()
                 .setLanguage(SfntTables.getNameLanguage(platformId, languageId))
                 .setRegion(SfntTables.getNameRegion(platformId, languageId))
                 .setScript(SfntTables.getNameScript(platformId, languageId))
                 .setVariant(SfntTables.getNameVariant(platformId, languageId))
                 .build()
-        }
 
         /**
          * Returns the charset of the bytes of this record, or `null` if it is not known.
          */
-        fun charset(): Charset? {
-            return try {
+        val charset: Charset?
+            get() = try {
                 SfntTables.getNameCharset(platformId, encodingId)?.let { Charset.forName(it) }
             } catch (ignored: IllegalCharsetNameException) {
                 null
             } catch (ignored: UnsupportedCharsetException) {
                 null
             }
-        }
 
         /**
          * Returns the string that the bytes of this record represent, or `null` if their charset is
          * not known.
          */
-        fun string(): String? {
-            val charset = charset()
-            val bytes = bytes
-
-            return if (charset != null && bytes != null) String(bytes, charset) else null
-        }
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-            if (other == null || javaClass != other.javaClass) {
-                return false
-            }
-
-            other as Record
-
-            return nameId == other.nameId
-                && platformId == other.platformId
-                && languageId == other.languageId
-                && encodingId == other.encodingId
-                && bytes.contentEquals(other.bytes)
-        }
-
-        override fun hashCode(): Int {
-            var result = nameId
-            result = 31 * result + platformId
-            result = 31 * result + languageId
-            result = 31 * result + encodingId
-            result = 31 * result + bytes.contentHashCode()
-
-            return result
-        }
-
-        override fun toString(): String {
-            val charset = charset()
-
-            return "NameTable.Record{nameId=$nameId" +
-                ", platformId=$platformId" +
-                ", languageId=$languageId" +
-                ", encodingId=$encodingId" +
-                ", bytes=${Description.forByteArray(bytes!!)}" +
-                ", locale=${locale()}" +
-                ", charset=${charset?.name()}" +
-                ", string=${string()}" +
-                "}"
-        }
+        val string: String?
+            get() = charset?.let { String(bytes.toArray(), it) }
     }
 
     companion object {
@@ -223,7 +172,7 @@ class NameTable private constructor(data: ByteArray) {
                             table.readUInt16(offset),
                             table.readUInt16(offset + 4),
                             table.readUInt16(offset + 2),
-                            data.copyOfRange(stringStart.toInt(), stringStart.toInt() + length)
+                            JByteArrayList(data, stringStart.toInt(), length)
                         )
                     )
                 }

@@ -100,8 +100,8 @@ class ShapingEngine {
 
             nSetFontFeatures(
                 nativeEngine,
-                value.map { it.tag() }.toIntArray(),
-                value.map { it.value() }.toIntArray()
+                value.map { it.tag }.toIntArray(),
+                value.map { it.value }.toIntArray()
             )
         }
 

@@ -255,7 +255,7 @@ class MutableTypesetterTest {
             Attribute.DecorationColor(-0x1),
             Attribute.Underline(false),
             Attribute.Language(SfntTag.make("URD ")),
-            Attribute.FontFeatures(setOf(FontFeature.of(SfntTag.make("liga"), 0))),
+            Attribute.FontFeatures(setOf(FontFeature(SfntTag.make("liga"), 0))),
             Attribute.TextAlignment(TextAlignment.RIGHT),
             Attribute.FirstLineHeadIndent(4.0f),
             Attribute.HeadIndent(2.0f),

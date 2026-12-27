@@ -20,7 +20,6 @@ import org.junit.Assert.assertEquals
 
 
 import com.mta.tehreer.test.HashableTestSuite
-import com.mta.tehreer.util.DescriptionBuilder
 
 import org.junit.Before
 import org.junit.Test
@@ -44,18 +43,11 @@ class BidiPairTest : HashableTestSuite<BidiPair>(BidiPair::class.java) {
 
     @Test
     fun describesItself() {
-        val description = DescriptionBuilder
-                .of(BidiPair::class.java)
-                .put("charIndex", charIndex)
-                .put("actualCodePoint", actualCodePoint)
-                .put("pairingCodePoint", pairingCodePoint)
-                .build()
-
         // When
         val string = subject.toString()
 
         // Then
-        assertEquals(string, description)
+        assertEquals("BidiPair(charIndex=0, actualCodePoint=40, pairingCodePoint=41)", string)
     }
 }
 

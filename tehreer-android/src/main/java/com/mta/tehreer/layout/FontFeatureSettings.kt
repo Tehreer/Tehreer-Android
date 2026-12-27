@@ -39,7 +39,7 @@ internal fun parseFontFeatureSettings(settings: String): Set<FontFeature> {
             else -> text.toIntOrNull() ?: continue
         }
 
-        features[tag] = FontFeature.of(SfntTag.make(tag), value)
+        features[tag] = FontFeature(SfntTag.make(tag), value)
     }
 
     return features.values.toSet()

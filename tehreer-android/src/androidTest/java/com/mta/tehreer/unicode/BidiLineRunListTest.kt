@@ -64,7 +64,7 @@ class BidiLineRunListTest {
 
     @Test
     fun getForFirstIndex() {
-        val anyRun = BidiRun()
+        val anyRun = BidiRun(0, 4, 0)
         `when`(line.getVisualRun(0)).thenReturn(anyRun)
 
         // When
@@ -76,7 +76,7 @@ class BidiLineRunListTest {
 
     @Test
     fun getForLastIndex() {
-        val anyRun = BidiRun()
+        val anyRun = BidiRun(0, 4, 0)
         `when`(line.getVisualRun(1)).thenReturn(anyRun)
 
         // When
