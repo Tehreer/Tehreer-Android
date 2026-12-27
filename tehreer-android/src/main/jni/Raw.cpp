@@ -16,6 +16,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <jni.h>
 
 #include "JavaBridge.h"
@@ -26,6 +27,21 @@ using namespace Tehreer;
 static jint sizeOfIntPtr(JNIEnv *env, jclass clazz)
 {
     return sizeof(uintptr_t);
+}
+
+static jlong allocate(JNIEnv *env, jclass clazz, jlong size)
+{
+    return reinterpret_cast<jlong>(malloc(static_cast<size_t>(size)));
+}
+
+static void dispose(JNIEnv *env, jclass clazz, jlong pointer)
+{
+    free(reinterpret_cast<void *>(pointer));
+}
+
+static jobject createByteBuffer(JNIEnv *env, jclass clazz, jlong pointer, jlong size)
+{
+    return env->NewDirectByteBuffer(reinterpret_cast<void *>(pointer), size);
 }
 
 static jbyte getInt8Value(JNIEnv *env, jobject obj, jobject owner, jlong pointer)
@@ -114,6 +130,9 @@ static void copyFloatBuffer(JNIEnv *env, jclass clazz, jobject owner, jlong poin
 
 static JNINativeMethod JNI_METHODS[] = {
     { "sizeOfIntPtr", "()I", (void *)sizeOfIntPtr },
+    { "allocate", "(J)J", (void *)allocate },
+    { "dispose", "(J)V", (void *)dispose },
+    { "createByteBuffer", "(JJ)Ljava/nio/ByteBuffer;", (void *)createByteBuffer },
     { "getInt16Value", "(Ljava/lang/Object;J)S", (void *)getInt16Value },
     { "getIntPtrValue", "(Ljava/lang/Object;J)J", (void *)getIntPtrValue },
     { "getFloatValue", "(Ljava/lang/Object;J)F", (void *)getFloatValue },

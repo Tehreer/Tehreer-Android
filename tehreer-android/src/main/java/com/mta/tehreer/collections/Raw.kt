@@ -16,7 +16,9 @@
 
 package com.mta.tehreer.collections
 
+import androidx.annotation.VisibleForTesting
 import com.mta.tehreer.JniBridge.loadLibrary
+import java.nio.ByteBuffer
 
 /**
  * Reads the memory that native code owns. The pointers must stay valid while they are read, which
@@ -34,6 +36,14 @@ internal object Raw {
     val POINTER_SIZE = sizeOfIntPtr()
 
     @JvmStatic private external fun sizeOfIntPtr(): Int
+
+    // The memory of `allocate` stays valid until `dispose`, and so does a buffer over it.
+    @VisibleForTesting
+    @JvmStatic external fun allocate(size: Long): Long
+    @VisibleForTesting
+    @JvmStatic external fun dispose(pointer: Long)
+    @VisibleForTesting
+    @JvmStatic external fun createByteBuffer(pointer: Long, size: Long): ByteBuffer
 
     @JvmStatic external fun getInt8Value(owner: Any?, pointer: Long): Byte
     @JvmStatic external fun getInt16Value(owner: Any?, pointer: Long): Short
