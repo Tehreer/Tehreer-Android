@@ -17,7 +17,7 @@
 package com.mta.tehreer.layout
 
 import androidx.annotation.FloatRange
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * This class resolves text frames by using a typesetter object.

@@ -21,7 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 
 import com.mta.tehreer.collections.IntList
-import com.mta.tehreer.internal.collections.UInt8BufferIntList
+import com.mta.tehreer.collections.UInt8BufferIntList
 import com.mta.tehreer.util.DescriptionBuilder
 
 import org.junit.Before

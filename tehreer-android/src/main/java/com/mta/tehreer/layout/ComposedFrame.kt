@@ -25,12 +25,10 @@ import android.text.style.LeadingMarginSpan
 import android.text.style.LeadingMarginSpan.LeadingMarginSpan2
 import android.text.style.LineBackgroundSpan
 import android.text.style.ParagraphStyle
+import com.mta.tehreer.JniBridge
+import com.mta.tehreer.collections.Description
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.layout.Paragraphs
-import com.mta.tehreer.internal.util.FloatCollector
 
 /**
  * Represents a frame containing multiple lines of text. The frame object is the output resulting

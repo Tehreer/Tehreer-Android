@@ -23,10 +23,10 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.util.Log
 import androidx.annotation.ColorInt
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.collections.FloatList
 import com.mta.tehreer.collections.IntList
 import com.mta.tehreer.collections.PointList
-import com.mta.tehreer.internal.JniBridge
 import com.mta.tehreer.sfnt.WritingDirection
 
 /**

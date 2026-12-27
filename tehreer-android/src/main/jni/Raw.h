@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2017-2018 Muhammad Tayyab Akram
+ * Copyright (C) 2017-2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,6 @@
 
 #include <jni.h>
 
-jint register_com_mta_tehreer_internal_Raw(JNIEnv *env);
+jint register_com_mta_tehreer_collections_Raw(JNIEnv *env);
 
 #endif

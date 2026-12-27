@@ -16,10 +16,8 @@
 
 package com.mta.tehreer.sfnt.tables
 
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.sfnt.DataTable
-import com.mta.tehreer.internal.sfnt.SfntTable
 import com.mta.tehreer.sfnt.SfntTag
 
 internal object SfntTables {

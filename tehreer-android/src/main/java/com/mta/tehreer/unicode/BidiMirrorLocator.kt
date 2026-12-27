@@ -16,7 +16,7 @@
 
 package com.mta.tehreer.unicode
 
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 internal class BidiMirrorLocator {
     val nativeMirrorLocator: Long = nCreate()

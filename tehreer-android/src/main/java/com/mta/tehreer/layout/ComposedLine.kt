@@ -20,11 +20,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.annotation.Size
+import com.mta.tehreer.JniBridge
+import com.mta.tehreer.collections.Description
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.util.FloatCollector
 
 /**
  * Represents a line of text consisting of an array of `GlyphRun` objects in visual order.

@@ -15,7 +15,7 @@
  */
 package com.mta.tehreer.graphics
 
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * A cache of the images and outlines of glyphs. It keeps the most recently used ones within a

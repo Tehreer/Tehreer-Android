@@ -19,12 +19,11 @@ package com.mta.tehreer.widget
 import android.graphics.Color
 import android.os.Handler
 import android.text.Spanned
-import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.DrawStyle
+import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.StrokeCap
 import com.mta.tehreer.graphics.StrokeJoin
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.util.SmartRunnable
 import com.mta.tehreer.layout.Attribute
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.FrameResolver

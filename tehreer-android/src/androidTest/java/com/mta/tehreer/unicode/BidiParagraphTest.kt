@@ -27,7 +27,7 @@ import org.junit.Assert.assertTrue
 
 import com.mta.tehreer.SubjectTestSuite
 import com.mta.tehreer.collections.ByteList
-import com.mta.tehreer.internal.collections.Int8BufferByteList
+import com.mta.tehreer.collections.Int8BufferByteList
 import com.mta.tehreer.subject.SubjectBuilder
 import com.mta.tehreer.util.DescriptionBuilder
 

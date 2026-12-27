@@ -17,8 +17,6 @@
 package com.mta.tehreer.collections
 
 import androidx.annotation.Size
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.collections.JFloatArrayPointList
 
 /**
  * Represents a primitive list of points.

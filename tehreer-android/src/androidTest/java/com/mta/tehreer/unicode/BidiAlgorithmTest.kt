@@ -25,8 +25,8 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 
-import com.mta.tehreer.internal.collections.UInt8BufferIntList
 import com.mta.tehreer.SubjectTestSuite
+import com.mta.tehreer.collections.UInt8BufferIntList
 import com.mta.tehreer.subject.SubjectBuilder
 import com.mta.tehreer.util.DescriptionBuilder
 

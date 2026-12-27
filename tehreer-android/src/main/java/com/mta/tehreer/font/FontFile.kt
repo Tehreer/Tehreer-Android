@@ -17,8 +17,8 @@
 package com.mta.tehreer.font
 
 import android.content.res.AssetManager
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.JniBridge
 import java.io.File
 import java.io.InputStream
 

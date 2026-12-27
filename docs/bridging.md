@@ -47,7 +47,7 @@ private val finalizable = Finalizable(nativeFoo)
 | `index` + `length` | `startIndex`/`endIndex` (`fromIndex`/`toIndex` for some range parameters); JNI converts with `toIndex`, `toLength` |
 | `TRBoolean` out-flag (`…Distance(…, &distance)`) | JNI initialises the out value and ignores the flag when Kotlin already checked the range |
 | `TRInvalidIndex` / `NULL` for invalid | Kotlin checks with `require`/`checkNotNull` before the call, or returns `null` or `-1` (documented) |
-| data behind a `…Ptr()` with a count | a list of `internal/collections/` (`FloatBufferList`, `UInt16BufferIntList`, …) over the pointer and its owner, read through `Raw`; no copy |
+| data behind a `…Ptr()` with a count | an internal list of `collections/` (`FloatBufferList`, `UInt16BufferIntList`, …) over the pointer and its owner, read through `Raw`; no copy |
 | callbacks with `TRBoolean *stop` | the callback accepts `stop` and ignores it unless it can end early |
 | strings | `jstring`; text goes to Core as `TRStringEncodingUTF16` |
 | `TRColor` | `@ColorInt Int`, the same ARGB layout |

@@ -20,16 +20,16 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import androidx.annotation.ColorInt
+import com.mta.tehreer.JniBridge
+import com.mta.tehreer.collections.FloatBufferList
+import com.mta.tehreer.collections.FloatBufferPointList
 import com.mta.tehreer.collections.FloatList
 import com.mta.tehreer.collections.IntList
 import com.mta.tehreer.collections.PointList
+import com.mta.tehreer.collections.UInt16BufferIntList
+import com.mta.tehreer.collections.UIntPtrBufferIntList
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.collections.FloatBufferList
-import com.mta.tehreer.internal.collections.FloatBufferPointList
-import com.mta.tehreer.internal.collections.UInt16BufferIntList
-import com.mta.tehreer.internal.collections.UIntPtrBufferIntList
 import com.mta.tehreer.sfnt.WritingDirection
 
 /**

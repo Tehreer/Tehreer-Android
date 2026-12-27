@@ -17,10 +17,10 @@
 package com.mta.tehreer.util
 
 import com.mta.tehreer.collections.ByteList
+import com.mta.tehreer.collections.Description
 import com.mta.tehreer.collections.FloatList
 import com.mta.tehreer.collections.IntList
 import com.mta.tehreer.collections.PointList
-import com.mta.tehreer.internal.Description
 
 class DescriptionBuilder<T> private constructor(private val clazz: Class<T>) {
     private val properties = LinkedHashMap<String, Any?>()

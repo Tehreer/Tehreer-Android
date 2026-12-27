@@ -16,9 +16,9 @@
 
 package com.mta.tehreer.sfnt
 
+import com.mta.tehreer.JniBridge
+import com.mta.tehreer.collections.Description
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.JniBridge
 
 /**
  * The `ShapingEngine` class represents text shaping engine.

@@ -127,7 +127,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "copyUInt8Buffer", "(Ljava/lang/Object;J[III)V", (void *)copyUInt8Buffer },
 };
 
-jint register_com_mta_tehreer_internal_Raw(JNIEnv *env)
+jint register_com_mta_tehreer_collections_Raw(JNIEnv *env)
 {
-    return JavaBridge::registerClass(env, "com/mta/tehreer/internal/Raw", JNI_METHODS, sizeof(JNI_METHODS) / sizeof(JNI_METHODS[0]));
+    return JavaBridge::registerClass(env, "com/mta/tehreer/collections/Raw", JNI_METHODS, sizeof(JNI_METHODS) / sizeof(JNI_METHODS[0]));
 }

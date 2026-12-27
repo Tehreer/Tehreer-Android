@@ -16,10 +16,10 @@
 
 package com.mta.tehreer.unicode
 
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.collections.ByteList
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.collections.Int8BufferByteList
+import com.mta.tehreer.collections.Description
+import com.mta.tehreer.collections.Int8BufferByteList
 
 /**
  * A `BidiParagraph` object represents a single paragraph of text processed with rules X1-I2 of

@@ -18,7 +18,6 @@ package com.mta.tehreer.layout
 
 import android.text.Spanned
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.util.StringUtils
 
 /**
  * The `MutableTypesetter` class is a [Typesetter] that can be edited: its characters can be

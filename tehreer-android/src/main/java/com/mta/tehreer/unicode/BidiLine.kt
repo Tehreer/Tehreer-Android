@@ -16,9 +16,9 @@
 
 package com.mta.tehreer.unicode
 
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.util.Preconditions.checkElementIndex
+import com.mta.tehreer.JniBridge
+import com.mta.tehreer.collections.Description
+import com.mta.tehreer.collections.Preconditions.checkElementIndex
 
 /**
  * A `BidiLine` object represents a single line processed with rules L1-L2 of Unicode Bidirectional

@@ -16,7 +16,7 @@
 
 package com.mta.tehreer.layout
 
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * The values of the attributes that the wrapper registers with Core: the string of a link, and the

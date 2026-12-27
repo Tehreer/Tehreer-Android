@@ -190,7 +190,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "nGetRunCount", "(J)I", (void *)getRunCount },
     { "nGetRun", "(JI)J", (void *)getRun },
     { "nGetCharDistance", "(JI)F", (void *)getCharDistance },
-    { "nEnumerateVisualEdges", "(JIILcom/mta/tehreer/internal/util/FloatCollector;)V", (void *)enumerateVisualEdges },
+    { "nEnumerateVisualEdges", "(JIILcom/mta/tehreer/layout/FloatCollector;)V", (void *)enumerateVisualEdges },
     { "nGetCharIndexAtDistance", "(JF)I", (void *)getCharIndexAtDistance },
     { "nGetClusterStartAtDistance", "(JF)I", (void *)getClusterStartAtDistance },
     { "nGetPenOffset", "(JFF)F", (void *)getPenOffset },

@@ -52,8 +52,8 @@ tehreer-android/src/main/
     unicode/       SheenBidi wrappers (Bidi*, Script, CodePoint, BidiClass, GeneralCategory)
     widget/        TLabel, TTextView
     compose/ui/    StyledText, ScrollableText and their states
-    collections/   IntList, FloatList, PointList, ByteList
-    internal/      JniBridge, Raw, lists over native memory
+    collections/   IntList, FloatList, PointList, ByteList; Raw and the lists over native memory (internal)
+    JniBridge.kt   loads the native library (internal)
   jni/             the natives, CMakeLists.txt, Tehreer.cpp (JNI_OnLoad)
 tehreer-android/src/test/          JVM unit tests (pure Kotlin logic)
 tehreer-android/src/androidTest/   instrumented tests, fixture fonts in assets/

@@ -138,7 +138,7 @@ static JNINativeMethod FRAME_METHODS[] = {
     { "nGetLineIndexForCodeUnit", "(JI)I", (void *)getLineIndexForCodeUnit },
     { "nGetLineIndexAtPosition", "(JFF)I", (void *)getLineIndexAtPosition },
     { "nGetClusterStartAtPosition", "(JFF)I", (void *)getClusterStartAtPosition },
-    { "nEnumerateSelection", "(JIILcom/mta/tehreer/internal/util/FloatCollector;)V", (void *)enumerateSelection },
+    { "nEnumerateSelection", "(JIILcom/mta/tehreer/layout/FloatCollector;)V", (void *)enumerateSelection },
 };
 
 jint register_com_mta_tehreer_layout_ComposedFrame(JNIEnv *env)

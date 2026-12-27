@@ -15,7 +15,7 @@
  */
 package com.mta.tehreer.graphics
 
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * The `TypefaceManager` class provides management activities related to typefaces. Typefaces are

@@ -22,7 +22,6 @@ import android.text.style.AlignmentSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.LeadingMarginSpan.LeadingMarginSpan2
 import android.text.style.ParagraphStyle
-import com.mta.tehreer.internal.layout.Paragraphs
 
 /**
  * The style of a paragraph, as the spans that cover it say. A span applies to every paragraph that

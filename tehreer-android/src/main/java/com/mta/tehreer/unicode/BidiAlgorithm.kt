@@ -16,9 +16,9 @@
 
 package com.mta.tehreer.unicode
 
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.collections.IntList
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.collections.UInt8BufferIntList
+import com.mta.tehreer.collections.UInt8BufferIntList
 
 /**
  * This class implements Unicode Bidirectional Algorithm available at

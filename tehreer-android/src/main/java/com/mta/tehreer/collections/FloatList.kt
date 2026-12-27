@@ -16,9 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.internal.Description
-import com.mta.tehreer.internal.collections.JFloatArrayList
-
 /**
  * Represents a primitive list of floats.
  */

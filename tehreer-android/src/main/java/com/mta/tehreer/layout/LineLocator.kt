@@ -17,8 +17,8 @@
 package com.mta.tehreer.layout
 
 import android.graphics.RectF
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.graphics.Renderer
-import com.mta.tehreer.internal.JniBridge
 
 /**
  * Locates the lines of a [ComposedFrame] that are visible in a rectangle, without looking at all of

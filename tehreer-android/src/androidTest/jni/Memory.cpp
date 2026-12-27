@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018 Muhammad Tayyab Akram
+ * Copyright (C) 2018-2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,7 +50,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "buffer", "(JJ)Ljava/nio/ByteBuffer;", (void *)buffer },
 };
 
-jint register_com_mta_tehreer_internal_Memory(JNIEnv *env)
+jint register_com_mta_tehreer_collections_Memory(JNIEnv *env)
 {
-    return JavaBridge::registerClass(env, "com/mta/tehreer/internal/Memory", JNI_METHODS, sizeof(JNI_METHODS) / sizeof(JNI_METHODS[0]));
+    return JavaBridge::registerClass(env, "com/mta/tehreer/collections/Memory", JNI_METHODS, sizeof(JNI_METHODS) / sizeof(JNI_METHODS[0]));
 }

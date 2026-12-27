@@ -16,7 +16,7 @@
 
 package com.mta.tehreer.unicode
 
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * Provides static utility methods for unicode code points.

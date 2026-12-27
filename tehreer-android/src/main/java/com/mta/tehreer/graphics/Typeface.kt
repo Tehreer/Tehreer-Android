@@ -19,12 +19,12 @@ package com.mta.tehreer.graphics
 import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.Rect
+import com.mta.tehreer.JniBridge
+import com.mta.tehreer.collections.FloatBufferList
+import com.mta.tehreer.collections.Int32BufferIntList
 import com.mta.tehreer.font.ColorPalette
 import com.mta.tehreer.font.NamedStyle
 import com.mta.tehreer.font.VariationAxis
-import com.mta.tehreer.internal.JniBridge
-import com.mta.tehreer.internal.collections.FloatBufferList
-import com.mta.tehreer.internal.collections.Int32BufferIntList
 import com.mta.tehreer.sfnt.SfntTag
 
 /**

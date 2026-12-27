@@ -17,7 +17,6 @@
 package com.mta.tehreer.sfnt.tables
 
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.sfnt.SfntTable
 
 /**
  * Represents an OpenType `OS/2' table.

@@ -30,8 +30,8 @@ import android.text.style.ScaleXSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
+import com.mta.tehreer.JniBridge
 import com.mta.tehreer.graphics.Typeface
-import com.mta.tehreer.internal.JniBridge
 import com.mta.tehreer.layout.style.DecorationColorSpan
 import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan

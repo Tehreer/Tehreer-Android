@@ -18,7 +18,7 @@ package com.mta.tehreer.layout
 
 import android.graphics.Canvas
 import androidx.annotation.Keep
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * Holds a text replacement and the replacement of Core that stands for it, which asks for the room

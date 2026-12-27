@@ -16,7 +16,7 @@
 package com.mta.tehreer.graphics
 
 import android.graphics.Bitmap
-import com.mta.tehreer.internal.JniBridge
+import com.mta.tehreer.JniBridge
 
 /**
  * The rendered image of a glyph, which a [Renderer] makes with [Renderer.getGlyphImage] or
