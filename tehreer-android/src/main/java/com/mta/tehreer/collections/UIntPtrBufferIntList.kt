@@ -16,10 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkArrayBounds
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 /**
  * A list of pointer-sized unsigned integers that lie in native memory, such as the indexes of
  * Core.
@@ -39,17 +35,19 @@ internal class UIntPtrBufferIntList(
 
     override fun get(index: Int): Int {
         checkElementIndex(index, size)
+
         return Raw.getIntPtrValue(owner, pointer + index * elementSize).toInt()
     }
 
     override fun copyTo(array: IntArray, atIndex: Int) {
-        checkArrayBounds(array, atIndex, size)
+        checkArrayBounds(array.size, atIndex, size)
 
         Raw.copyUIntPtrBuffer(owner, pointer, array, atIndex, size)
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): IntList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return UIntPtrBufferIntList(owner, pointer + fromIndex * elementSize, toIndex - fromIndex)
     }
 }

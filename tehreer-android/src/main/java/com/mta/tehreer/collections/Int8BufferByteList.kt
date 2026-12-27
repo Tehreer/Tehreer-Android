@@ -16,9 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkArrayBounds
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
 import com.mta.tehreer.collections.Raw.copyInt8Buffer
 import com.mta.tehreer.collections.Raw.getInt8Value
 
@@ -33,17 +30,19 @@ internal class Int8BufferByteList(
 
     override fun get(index: Int): Byte {
         checkElementIndex(index, size)
+
         return getInt8Value(owner, pointer + index * Raw.INT8_SIZE)
     }
 
     override fun copyTo(array: ByteArray, atIndex: Int) {
-        checkArrayBounds(array, atIndex, size)
+        checkArrayBounds(array.size, atIndex, size)
 
         copyInt8Buffer(owner, pointer, array, atIndex, size)
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): ByteList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return Int8BufferByteList(owner, pointer + fromIndex * Raw.INT8_SIZE, toIndex - fromIndex)
     }
 }

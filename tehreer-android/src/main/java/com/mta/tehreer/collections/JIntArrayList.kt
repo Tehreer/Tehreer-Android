@@ -16,9 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 internal class JIntArrayList(
     private val array: IntArray,
     private val offset: Int,
@@ -30,6 +27,7 @@ internal class JIntArrayList(
 
     override fun get(index: Int): Int {
         checkElementIndex(index, size)
+
         return array[index + offset]
     }
 
@@ -38,7 +36,8 @@ internal class JIntArrayList(
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): IntList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return JIntArrayList(array, offset + fromIndex, toIndex - fromIndex)
     }
 }

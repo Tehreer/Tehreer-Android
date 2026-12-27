@@ -16,10 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkArrayBounds
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 /**
  * A list of floats that lie in native memory. The owner is kept so that it does not get disposed
  * while the list is in use.
@@ -35,17 +31,19 @@ internal class FloatBufferList(
 
     override fun get(index: Int): Float {
         checkElementIndex(index, size)
+
         return Raw.getFloatValue(owner, pointer + index * Raw.FLOAT_SIZE)
     }
 
     override fun copyTo(array: FloatArray, atIndex: Int) {
-        checkArrayBounds(array, atIndex, size)
+        checkArrayBounds(array.size, atIndex, size)
 
         Raw.copyFloatBuffer(owner, pointer, array, atIndex, size)
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): FloatList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return FloatBufferList(owner, pointer + fromIndex * Raw.FLOAT_SIZE, toIndex - fromIndex)
     }
 }

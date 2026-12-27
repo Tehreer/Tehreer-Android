@@ -16,9 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 private const val FIELD_COUNT = 2
 
 private const val X_OFFSET = 0
@@ -35,11 +32,13 @@ internal class JFloatArrayPointList(
 
     override fun getX(index: Int): Float {
         checkElementIndex(index, size)
+
         return array[(index + offset) * FIELD_COUNT + X_OFFSET]
     }
 
     override fun getY(index: Int): Float {
         checkElementIndex(index, size)
+
         return array[(index + offset) * FIELD_COUNT + Y_OFFSET]
     }
 
@@ -48,7 +47,8 @@ internal class JFloatArrayPointList(
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): PointList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return JFloatArrayPointList(array, offset + fromIndex, toIndex - fromIndex)
     }
 }

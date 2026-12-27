@@ -53,6 +53,7 @@ internal class LineLocator(frame: ComposedFrame, renderer: Renderer) {
 
     init {
         check(nativeLocator != 0L) { "Could not create the line locator" }
+
         finalizable = Finalizable(nativeLocator)
     }
 

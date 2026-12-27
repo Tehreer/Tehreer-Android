@@ -109,6 +109,7 @@ open class Typesetter internal constructor(
 
     init {
         check(nativeTypesetter != 0L) { "Could not create the typesetter" }
+
         finalizable = Finalizable(nativeTypesetter)
     }
 

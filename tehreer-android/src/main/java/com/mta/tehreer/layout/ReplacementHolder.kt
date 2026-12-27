@@ -48,6 +48,7 @@ internal class ReplacementHolder private constructor(
 
     init {
         check(handle != 0L) { "Could not create the replacement" }
+
         finalizable = Finalizable(handle)
     }
 

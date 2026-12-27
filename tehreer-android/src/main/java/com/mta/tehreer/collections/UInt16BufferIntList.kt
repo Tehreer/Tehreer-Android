@@ -16,10 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkArrayBounds
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 /**
  * A list of unsigned 16-bit integers that lie in native memory.
  *
@@ -38,17 +34,19 @@ internal class UInt16BufferIntList(
 
     override fun get(index: Int): Int {
         checkElementIndex(index, size)
+
         return Raw.getInt16Value(owner, pointer + index * elementSize).toInt() and 0xFFFF
     }
 
     override fun copyTo(array: IntArray, atIndex: Int) {
-        checkArrayBounds(array, atIndex, size)
+        checkArrayBounds(array.size, atIndex, size)
 
         Raw.copyUInt16Buffer(owner, pointer, array, atIndex, size)
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): IntList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return UInt16BufferIntList(owner, pointer + fromIndex * elementSize, toIndex - fromIndex)
     }
 }

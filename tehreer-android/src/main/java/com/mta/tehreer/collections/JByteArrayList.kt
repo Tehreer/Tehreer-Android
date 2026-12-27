@@ -16,9 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 internal class JByteArrayList(
     private val array: ByteArray,
     private val offset: Int,
@@ -30,6 +27,7 @@ internal class JByteArrayList(
 
     override fun get(index: Int): Byte {
         checkElementIndex(index, size)
+
         return array[index + offset]
     }
 
@@ -38,7 +36,8 @@ internal class JByteArrayList(
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): ByteList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return JByteArrayList(array, offset + fromIndex, toIndex - fromIndex)
     }
 }

@@ -61,6 +61,7 @@ class ShapingEngine {
         get() = nGetTypeSize(nativeEngine)
         set(value) {
             require(value >= 0.0f) { "The value of font size is negative" }
+
             nSetTypeSize(nativeEngine, value)
         }
 

@@ -40,6 +40,7 @@ internal class FloatCollector {
 
     operator fun get(index: Int): Float {
         require(index in 0 until size) { "Index: $index, Size: $size" }
+
         return values[index]
     }
 

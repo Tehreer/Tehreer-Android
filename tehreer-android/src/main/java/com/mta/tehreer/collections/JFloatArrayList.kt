@@ -16,9 +16,6 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.collections.Preconditions.checkElementIndex
-import com.mta.tehreer.collections.Preconditions.checkIndexRange
-
 internal class JFloatArrayList(
     private val array: FloatArray,
     private val offset: Int,
@@ -30,6 +27,7 @@ internal class JFloatArrayList(
 
     override fun get(index: Int): Float {
         checkElementIndex(index, size)
+
         return array[index + offset]
     }
 
@@ -38,7 +36,8 @@ internal class JFloatArrayList(
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): FloatList {
-        checkIndexRange(fromIndex, toIndex, size)
+        checkRangeIndexes(fromIndex, toIndex, size)
+
         return JFloatArrayList(array, offset + fromIndex, toIndex - fromIndex)
     }
 }
