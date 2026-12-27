@@ -28,12 +28,14 @@ local.properties
 
 # Android Studio native build files
 .externalNativeBuild/
+.cxx/
 
 # Android Studio captures folder
 captures/
 
 # User-specific configurations
 .idea
+.vscode/
 *.iml
 
 # Keystore files
