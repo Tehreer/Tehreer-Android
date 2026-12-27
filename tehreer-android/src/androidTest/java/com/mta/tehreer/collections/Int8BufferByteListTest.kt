@@ -24,7 +24,7 @@ internal class Int8BufferByteListTest : ByteListTestSuite<Int8BufferByteList>(In
 
     private fun buildList(values: ByteArray): Int8BufferByteList {
         val byteSize = values.size.toLong() * Raw.INT8_SIZE
-        val pointer = Raw.allocate(byteSize)
+        val pointer = Raw.allocateMemory(byteSize)
         pointers.add(pointer)
 
         Raw.createByteBuffer(pointer, byteSize).put(values)
@@ -45,7 +45,7 @@ internal class Int8BufferByteListTest : ByteListTestSuite<Int8BufferByteList>(In
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Raw.dispose(pointer)
+            Raw.freeMemory(pointer)
         }
     }
 }

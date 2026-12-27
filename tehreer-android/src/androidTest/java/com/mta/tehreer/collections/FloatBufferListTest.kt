@@ -26,7 +26,7 @@ internal class FloatBufferListTest : FloatListTestSuite<FloatBufferList>(FloatBu
 
     private fun buildList(values: FloatArray): FloatBufferList {
         val byteSize = values.size.toLong() * Raw.FLOAT_SIZE
-        val pointer = Raw.allocate(byteSize)
+        val pointer = Raw.allocateMemory(byteSize)
         pointers.add(pointer)
 
         val buffer = Raw.createByteBuffer(pointer, byteSize).order(ByteOrder.nativeOrder())
@@ -50,7 +50,7 @@ internal class FloatBufferListTest : FloatListTestSuite<FloatBufferList>(FloatBu
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Raw.dispose(pointer)
+            Raw.freeMemory(pointer)
         }
     }
 }

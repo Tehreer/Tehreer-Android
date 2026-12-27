@@ -26,7 +26,7 @@ internal class UIntPtrBufferIntListTest : IntListTestSuite<UIntPtrBufferIntList>
 
     private fun buildList(values: IntArray): UIntPtrBufferIntList {
         val byteSize = values.size.toLong() * Raw.POINTER_SIZE
-        val pointer = Raw.allocate(byteSize)
+        val pointer = Raw.allocateMemory(byteSize)
         pointers.add(pointer)
 
         val buffer = Raw.createByteBuffer(pointer, byteSize).order(ByteOrder.nativeOrder())
@@ -50,7 +50,7 @@ internal class UIntPtrBufferIntListTest : IntListTestSuite<UIntPtrBufferIntList>
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Raw.dispose(pointer)
+            Raw.freeMemory(pointer)
         }
     }
 }

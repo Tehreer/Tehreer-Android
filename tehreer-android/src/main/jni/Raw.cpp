@@ -29,12 +29,12 @@ static jint sizeOfIntPtr(JNIEnv *env, jclass clazz)
     return sizeof(uintptr_t);
 }
 
-static jlong allocate(JNIEnv *env, jclass clazz, jlong size)
+static jlong allocateMemory(JNIEnv *env, jclass clazz, jlong size)
 {
     return reinterpret_cast<jlong>(malloc(static_cast<size_t>(size)));
 }
 
-static void dispose(JNIEnv *env, jclass clazz, jlong pointer)
+static void freeMemory(JNIEnv *env, jclass clazz, jlong pointer)
 {
     free(reinterpret_cast<void *>(pointer));
 }
@@ -130,8 +130,8 @@ static void copyFloatBuffer(JNIEnv *env, jclass clazz, jobject owner, jlong poin
 
 static JNINativeMethod JNI_METHODS[] = {
     { "sizeOfIntPtr", "()I", (void *)sizeOfIntPtr },
-    { "allocate", "(J)J", (void *)allocate },
-    { "dispose", "(J)V", (void *)dispose },
+    { "allocateMemory", "(J)J", (void *)allocateMemory },
+    { "freeMemory", "(J)V", (void *)freeMemory },
     { "createByteBuffer", "(JJ)Ljava/nio/ByteBuffer;", (void *)createByteBuffer },
     { "getInt16Value", "(Ljava/lang/Object;J)S", (void *)getInt16Value },
     { "getIntPtrValue", "(Ljava/lang/Object;J)J", (void *)getIntPtrValue },

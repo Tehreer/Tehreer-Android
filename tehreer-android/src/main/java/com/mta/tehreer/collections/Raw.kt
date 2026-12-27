@@ -37,11 +37,11 @@ internal object Raw {
 
     @JvmStatic private external fun sizeOfIntPtr(): Int
 
-    // The memory of `allocate` stays valid until `dispose`, and so does a buffer over it.
+    // The memory of `allocateMemory` stays valid until `freeMemory`, and so does a buffer over it.
     @VisibleForTesting
-    @JvmStatic external fun allocate(size: Long): Long
+    @JvmStatic external fun allocateMemory(size: Long): Long
     @VisibleForTesting
-    @JvmStatic external fun dispose(pointer: Long)
+    @JvmStatic external fun freeMemory(pointer: Long)
     @VisibleForTesting
     @JvmStatic external fun createByteBuffer(pointer: Long, size: Long): ByteBuffer
 

@@ -36,7 +36,7 @@ internal class UInt8BufferIntListTest : IntListTestSuite<UInt8BufferIntList>(
     }
 
     private fun buildList(values: IntArray): UInt8BufferIntList {
-        val pointer = Raw.allocate(values.size.toLong())
+        val pointer = Raw.allocateMemory(values.size.toLong())
         pointers.add(pointer)
 
         val buffer = Raw.createByteBuffer(pointer, values.size.toLong())
@@ -60,7 +60,7 @@ internal class UInt8BufferIntListTest : IntListTestSuite<UInt8BufferIntList>(
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Raw.dispose(pointer)
+            Raw.freeMemory(pointer)
         }
     }
 }
