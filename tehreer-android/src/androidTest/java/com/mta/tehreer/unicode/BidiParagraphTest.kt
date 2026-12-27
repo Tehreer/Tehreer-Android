@@ -31,7 +31,6 @@ import com.mta.tehreer.collections.Int8BufferByteList
 import com.mta.tehreer.subject.SubjectBuilder
 import com.mta.tehreer.util.DescriptionBuilder
 
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.junit.MockitoJUnitRunner
@@ -71,7 +70,6 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    @Ignore
     fun creatorForLeftToRightHalf() {
         // Given
         startIndex = 0
@@ -104,7 +102,6 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    @Ignore
     fun creatorForMixedDirectionHalf() {
         // Given
         startIndex = 2
@@ -123,6 +120,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     @Test
     fun nativePointers() {
         buildSubject({ subject ->
+            // Then
             assertNotEquals(subject.nativeBuffer, 0)
             assertNotEquals(subject.nativeParagraph, 0)
         })
@@ -195,6 +193,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     @Test
     fun createLineForInvalidRange() {
         buildSubject({ subject ->
+            // Then
             // Invalid Start
             assertThrows(IllegalArgumentException::class.java,
                          "From Index: -1, Paragraph Range: [0, 8)",
@@ -225,6 +224,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     @Test
     fun describesItself() {
         buildSubject({ subject ->
+            // Given
             val description = DescriptionBuilder
                     .of(BidiParagraph::class.java)
                     .put("startIndex", startIndex)

@@ -29,34 +29,42 @@ import org.junit.Test
 class GlyphCacheTest {
     @Test
     fun capacityOfNewCache() {
+        // When
         val subject = GlyphCache(4096L)
 
+        // Then
         assertEquals(4096L, subject.capacity)
         assertEquals(0L, subject.size)
     }
 
     @Test
     fun defaultCache() {
+        // Then
         assertSame(GlyphCache.default, GlyphCache.default)
         assertEquals(8L * 1024L * 1024L, GlyphCache.default.capacity)
     }
 
     @Test
     fun capacityProperty() {
+        // Given
         val subject = GlyphCache(4096L)
 
+        // When
         subject.capacity = 8192L
 
+        // Then
         assertEquals(8192L, subject.capacity)
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun negativeCapacityIsRejected() {
+        // When
         GlyphCache(-1L)
     }
 
     @Test
     fun sizeGrowsAndClearDropsEverything() {
+        // Given
         val subject = GlyphCache(1024L * 1024L)
         val renderer = Renderer()
         renderer.typeface = TypefaceStore.nafeesWeb
@@ -64,13 +72,18 @@ class GlyphCacheTest {
         renderer.glyphCache = subject
 
         val glyphId = renderer.typeface!!.getGlyphId('ت'.code)
+
+        // When
         renderer.getGlyphImage(glyphId)
         val size = subject.size
 
+        // Then
         assertTrue(size > 0L)
 
+        // When
         subject.clear()
 
+        // Then
         assertEquals(0L, subject.size)
     }
 
@@ -122,17 +135,23 @@ class GlyphCacheTest {
 
     @Test
     fun shrinkingCapacityDropsGlyphs() {
+        // Given
         val subject = GlyphCache(1024L * 1024L)
         val renderer = Renderer()
         renderer.typeface = TypefaceStore.nafeesWeb
         renderer.typeSize = 32.0f
         renderer.glyphCache = subject
 
+        // When
         renderer.getGlyphImage(renderer.typeface!!.getGlyphId('ت'.code))
+
+        // Then
         assertTrue(subject.size > 0L)
 
+        // When
         subject.capacity = 0L
 
+        // Then
         assertEquals(0L, subject.size)
     }
 }

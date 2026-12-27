@@ -89,6 +89,7 @@ class DrawTest {
 
     @Test
     fun shadowIsDrawnByCore() {
+        // Given
         val shadowed = Renderer()
         shadowed.foregroundColor = Color.RED
         shadowed.shadowRadius = 0.5f
@@ -100,9 +101,12 @@ class DrawTest {
         plain.foregroundColor = Color.RED
 
         val frame = frameOf(styled("Hello"))
+
+        // When
         val withShadow = draw(frame, shadowed)
         val without = draw(frame, plain)
 
+        // Then
         assertEquals(0, countBluish(without))
         assertTrue(countBluish(withShadow) > 0)
         assertTrue(Math.abs(count(without, Color.RED) - count(withShadow, Color.RED)) < 40)
@@ -113,59 +117,78 @@ class DrawTest {
 
     @Test
     fun glyphsAreDrawnInRendererColor() {
+        // Given
         val renderer = Renderer()
         renderer.foregroundColor = Color.RED
 
+        // When
         val bitmap = draw(frameOf(styled("Hello")), renderer)
 
+        // Then
         assertTrue(count(bitmap, Color.RED) > 20)
     }
 
     @Test
     fun foregroundColorSpanOverridesRendererColor() {
+        // Given
         val spanned = styled("Hello")
         spanned.setSpan(ForegroundColorSpan(Color.BLUE), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
         val renderer = Renderer()
         renderer.foregroundColor = Color.RED
 
+        // When
         val bitmap = draw(frameOf(spanned), renderer)
 
+        // Then
         assertTrue(count(bitmap, Color.BLUE) > 20)
         assertEquals(0, count(bitmap, Color.RED))
     }
 
     @Test
     fun backgroundColorIsFilled() {
+        // Given
         val spanned = styled("Hello")
         spanned.setSpan(BackgroundColorSpan(Color.GREEN), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
+        // When
         val bitmap = draw(frameOf(spanned), Renderer())
 
+        // Then
         assertTrue(count(bitmap, Color.GREEN) > 200)
     }
 
     @Test
     fun underlineUsesDecorationColor() {
+        // Given
         val plain = styled("Hello")
         val underlined = styled("Hello")
         underlined.setSpan(UnderlineSpan(), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         underlined.setSpan(DecorationColorSpan(Color.MAGENTA), 0, 5, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
-        assertEquals(0, count(draw(frameOf(plain), Renderer()), Color.MAGENTA))
-        assertTrue(count(draw(frameOf(underlined), Renderer()), Color.MAGENTA) > 20)
+        // When
+        val plainBitmap = draw(frameOf(plain), Renderer())
+        val underlinedBitmap = draw(frameOf(underlined), Renderer())
+
+        // Then
+        assertEquals(0, count(plainBitmap, Color.MAGENTA))
+        assertTrue(count(underlinedBitmap, Color.MAGENTA) > 20)
     }
 
     @Test
     fun lineIsDrawnAtItsOrigin() {
+        // Given
         val frame = frameOf(styled("Hello"))
         val renderer = Renderer()
         renderer.foregroundColor = Color.BLACK
 
         val bitmap = Bitmap.createBitmap(300, 100, Bitmap.Config.ARGB_8888)
         bitmap.eraseColor(Color.WHITE)
+
+        // When
         frame.lines[0].draw(renderer, Canvas(bitmap), 0.0f, 0.0f)
 
+        // Then
         assertEquals(count(draw(frame, renderer), Color.BLACK), count(bitmap, Color.BLACK))
     }
 }

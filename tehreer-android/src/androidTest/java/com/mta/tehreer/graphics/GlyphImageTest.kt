@@ -43,8 +43,10 @@ class GlyphImageTest {
 
     @Test
     fun alphaImageProperties() {
+        // When
         val subject = image()
 
+        // Then
         assertEquals(GlyphImageFormat.ALPHA, subject.format)
         assertTrue(subject.width > 0)
         assertTrue(subject.height > 0)
@@ -53,10 +55,13 @@ class GlyphImageTest {
 
     @Test
     fun bitmapOfAlphaImage() {
+        // Given
         val subject = image()
 
+        // When
         val bitmap = subject.bitmap
 
+        // Then
         assertEquals(Bitmap.Config.ALPHA_8, bitmap.config)
         assertEquals(subject.width, bitmap.width)
         assertEquals(subject.height, bitmap.height)
@@ -64,14 +69,19 @@ class GlyphImageTest {
 
     @Test
     fun bitmapIsMadeOnce() {
+        // Given
         val subject = image()
 
+        // Then
         assertSame(subject.bitmap, subject.bitmap)
     }
 
     @Test
     fun bitmapHasInk() {
+        // When
         val bitmap = image().bitmap
+
+        // Then
         var isInked = false
 
         for (x in 0 until bitmap.width) {
@@ -87,23 +97,28 @@ class GlyphImageTest {
 
     @Test
     fun imageOfCachedGlyphSharesBitmapWithDrawing() {
+        // Given
         val glyphId = typeface.getGlyphId('ت'.code)
 
+        // When
         val first = renderer.getGlyphImage(glyphId)!!
         val second = renderer.getGlyphImage(glyphId)!!
 
+        // Then
         // The cache gives the same image of Core, so its bitmap is the same too.
         assertSame(first.bitmap, second.bitmap)
     }
 
     @Test
     fun colorImage() {
+        // Given
         val file = FontFileStore.rocherColor
         val color = file.typefaces[0]
         val colorRenderer = Renderer()
         colorRenderer.typeface = color
         colorRenderer.typeSize = 48.0f
 
+        // When
         var found: GlyphImage? = null
         var glyphId = 1
         while (found == null && glyphId < minOf(color.glyphCount, 200)) {
@@ -113,6 +128,7 @@ class GlyphImageTest {
             }
         }
 
+        // Then
         val image = found!!
         assertEquals(Bitmap.Config.ARGB_8888, image.bitmap.config)
         assertEquals(image.width, image.bitmap.width)
@@ -120,10 +136,13 @@ class GlyphImageTest {
 
     @Test
     fun strokeImage() {
+        // Given
         renderer.strokeRadius = 2.0f
 
+        // When
         val stroke = renderer.getStrokeImage(typeface.getGlyphId('ت'.code))!!
 
+        // Then
         assertEquals(GlyphImageFormat.ALPHA, stroke.format)
         assertEquals(Bitmap.Config.ALPHA_8, stroke.bitmap.config)
     }

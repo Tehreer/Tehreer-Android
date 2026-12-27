@@ -86,15 +86,20 @@ class TTextViewLayoutTest {
 
     @Test
     fun linesAreCulledAgainstTheViewportWithoutPadding() {
+        // Given
         showLongText()
+
+        // Then
         assertCullingAtEveryScrollOffset()
     }
 
     @Test
     fun linesAreCulledAgainstTheViewportWithPadding() {
+        // Given
         onMain { host.view.setPadding(30, 100, 30, 60) }
         showLongText()
 
+        // Then
         // The text is not clipped to the padding, so the lines that scroll through the top
         // padding have to be there.
         assertFalse(host.view.clipToPadding)
@@ -103,6 +108,7 @@ class TTextViewLayoutTest {
 
     @Test
     fun linesAreCulledAgainstTheViewportInsideAWrapper() {
+        // Given
         onMain { host.view.setPadding(0, 40, 0, 0) }
 
         val wrapper = onMain { LinearLayout(host.view.context).apply { orientation = LinearLayout.VERTICAL } }
@@ -121,6 +127,7 @@ class TTextViewLayoutTest {
 
         showLongText()
 
+        // Then
         val (originX, originY) = host.containerOrigin()
         assertEquals(25, originX)
         assertEquals(40 + 90 + 70, originY)
@@ -129,30 +136,42 @@ class TTextViewLayoutTest {
 
     @Test
     fun clipToPaddingIsFalseByDefaultAndKeepsAnExplicitValue() {
+        // Then
         assertFalse(host.view.clipToPadding)
 
+        // When
         val explicit = onMain {
             TTextView(host.view.context).apply { clipToPadding = true }
         }
+
+        // Then
         assertTrue(explicit.clipToPadding)
     }
 
     @Test
     fun paddingAndTextKeepTheirPlace() {
+        // Given
         onMain { host.view.setPadding(30, 100, 30, 60) }
+
+        // When
         showLongText()
 
+        // Then
         val (originX, originY) = host.containerOrigin()
         assertEquals(30, originX)
         assertEquals(100, originY)
         assertEquals(host.width - 60, host.container.width)
 
+        // When
         host.scrollTo(250)
+
+        // Then
         assertEquals(100 - 250, host.containerOrigin().second)
     }
 
     @Test
     fun scrollingDoesNotRequestALayoutOfTheContainer() {
+        // Given
         showLongText()
 
         // A line that comes in for the first time is a new child, which is a layout. Go through
@@ -166,18 +185,24 @@ class TTextViewLayoutTest {
 
         // From there on, it is views that are recycled.
         for (offset in listOf(40, 200, 333, 900, 1200, 640, 3, host.maxScrollY)) {
+            // When
             host.scrollTo(offset)
+
+            // Then
             assertFalse("A scroll to $offset requested a layout", onMain { host.container.isLayoutRequested })
         }
     }
 
     @Test
     fun textColorRepaintsTheLineViewsThatAreAlreadyThere() {
+        // Given
         showLongText()
         assertTrue(host.lineViews().all { it.renderer.foregroundColor == Color.BLACK })
 
+        // When
         onMain { host.view.textColor = Color.RED }
 
+        // Then
         val lineViews = host.lineViews()
         assertTrue(lineViews.isNotEmpty())
         assertTrue(lineViews.all { it.renderer.foregroundColor == Color.RED })
@@ -200,19 +225,26 @@ class TTextViewLayoutTest {
 
     @Test
     fun separatorColorReachesTheLineViewsThatAreAlreadyThere() {
+        // Given
         showLongText()
         assertTrue(host.lineViews().all { it.separatorColor == Color.TRANSPARENT })
 
+        // When
         onMain { host.view.separatorColor = Color.BLUE }
 
+        // Then
         assertTrue(host.lineViews().all { it.separatorColor == Color.BLUE })
 
+        // When
         host.scrollTo(400)
+
+        // Then
         assertTrue(host.lineViews().all { it.separatorColor == Color.BLUE })
     }
 
     @Test
     fun charIndexUnderPositionIsNegativeOutsideTheText() {
+        // Given
         onMain { host.view.setPadding(30, 100, 30, 60) }
         showLongText()
 
@@ -220,6 +252,7 @@ class TTextViewLayoutTest {
         val first = lines.first()
         val (firstX, firstY) = host.centerOf(first)
 
+        // Then
         // On the first line.
         val offset = onMain { host.view.getCharIndexUnderPosition(firstX, firstY) }
         assertTrue(offset >= first.startIndex && offset < first.endIndex)
@@ -234,8 +267,11 @@ class TTextViewLayoutTest {
         assertEquals(-1, onMain { host.view.getCharIndexUnderPosition(-10f, firstY) })
         assertEquals(-1, onMain { host.view.getCharIndexUnderPosition(firstX, -10f) })
 
+        // When
         // In the bottom padding, below the last line, at the end.
         host.scrollTo(host.maxScrollY)
+
+        // Then
         assertEquals(-1, onMain { host.view.getCharIndexUnderPosition(firstX, host.height - 20f) })
         val last = lines.last()
         val (lastX, lastY) = host.centerOf(last)
@@ -245,6 +281,7 @@ class TTextViewLayoutTest {
 
     @Test
     fun charIndexForPositionFindsTheNearestLineOutsideTheText() {
+        // Given
         onMain { host.view.setPadding(30, 100, 30, 60) }
         showLongText()
 
@@ -252,15 +289,21 @@ class TTextViewLayoutTest {
         val first = lines.first()
         val (firstX, firstY) = host.centerOf(first)
 
+        // When
         // In the top padding, above the first line.
         val above = onMain { host.view.getCharIndexForPosition(firstX, 40f) }
+
+        // Then
         assertTrue(above >= first.startIndex && above < first.endIndex)
 
+        // When
         // In the bottom padding, below the last line.
         val last = lines.last()
         val (lastX, _) = host.centerOf(last)
         host.scrollTo(host.maxScrollY)
         val below = onMain { host.view.getCharIndexForPosition(lastX, host.height - 20f) }
+
+        // Then
         assertTrue(below >= last.startIndex && below < last.endIndex)
 
         // Beside the text of a line it is still -1.
@@ -269,14 +312,17 @@ class TTextViewLayoutTest {
 
     @Test
     fun charIndexForPositionFollowsTheScroll() {
+        // Given
         onMain { host.view.setPadding(30, 100, 30, 60) }
         showLongText()
 
         val lines = host.lines
 
         for (offset in listOf(0, 137, 300, host.maxScrollY / 2, host.maxScrollY)) {
+            // When
             host.scrollTo(offset)
 
+            // Then
             var checked = 0
             for (line in host.expectedVisibleLines()) {
                 val (x, y) = host.centerOf(line)
@@ -296,6 +342,7 @@ class TTextViewLayoutTest {
 
     @Test
     fun charIndexForPositionIsNegativeInTheGapsOfAShortLastLine() {
+        // Given
         host.show(SpannableStringBuilder(arabicText(40) + "\nابجد"))
         host.scrollTo(host.maxScrollY)
 
@@ -307,12 +354,14 @@ class TTextViewLayoutTest {
         assertTrue(last.paragraphLevel.toInt() and 1 == 1)
         assertTrue(originX + last.originX > 40)
 
+        // Then
         assertEquals(-1, onMain { host.view.getCharIndexForPosition(originX + 2f, lastY) })
         assertNotEquals(-1, onMain { host.view.getCharIndexForPosition(originX + last.originX + 2f, lastY) })
     }
 
     @Test
     fun charIndexForPositionOnRightToLeftTextRunsFromTheRight() {
+        // Given
         showLongText()
 
         val line = host.lines[2]
@@ -321,9 +370,11 @@ class TTextViewLayoutTest {
 
         assertTrue(line.paragraphLevel.toInt() and 1 == 1)
 
+        // When
         val atRight = onMain { host.view.getCharIndexForPosition(originX + line.originX + line.width - 2, y) }
         val atLeft = onMain { host.view.getCharIndexForPosition(originX + line.originX + 2, y) }
 
+        // Then
         // The text starts at the right edge of the line and ends at its left edge.
         assertTrue("$atRight for the start of ${line.startIndex}", atRight in line.startIndex..line.startIndex + 2)
         assertTrue("$atLeft for the end of ${line.endIndex}", atLeft in line.endIndex - 3 until line.endIndex)
@@ -331,6 +382,7 @@ class TTextViewLayoutTest {
 
     @Test
     fun charIndexForPositionOnLeftToRightTextRunsFromTheLeft() {
+        // Given
         val text = SpannableStringBuilder("abc def ghi jkl mno pqr stu vwx yz ".repeat(20))
         host.show(text)
 
@@ -340,19 +392,24 @@ class TTextViewLayoutTest {
 
         assertTrue(line.paragraphLevel.toInt() and 1 == 0)
 
+        // When
         val atLeft = onMain { host.view.getCharIndexForPosition(originX + line.originX + 1, y) }
         val atRight = onMain { host.view.getCharIndexForPosition(originX + line.originX + line.width - 1, y) }
 
+        // Then
         assertTrue("$atLeft for the start of ${line.startIndex}", atLeft in line.startIndex..line.startIndex + 1)
         assertTrue("$atRight for the end of ${line.endIndex}", atRight in line.endIndex - 3 until line.endIndex)
     }
 
     @Test
     fun theViewportGrowingShowsTheLinesThatComeIn() {
+        // Given
         showLongText()
         host.scrollTo(300)
 
         val before = host.lineViews().count { it.line != null }
+
+        // When
         onMain {
             host.view.measure(
                 View.MeasureSpec.makeMeasureSpec(host.width, View.MeasureSpec.EXACTLY),
@@ -361,6 +418,7 @@ class TTextViewLayoutTest {
             host.view.layout(0, 0, host.width, host.height + 400)
         }
 
+        // Then
         assertTrue(host.lineViews().count { it.line != null } > before)
     }
 }

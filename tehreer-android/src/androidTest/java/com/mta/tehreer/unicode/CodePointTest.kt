@@ -23,6 +23,7 @@ import org.junit.Test
 class CodePointTest {
     @Test
     fun getBidiClass() {
+        // Then
         assertEquals(CodePoint.getBidiClass('a'.code), BidiClass.LEFT_TO_RIGHT)
         assertEquals(CodePoint.getBidiClass('ا'.code), BidiClass.ARABIC_LETTER)
         assertEquals(CodePoint.getBidiClass('1'.code), BidiClass.EUROPEAN_NUMBER)
@@ -31,6 +32,7 @@ class CodePointTest {
 
     @Test
     fun getGeneralCategory() {
+        // Then
         assertEquals(CodePoint.getGeneralCategory('A'.code), GeneralCategory.UPPERCASE_LETTER)
         assertEquals(CodePoint.getGeneralCategory('a'.code), GeneralCategory.LOWERCASE_LETTER)
         assertEquals(CodePoint.getGeneralCategory('1'.code), GeneralCategory.DECIMAL_NUMBER)
@@ -39,6 +41,7 @@ class CodePointTest {
 
     @Test
     fun getScript() {
+        // Then
         assertEquals(CodePoint.getScript(' '.code), Script.COMMON)
         assertEquals(CodePoint.getScript('ا'.code), Script.ARABIC)
         assertEquals(CodePoint.getScript('a'.code), Script.LATIN)
@@ -46,6 +49,7 @@ class CodePointTest {
 
     @Test
     fun getMirror() {
+        // Then
         assertEquals(CodePoint.getMirror('('.code), ')'.code)
         assertEquals(CodePoint.getMirror(')'.code), '('.code)
     }

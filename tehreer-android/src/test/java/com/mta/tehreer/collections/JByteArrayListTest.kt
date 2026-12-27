@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2026 Muhammad Tayyab Akram
+ * Copyright (C) 2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,25 +14,22 @@
  * limitations under the License.
  */
 
-#include "Test.h"
+package com.mta.tehreer.collections
 
-JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *jvm, void *reserved) {
-    JNIEnv *env;
-    jint result;
+import org.junit.Before
 
-    if (jvm->GetEnv((void **)&env, JNI_VERSION_1_6)) {
-        return JNI_ERR;
+internal class JByteArrayListTest : ByteListTestSuite<JByteArrayList>(JByteArrayList::class.java) {
+    private fun buildList(values: ByteArray): JByteArrayList {
+        return JByteArrayList(values, 0, values.size)
     }
 
-    if (env == nullptr) {
-        return JNI_ERR;
+    override fun buildIdentical(obj: JByteArrayList): JByteArrayList {
+        return buildList(obj.toArray())
     }
 
-    result = register_com_mta_tehreer_collections_Memory(env) == JNI_OK;
-
-    if (!result) {
-        return JNI_ERR;
+    @Before
+    fun setUp() {
+        values = byteArrayOf(0, 1, 28, 56, 84, 127, -128, -84, -28, -1)
+        subject = buildList(values)
     }
-
-    return JNI_VERSION_1_6;
 }

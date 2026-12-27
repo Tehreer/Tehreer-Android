@@ -130,6 +130,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
         shapingOrder = ShapingOrder.FORWARD
 
         buildSubject({ subject ->
+            // Then
             assertFalse(subject.isBackward)
         })
     }
@@ -143,6 +144,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
             buildSubject({ subject ->
                 val isRtlDirection = (writingDirection == WritingDirection.RIGHT_TO_LEFT)
 
+                // Then
                 // The glyphs flow from right to left for a forward right-to-left run, or for a
                 // backward left-to-right one.
                 assertEquals(isRtlDirection != subject.isBackward, subject.isRTL)
@@ -204,6 +206,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     @Test
     fun getCaretEdges() {
         buildSubject({ subject ->
+            // Given
             val spied = spy(subject)
 
             // When
@@ -238,7 +241,8 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
             val withStops = subject.getCaretEdges(caretStops)
             val withoutStops = subject.getCaretEdges(null)
 
-            // Then: a stop before every code unit is the same as having no stops at all.
+            // Then
+            // A stop before every code unit is the same as having no stops at all.
             assertEquals((subject.endIndex - subject.startIndex) + 1, withStops.size)
             assertArrayEquals(withoutStops, withStops, 0.0f)
         })
@@ -247,6 +251,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     @Test
     fun describesItself() {
         buildSubject({ subject ->
+            // Given
             val description = DescriptionBuilder
                     .of(ShapingResult::class.java)
                     .put("isBackward", subject.isBackward)
@@ -270,6 +275,7 @@ class ShapingResultTest : SubjectTestSuite<ShapingResult>(ShapingResultBuilder()
     @Test
     fun resultsForFullText() {
         buildSubject({ subject ->
+            // Then
             assertFalse(subject.isBackward)
             assertEquals(subject.startIndex, startIndex)
             assertEquals(subject.endIndex, endIndex)

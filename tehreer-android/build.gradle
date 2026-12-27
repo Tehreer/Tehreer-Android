@@ -91,17 +91,20 @@ android {
         unitTests {
             includeAndroidResources = true
             returnDefaultValues = true
+
+            all {
+                // A helper that a list suite makes itself, though it looks like a test class.
+                exclude '**/*$SubListTestSuite.class'
+            }
         }
     }
 
     sourceSets {
+        test {
+            kotlin.srcDir 'src/sharedTest/java'
+        }
         androidTest {
-            externalNativeBuild {
-                cmake {
-                    path 'src/androidTest/jni/CMakeLists.txt'
-                    version '3.31.5'
-                }
-            }
+            kotlin.srcDir 'src/sharedTest/java'
         }
         main {
             externalNativeBuild {
@@ -144,6 +147,7 @@ dependencies {
     implementation "androidx.compose.foundation:foundation-layout:$composeVersion"
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.23.0'
 
     androidTestImplementation 'org.mockito:mockito-core:5.23.0'
     androidTestImplementation 'com.linkedin.dexmaker:dexmaker-mockito-inline:2.28.6'

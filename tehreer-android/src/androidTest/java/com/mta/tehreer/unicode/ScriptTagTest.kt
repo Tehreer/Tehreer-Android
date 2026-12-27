@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018 Muhammad Tayyab Akram
+ * Copyright (C) 2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,9 +14,18 @@
  * limitations under the License.
  */
 
-#ifndef _TEST_H
-#define _TEST_H
+package com.mta.tehreer.unicode
 
-#include "Memory.h"
+import com.mta.tehreer.sfnt.SfntTag
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
-#endif
+class ScriptTagTest {
+    @Test
+    fun getUnicodeTag() {
+        // Then
+        assertEquals(SfntTag.make("Zyyy"), Script.getUnicodeTag(Script.COMMON))
+        assertEquals(SfntTag.make("Arab"), Script.getUnicodeTag(Script.ARABIC))
+        assertEquals(SfntTag.make("Latn"), Script.getUnicodeTag(Script.LATIN))
+    }
+}

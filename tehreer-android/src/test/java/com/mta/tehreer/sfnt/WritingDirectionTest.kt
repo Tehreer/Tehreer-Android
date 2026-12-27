@@ -21,22 +21,24 @@ import org.junit.Assert.assertNull
 
 import org.junit.Test
 
-class ShapingOrderTest {
-    private val FORWARD: Int = 0
-    private val BACKWARD: Int = 1
+class WritingDirectionTest {
+    private val LEFT_TO_RIGHT: Int = 0
+    private val RIGHT_TO_LEFT: Int = 1
     private val LIMIT: Int = 2
 
     @Test
     fun values() {
-        assertEquals(ShapingOrder.FORWARD.value, FORWARD)
-        assertEquals(ShapingOrder.BACKWARD.value, BACKWARD)
+        // Then
+        assertEquals(WritingDirection.LEFT_TO_RIGHT.value, LEFT_TO_RIGHT)
+        assertEquals(WritingDirection.RIGHT_TO_LEFT.value, RIGHT_TO_LEFT)
     }
 
     @Test
     fun valueOf() {
-        assertEquals(ShapingOrder.valueOf(FORWARD), ShapingOrder.FORWARD)
-        assertEquals(ShapingOrder.valueOf(BACKWARD), ShapingOrder.BACKWARD)
-        assertNull(ShapingOrder.valueOf(LIMIT))
+        // Then
+        assertEquals(WritingDirection.valueOf(LEFT_TO_RIGHT), WritingDirection.LEFT_TO_RIGHT)
+        assertEquals(WritingDirection.valueOf(RIGHT_TO_LEFT), WritingDirection.RIGHT_TO_LEFT)
+        assertNull(WritingDirection.valueOf(LIMIT))
     }
 }
 

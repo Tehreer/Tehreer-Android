@@ -67,12 +67,12 @@ class BidiParagraphRunIteratorTest {
 
     @Test
     fun nextForAvailableRun() {
+        // Given
         val firstRun = BidiRun(0, 4, 0.toByte())
         val secondRun = BidiRun(4, 8, 1.toByte())
 
         `when`(paragraph.getOnwardRun(4)).thenReturn(secondRun)
 
-        // Given
         subject.run = firstRun
 
         // When

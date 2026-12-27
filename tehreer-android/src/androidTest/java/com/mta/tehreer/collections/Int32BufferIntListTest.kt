@@ -18,20 +18,18 @@ package com.mta.tehreer.collections
 
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 
 import java.nio.ByteOrder
 
-@Ignore
 internal class Int32BufferIntListTest : IntListTestSuite<Int32BufferIntList>(Int32BufferIntList::class.java) {
     private val pointers = mutableListOf<Long>()
 
     private fun buildList(values: IntArray): Int32BufferIntList {
         val byteSize = values.size.toLong() * Raw.INT32_SIZE
-        val pointer = Memory.allocate(byteSize)
+        val pointer = Raw.allocate(byteSize)
         pointers.add(pointer)
 
-        val buffer = Memory.buffer(pointer, byteSize).order(ByteOrder.nativeOrder())
+        val buffer = Raw.createByteBuffer(pointer, byteSize).order(ByteOrder.nativeOrder())
         for (value in values) {
             buffer.putInt(value)
         }
@@ -52,7 +50,7 @@ internal class Int32BufferIntListTest : IntListTestSuite<Int32BufferIntList>(Int
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Memory.dispose(pointer)
+            Raw.dispose(pointer)
         }
     }
 }

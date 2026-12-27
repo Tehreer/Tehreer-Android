@@ -18,13 +18,12 @@ package com.mta.tehreer.unicode
 
 import org.junit.Assert.assertEquals
 
-import com.mta.tehreer.sfnt.SfntTag
-
 import org.junit.Test
 
 class ScriptTest {
     @Test
     fun valuesAreThoseOfUnicode() {
+        // Then
         assertEquals(Script.INHERITED, 0x01)
         assertEquals(Script.COMMON, 0x02)
         assertEquals(Script.UNKNOWN, 0x03)
@@ -188,14 +187,4 @@ class ScriptTest {
         assertEquals(Script.TOTO, 0xA1)
         assertEquals(Script.VITHKUQI, 0xA2)
     }
-
-    @Test
-    fun getUnicodeTag() {
-        // Then
-        assertEquals(SfntTag.make("Zyyy"), Script.getUnicodeTag(Script.COMMON))
-        assertEquals(SfntTag.make("Arab"), Script.getUnicodeTag(Script.ARABIC))
-        assertEquals(SfntTag.make("Latn"), Script.getUnicodeTag(Script.LATIN))
-    }
 }
-
-

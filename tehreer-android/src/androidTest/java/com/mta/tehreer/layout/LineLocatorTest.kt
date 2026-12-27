@@ -61,9 +61,11 @@ class LineLocatorTest {
 
     @Test
     fun lineBoxesCoverTheLines() {
+        // Given
         val frame = frame()
         val locator = LineLocator(frame, Renderer())
 
+        // Then
         assertEquals(frame.lines.size, locator.lineCount)
 
         for ((i, line) in frame.lines.withIndex()) {
@@ -78,28 +80,38 @@ class LineLocatorTest {
 
     @Test
     fun findLinesInRect() {
+        // Given
         val frame = frame()
         val locator = LineLocator(frame, Renderer())
+
+        // When
         val all = locator.find(RectF(
             Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY,
             Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY
         ))
 
+        // Then
         assertEquals((0 until frame.lines.size).toList(), all.sorted())
 
+        // When
         // A buffer that is too small gets the first lines, and the total is told.
         val small = IntArray(2)
         val everything = RectF(
             Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY,
             Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY
         )
-        assertEquals(frame.lines.size, locator.findLines(everything, small))
+        val total = locator.findLines(everything, small)
+
+        // Then
+        assertEquals(frame.lines.size, total)
         assertEquals(all.take(2), small.toList())
 
+        // When
         val second = frame.lines[1]
         val middle = second.originY - second.ascent + second.height * 0.5f
         val found = locator.find(RectF(0.0f, middle, 200.0f, middle + 1.0f))
 
+        // Then
         assertTrue(found.contains(1))
         assertTrue(found.size <= 3)
 
@@ -108,18 +120,23 @@ class LineLocatorTest {
 
     @Test
     fun firstLineIndexBelow() {
+        // Given
         val frame = frame()
         val locator = LineLocator(frame, Renderer())
         val line = frame.lines[2]
 
-        assertEquals(0, locator.getFirstLineIndexBelow(-10.0f))
+        // When
         val index = locator.getFirstLineIndexBelow(line.originY - line.ascent + 1.0f)
+
+        // Then
+        assertEquals(0, locator.getFirstLineIndexBelow(-10.0f))
         assertTrue(index == 1 || index == 2)
         assertEquals(-1, locator.getFirstLineIndexBelow(1.0e7f))
     }
 
     @Test(expected = IndexOutOfBoundsException::class)
     fun badLineIndex() {
+        // When
         LineLocator(frame(), Renderer()).getLineBox(1000)
     }
 }

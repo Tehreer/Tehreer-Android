@@ -24,35 +24,51 @@ import org.junit.Test
 class ParagraphsTest {
     @Test
     fun boundsOfEmptyText() {
-        assertArrayEquals(IntArray(0), Paragraphs.boundsOf(""))
+        // When
+        val bounds = Paragraphs.boundsOf("")
+
+        // Then
+        assertArrayEquals(IntArray(0), bounds)
     }
 
     @Test
     fun boundsOfSingleParagraph() {
-        assertArrayEquals(intArrayOf(0, 5), Paragraphs.boundsOf("hello"))
+        // When
+        val bounds = Paragraphs.boundsOf("hello")
+
+        // Then
+        assertArrayEquals(intArrayOf(0, 5), bounds)
     }
 
     @Test
     fun separatorBelongsToItsParagraph() {
+        // Then
         assertArrayEquals(intArrayOf(0, 3, 3, 6), Paragraphs.boundsOf("ab\ncd\n"))
         assertArrayEquals(intArrayOf(0, 3, 3, 5), Paragraphs.boundsOf("ab\ncd"))
     }
 
     @Test
     fun carriageReturnAndLineFeedMakeOneSeparator() {
+        // Then
         assertArrayEquals(intArrayOf(0, 4, 4, 6), Paragraphs.boundsOf("ab\r\ncd"))
         assertArrayEquals(intArrayOf(0, 3, 3, 6), Paragraphs.boundsOf("ab\rcd\r"))
     }
 
     @Test
     fun otherSeparators() {
-        assertArrayEquals(intArrayOf(0, 3, 3, 4, 4, 6), Paragraphs.boundsOf("ab\u2029\u0085cd"))
+        // When
+        val bounds = Paragraphs.boundsOf("ab\u2029\u0085cd")
+
+        // Then
+        assertArrayEquals(intArrayOf(0, 3, 3, 4, 4, 6), bounds)
     }
 
     @Test
     fun indexOf() {
+        // Given
         val bounds = Paragraphs.boundsOf("ab\ncd\nef")
 
+        // Then
         assertEquals(0, Paragraphs.indexOf(bounds, 0))
         assertEquals(0, Paragraphs.indexOf(bounds, 2))
         assertEquals(1, Paragraphs.indexOf(bounds, 3))

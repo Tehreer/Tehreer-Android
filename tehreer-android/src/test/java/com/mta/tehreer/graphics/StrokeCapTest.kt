@@ -24,6 +24,7 @@ import org.junit.Test
 class StrokeCapTest {
     @Test
     fun ordinals() {
+        // Then
         assertEquals(StrokeCap.BUTT.ordinal, 0)
         assertEquals(StrokeCap.ROUND.ordinal, 1)
         assertEquals(StrokeCap.SQUARE.ordinal, 2)
@@ -31,15 +32,18 @@ class StrokeCapTest {
 
     @Test
     fun valuesArray() {
+        // Given
         val array: Array<StrokeCap> = arrayOf(StrokeCap.BUTT,
             StrokeCap.ROUND,
             StrokeCap.SQUARE)
 
+        // Then
         assertArrayEquals(StrokeCap.values(), array)
     }
 
     @Test
     fun associatedValues() {
+        // Then
         assertEquals(StrokeCap.BUTT.value, 0)
         assertEquals(StrokeCap.ROUND.value, 1)
         assertEquals(StrokeCap.SQUARE.value, 2)

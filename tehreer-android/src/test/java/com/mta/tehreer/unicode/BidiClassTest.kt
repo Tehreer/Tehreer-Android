@@ -23,6 +23,7 @@ import org.junit.Assert.assertEquals
 class BidiClassTest {
     @Test
     fun values() {
+        // Then
         assertEquals(BidiClass.LEFT_TO_RIGHT, 0x01)
         assertEquals(BidiClass.RIGHT_TO_LEFT, 0x02)
         assertEquals(BidiClass.ARABIC_LETTER, 0x03)

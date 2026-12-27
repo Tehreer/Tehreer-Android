@@ -57,6 +57,7 @@ tehreer-android/src/main/
   jni/             the natives, CMakeLists.txt, Tehreer.cpp (JNI_OnLoad)
 tehreer-android/src/test/          JVM unit tests (pure Kotlin logic)
 tehreer-android/src/androidTest/   instrumented tests, fixture fonts in assets/
+tehreer-android/src/sharedTest/    the test suites and helpers that both of them use
 demo/                              the demo app
 ```
 
@@ -101,13 +102,12 @@ The instrumented tests need a device or an emulator:
   - Drawing is tested by painting onto a `Bitmap` canvas and reading its pixels (`layout/DrawTest.kt`).
   - `TypefaceManager` is process-global: a test unregisters what it registers.
   - Fixtures come from `util/FontFileStore` and `util/TypefaceStore` (Sudo, RocherColor, NafeesWeb).
-  - `androidTest/jni` (`libtestjni`) is not built into the test APK, so the tests that need it are `@Ignore`d.
 - `local.properties` holds the SDK path and, for publishing, the signing and repository credentials: never commit or print it.
 - Commit only when asked; stage explicit files.
 - Prefix the subject of a commit with its scope only when all of its files are in that scope. A commit that touches more than one scope, such as a fix in Kotlin with its test, has no prefix.
   - `[lib]`: the Kotlin and Java sources of the library (`tehreer-android/src/main/java/`).
   - `[jni]`: the natives (`tehreer-android/src/main/jni/`).
-  - `[test]`: the tests (`tehreer-android/src/test/`, `tehreer-android/src/androidTest/`).
+  - `[test]`: the tests (`tehreer-android/src/test/`, `tehreer-android/src/androidTest/`, `tehreer-android/src/sharedTest/`).
   - `[demo]`: the demo app (`demo/`).
   - `[ci]`: the workflows and fastlane (`.github/`, `fastlane/`).
   - Anything else, such as an update of Core or of the vendored libraries, or a change of the docs, has no prefix.

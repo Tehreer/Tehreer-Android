@@ -37,8 +37,8 @@ import java.util.Arrays
 class FontFileTest {
     @Test
     fun withSudoFont() {
+        // Given
         val sudo = FontFileStore.sudo
-        val typefaces: List<Typeface> = sudo.typefaces
 
         val variationAxes: List<VariationAxis> = Arrays.asList(
             VariationAxis(SfntTag.make("ital"), "Italic", 0, 0.0f, 0.0f, 1.0f),
@@ -57,9 +57,6 @@ class FontFileTest {
             NamedStyle("Medium Italic", listOf(1.0f, 543.75f), null),
             NamedStyle("Bold Italic", listOf(1.0f, 700.0f), null)
         )
-
-        assertNotNull(typefaces)
-        assertEquals(typefaces.size, 11)
 
         val info = TypefaceInfo()
         info.isVariable = true
@@ -150,6 +147,12 @@ class FontFileTest {
         boldItalic.weight = TypeWeight.BOLD
         boldItalic.slope = TypeSlope.ITALIC
 
+        // When
+        val typefaces: List<Typeface> = sudo.typefaces
+
+        // Then
+        assertNotNull(typefaces)
+        assertEquals(typefaces.size, 11)
         assertTypefaceEquals(typefaces.get(0), regular)
         assertTypefaceEquals(typefaces.get(1), thin)
         assertTypefaceEquals(typefaces.get(2), light)
@@ -165,8 +168,8 @@ class FontFileTest {
 
     @Test
     fun withRocherColorFont() {
+        // Given
         val rocherColor = FontFileStore.rocherColor
-        val typefaces: List<Typeface> = rocherColor.typefaces
 
         val variationAxes: List<VariationAxis> = Arrays.asList(
             VariationAxis(SfntTag.make("BVEL"), "Bevel", 0, 100.0f, 0.0f, 100.0f),
@@ -193,9 +196,6 @@ class FontFileTest {
             ColorPalette("", 0, listOf(0xFF6F8393.toInt(), 0xFFCFD4DB.toInt(), 0xFFAAB6C1.toInt(), 0xFFDDE1E7.toInt())),
             ColorPalette("", 0, listOf(0xFF6300BE.toInt(), 0xFF28ACFF.toInt(), 0xFF5EE8FF.toInt(), 0xFF67FCC1.toInt()))
         )
-
-        assertNotNull(typefaces)
-        assertEquals(typefaces.size, 5)
 
         val info = TypefaceInfo()
         info.isVariable = true
@@ -248,6 +248,12 @@ class FontFileTest {
         outline.styleName = "Outline"
         outline.fullName = "Rocher Color Outline"
 
+        // When
+        val typefaces: List<Typeface> = rocherColor.typefaces
+
+        // Then
+        assertNotNull(typefaces)
+        assertEquals(typefaces.size, 5)
         assertTypefaceEquals(typefaces.get(0), regular)
         assertTypefaceEquals(typefaces.get(1), shadow)
         assertTypefaceEquals(typefaces.get(2), extrude)

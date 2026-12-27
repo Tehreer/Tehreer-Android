@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022-2026 Muhammad Tayyab Akram
+ * Copyright (C) 2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,16 +16,20 @@
 
 package com.mta.tehreer.collections
 
-import com.mta.tehreer.TestJNI
-import java.nio.ByteBuffer
+import org.junit.Before
 
-object Memory {
-    init {
-        TestJNI.loadLibrary()
+internal class JFloatArrayListTest : FloatListTestSuite<JFloatArrayList>(JFloatArrayList::class.java) {
+    private fun buildList(values: FloatArray): JFloatArrayList {
+        return JFloatArrayList(values, 0, values.size)
     }
 
-    @JvmStatic external fun pointerSize(): Int
-    @JvmStatic external fun allocate(capacity: Long): Long
-    @JvmStatic external fun dispose(pointer: Long)
-    @JvmStatic external fun buffer(pointer: Long, capacity: Long): ByteBuffer
+    override fun buildIdentical(obj: JFloatArrayList): JFloatArrayList {
+        return buildList(obj.toArray())
+    }
+
+    @Before
+    fun setUp() {
+        values = floatArrayOf(0.0f, 1.5f, -2.5f, 3.25f, 4.0f, -5.5f, 6.75f, 7.0f, -8.125f, 9.0f)
+        subject = buildList(values)
+    }
 }

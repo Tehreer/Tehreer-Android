@@ -64,6 +64,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     @Test
     fun nativePointers() {
         buildSubject({ subject ->
+            // Then
             assertNotEquals(subject.nativeBuffer, 0)
             assertNotEquals(subject.nativeAlgorithm, 0)
         })
@@ -99,6 +100,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     @Test
     fun getParagraphBoundaryForInvalidRange() {
         buildSubject({ subject ->
+            // Then
             checkRangeExceptions { startIndex, endIndex ->
                 subject.getParagraphBoundary(startIndex, endIndex)
             }
@@ -123,6 +125,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     @Test
     fun createParagraphWithBaseDirectionForInvalidRange() {
         buildSubject({ subject ->
+            // Then
             checkRangeExceptions({ startIndex, endIndex ->
                 subject.createParagraph(startIndex, endIndex, BaseDirection.LEFT_TO_RIGHT)
             })
@@ -148,6 +151,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     @Test
     fun createParagraphWithBaseLevelForInvalidRange() {
         buildSubject({ subject ->
+            // Then
             checkRangeExceptions({ startIndex, endIndex ->
                 subject.createParagraph(startIndex, endIndex, 0.toByte())
             })
@@ -157,6 +161,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     @Test
     fun createParagraphForInvalidBaseLevel() {
         buildSubject({ subject ->
+            // Then
             // Negative Value
             assertThrows(IllegalArgumentException::class.java, "Base Level: -1",
                          { subject.createParagraph(0, text.length, (-1).toByte()) })
@@ -186,6 +191,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     @Test
     fun describesItself() {
         buildSubject({ subject ->
+            // Given
             val description = DescriptionBuilder
                     .of(BidiAlgorithm::class.java)
                     .put("text", text)
@@ -202,6 +208,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
 
     @Test
     fun maxLevel() {
+        // Then
         assertEquals(BidiAlgorithm.MAX_LEVEL, 125.toByte())
     }
 

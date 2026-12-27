@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.mta.tehreer.sfnt
+package com.mta.tehreer.unicode
 
 import org.junit.Assert.assertEquals
 
@@ -27,17 +27,18 @@ import org.junit.runner.RunWith
 import org.mockito.junit.MockitoJUnitRunner
 
 @RunWith(MockitoJUnitRunner::class)
-class FontFeatureTest : HashableTestSuite<FontFeature>(FontFeature::class.java) {
-    private var tag: Int = SfntTag.make("aalt")
-    private var value: Int = 2
+class ScriptRunTest : HashableTestSuite<ScriptRun>(ScriptRun::class.java) {
+    private var startIndex: Int = 0
+    private var endIndex: Int = 4
+    private var script = Script.COMMON
 
-    protected override fun buildIdentical(fontFeature: FontFeature): FontFeature {
-        return FontFeature(fontFeature.tag, fontFeature.value)
+    protected override fun buildIdentical(obj: ScriptRun): ScriptRun {
+        return ScriptRun(obj.startIndex, obj.endIndex, obj.script)
     }
 
     @Before
     fun setUp() {
-        subject = FontFeature(tag, value)
+        subject = ScriptRun(startIndex, endIndex, script)
     }
 
     @Test
@@ -46,7 +47,7 @@ class FontFeatureTest : HashableTestSuite<FontFeature>(FontFeature::class.java) 
         val string = subject.toString()
 
         // Then
-        assertEquals("FontFeature(tag=aalt, value=2)", string)
+        assertEquals("ScriptRun(startIndex=0, endIndex=4, script=$script)", string)
     }
 }
 

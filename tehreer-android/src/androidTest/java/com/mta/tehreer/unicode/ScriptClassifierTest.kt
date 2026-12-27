@@ -40,18 +40,22 @@ class ScriptClassifierTest {
 
     @Test
     fun getText() {
+        // Then
         assertEquals(subject.text, text)
     }
 
     @Test
     fun getCharScripts() {
+        // When
         val charScripts = subject.charScripts
 
+        // Then
         assertTrue(charScripts is UInt8BufferIntList)
     }
 
     @Test
     fun getScriptRunsForInvalidRange() {
+        // Then
         // Invalid Start
         try {
             subject.getScriptRuns(-1, 8)
@@ -79,7 +83,10 @@ class ScriptClassifierTest {
 
     @Test
     fun getScriptRunsForPartialRange() {
+        // When
         val iterator: Iterator<ScriptRun> = subject.getScriptRuns(1, 7)
+
+        // Then
         assertTrue(iterator is ScriptClassifier.RunIterator)
 
         val runIterator = iterator as ScriptClassifier.RunIterator
@@ -89,7 +96,10 @@ class ScriptClassifierTest {
 
     @Test
     fun getScriptRunsForFullRange() {
+        // When
         val iterator: Iterator<ScriptRun> = subject.scriptRuns
+
+        // Then
         assertTrue(iterator is ScriptClassifier.RunIterator)
 
         val runIterator = iterator as ScriptClassifier.RunIterator
@@ -99,6 +109,7 @@ class ScriptClassifierTest {
 
     @Test
     fun describesItself() {
+        // Given
         val description = DescriptionBuilder
                 .of(ScriptClassifier::class.java)
                 .put("text", text)

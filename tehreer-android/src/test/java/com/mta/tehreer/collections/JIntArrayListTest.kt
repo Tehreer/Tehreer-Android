@@ -23,8 +23,8 @@ internal class JIntArrayListTest : IntListTestSuite<JIntArrayList>(JIntArrayList
         return JIntArrayList(values, 0, values.size)
     }
 
-    override fun buildIdentical(list: JIntArrayList): JIntArrayList {
-        return buildList(list.toArray())
+    override fun buildIdentical(obj: JIntArrayList): JIntArrayList {
+        return buildList(obj.toArray())
     }
 
     @Before

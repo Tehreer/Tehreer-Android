@@ -24,6 +24,7 @@ import org.junit.Test
 class TypeWeightTest {
     @Test
     fun ordinals() {
+        // Then
         assertEquals(TypeWeight.THIN.ordinal, 0)
         assertEquals(TypeWeight.EXTRA_LIGHT.ordinal, 1)
         assertEquals(TypeWeight.LIGHT.ordinal, 2)
@@ -37,6 +38,7 @@ class TypeWeightTest {
 
     @Test
     fun valuesArray() {
+        // Given
         val array: Array<TypeWeight> = arrayOf(TypeWeight.THIN,
             TypeWeight.EXTRA_LIGHT,
             TypeWeight.LIGHT,
@@ -47,11 +49,13 @@ class TypeWeightTest {
             TypeWeight.EXTRA_BOLD,
             TypeWeight.HEAVY)
 
+        // Then
         assertArrayEquals(TypeWeight.values(), array)
     }
 
     @Test
     fun associatedValues() {
+        // Then
         assertEquals(TypeWeight.THIN.value, 100)
         assertEquals(TypeWeight.EXTRA_LIGHT.value, 200)
         assertEquals(TypeWeight.LIGHT.value, 300)
@@ -65,6 +69,7 @@ class TypeWeightTest {
 
     @Test
     fun valueOf() {
+        // Then
         assertEquals(TypeWeight.valueOf(-1), TypeWeight.THIN)
         assertEquals(TypeWeight.valueOf(0), TypeWeight.THIN)
         assertEquals(TypeWeight.valueOf(1), TypeWeight.THIN)

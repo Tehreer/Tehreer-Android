@@ -17,6 +17,8 @@
 package com.mta.tehreer.unicode
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 
 
 import com.mta.tehreer.test.HashableTestSuite
@@ -27,18 +29,42 @@ import org.junit.runner.RunWith
 import org.mockito.junit.MockitoJUnitRunner
 
 @RunWith(MockitoJUnitRunner::class)
-class ScriptRunTest : HashableTestSuite<ScriptRun>(ScriptRun::class.java) {
+class BidiRunTest : HashableTestSuite<BidiRun>(BidiRun::class.java) {
     private var startIndex: Int = 0
     private var endIndex: Int = 4
-    private var script = Script.COMMON
+    private var embeddingLevel: Byte = 1
 
-    protected override fun buildIdentical(scriptRun: ScriptRun): ScriptRun {
-        return ScriptRun(scriptRun.startIndex, scriptRun.endIndex, scriptRun.script)
+    protected override fun buildIdentical(obj: BidiRun): BidiRun {
+        return BidiRun(obj.startIndex, obj.endIndex, obj.embeddingLevel)
     }
 
     @Before
     fun setUp() {
-        subject = ScriptRun(startIndex, endIndex, script)
+        subject = BidiRun(startIndex, endIndex, embeddingLevel)
+    }
+
+    @Test
+    fun isRightToLeftForEvenLevel() {
+        // Given
+        subject = BidiRun(startIndex, endIndex, 0)
+
+        // When
+        val isRightToLeft = subject.isRightToLeft
+
+        // Then
+        assertFalse(isRightToLeft)
+    }
+
+    @Test
+    fun isRightToLeftForOddLevel() {
+        // Given
+        subject = BidiRun(startIndex, endIndex, 1)
+
+        // When
+        val isRightToLeft = subject.isRightToLeft
+
+        // Then
+        assertTrue(isRightToLeft)
     }
 
     @Test
@@ -47,7 +73,7 @@ class ScriptRunTest : HashableTestSuite<ScriptRun>(ScriptRun::class.java) {
         val string = subject.toString()
 
         // Then
-        assertEquals("ScriptRun(startIndex=0, endIndex=4, script=$script)", string)
+        assertEquals("BidiRun(startIndex=0, endIndex=4, embeddingLevel=1)", string)
     }
 }
 

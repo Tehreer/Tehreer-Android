@@ -68,6 +68,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     @Test
     fun nativePointers() {
         buildSubject({ subject ->
+            // Then
             assertNotEquals(subject.nativeEngine, 0)
         })
     }
@@ -75,6 +76,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     @Test
     fun initialPropertyValues() {
         buildSubject({ subject ->
+            // Then
             assertNull(subject.typeface)
             assertEquals(subject.typeSize, 16.0f, 0.0f)
             assertEquals(subject.scriptTag, SfntTag.make("DFLT"))
@@ -88,6 +90,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     @Test
     fun typeSizePropertyForNegativeValue() {
         buildSubject({ subject ->
+            // Then
             assertThrows(IllegalArgumentException::class.java,
                          { subject.typeSize = -1.0f })
         })
@@ -218,11 +221,13 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
 
     @Test
     fun shapeTextForInvalidRanges() {
+        // Given
         typeface = TypefaceStore.nafeesWeb
 
         buildSubject({ subject ->
             val length = text.length
 
+            // Then
             // Invalid Start
             assertThrows(IllegalArgumentException::class.java, "From Index: -1",
                          { subject.shapeText(text, -1, length) })
@@ -240,6 +245,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
 
     @Test
     fun shapeTextForFullRange() {
+        // Given
         typeface = TypefaceStore.nafeesWeb
 
         buildSubject({ subject ->
@@ -254,6 +260,7 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
     @Test
     fun describesItself() {
         buildSubject({ subject ->
+            // Given
             val description = DescriptionBuilder
                     .of(ShapingEngine::class.java)
                     .put("typeface", subject.typeface)

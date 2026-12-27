@@ -26,26 +26,18 @@ import org.junit.Test
 
 import java.util.Arrays
 
-abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTestSuite<T>(clazz) {
+abstract class FloatListTestSuite<T : FloatList>(clazz: Class<T>) : HashableTestSuite<T>(clazz) {
     protected lateinit var values: FloatArray
 
-    private class SubListTestSuite(subList: PointList, values: FloatArray) : PointListTestSuite<PointList>(PointList::class.java) {
+    private class SubListTestSuite(subList: FloatList, values: FloatArray) : FloatListTestSuite<FloatList>(FloatList::class.java) {
         init {
             this.values = values
             this.subject = subList
         }
 
-        protected override fun buildIdentical(obj: PointList): PointList {
-            return PointList.of(*obj.toArray())
+        protected override fun buildIdentical(obj: FloatList): FloatList {
+            return FloatList.of(*obj.toArray())
         }
-    }
-
-    private fun numberOfPoints(): Int {
-        return values.size / 2
-    }
-
-    private fun copyPoints(startIndex: Int, endIndex: Int): FloatArray {
-        return Arrays.copyOfRange(values, startIndex * 2, endIndex * 2)
     }
 
     @Test
@@ -54,7 +46,7 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
         var size: Int = subject.size()
 
         // Then
-        assertEquals(size, numberOfPoints())
+        assertEquals(size, values.size)
     }
 
     @Test
@@ -64,39 +56,36 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
         // Then
         assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.getX(index) })
-        assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.getY(index) })
+                     { subject.get(index) })
     }
 
     @Test()
     fun getForLimitIndex() {
         // Given
-        var index: Int = numberOfPoints()
+        var index: Int = values.size
 
         // Then
         assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.getX(index) })
-        assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.getY(index) })
+                     { subject.get(index) })
     }
 
     @Test
     fun getForAllIndexes() {
-        var length: Int = numberOfPoints()
-        for (i in 0 until length) {
-            val firstIndex = i * 2
-            val secondIndex = firstIndex + 1
+        // Given
+        var length: Int = values.size
 
-            assertEquals(subject.getX(i), values[firstIndex], 0.0f)
-            assertEquals(subject.getY(i), values[secondIndex], 0.0f)
+        // Then
+        for (i in 0 until length) {
+            assertEquals(subject.get(i), values[i], 0.0f)
         }
     }
 
     @Test
     fun copyToForInvalidIndexes() {
+        // Given
         var array: FloatArray = FloatArray(values.size)
 
+        // Then
         // Invalid Start
         assertThrows(ArrayIndexOutOfBoundsException::class.java,
                      { subject.copyTo(array, -1) })
@@ -108,20 +97,27 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun copyToOnSmallArray() {
+        // Given
         if (values.size == 0) {
             return
         }
 
-        // Given
-        var array: FloatArray = FloatArray(values.size / 2)
+        var halfArray: FloatArray = FloatArray(values.size / 2)
+        var shortArray: FloatArray = FloatArray(values.size - 1)
 
-        // When
+        // Then
+        // Half Length
         assertThrows(ArrayIndexOutOfBoundsException::class.java,
-                     { subject.copyTo(array, 0) })
+                     { subject.copyTo(halfArray, 0) })
+
+        // One Element Short
+        assertThrows(ArrayIndexOutOfBoundsException::class.java,
+                     { subject.copyTo(shortArray, 0) })
     }
 
     @Test
     fun copyToOnMatchingArray() {
+        // Given
         var array: FloatArray = FloatArray(values.size)
 
         // When
@@ -133,6 +129,7 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun copyToOnLargeArrayAtStart() {
+        // Given
         var actualLength: Int = values.size
         var extraLength: Int = actualLength / 2
         var finalLength: Int = actualLength + extraLength
@@ -155,6 +152,7 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun copyToOnLargeArrayAtEnd() {
+        // Given
         var actualLength: Int = values.size
         var extraLength: Int = actualLength / 2
         var finalLength: Int = actualLength + extraLength
@@ -175,7 +173,7 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
         assertArrayEquals(copiedChunk, values, 0.0f)
     }
 
-    private fun checkSubList(subList: PointList, values: FloatArray) {
+    private fun checkSubList(subList: FloatList, values: FloatArray) {
         var suite: SubListTestSuite = SubListTestSuite(subList, values)
 
         // equals()
@@ -208,24 +206,31 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun subListForInvalidRanges() {
+        // Then
         // Invalid Start
         assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.subList(-1, numberOfPoints()) })
+                     { subject.subList(-1, values.size) })
 
         // Invalid End
         assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.subList(0, numberOfPoints() + 1) })
+                     { subject.subList(0, values.size + 1) })
 
         // Bad Range
         assertThrows(IndexOutOfBoundsException::class.java,
-                     { subject.subList(numberOfPoints(), -1) })
+                     { subject.subList(values.size, -1) })
+
+        // Reversed Range
+        assertThrows(IndexOutOfBoundsException::class.java,
+                     { subject.subList(2, 1) })
     }
 
     @Test
     fun subListForEmptyRanges() {
-        var fullLength: Int = numberOfPoints()
+        // Given
+        var fullLength: Int = values.size
         var halfLength: Int = fullLength / 2
 
+        // Then
         checkSubList(subject.subList(0, 0), FloatArray(0))
         checkSubList(subject.subList(halfLength, halfLength), FloatArray(0))
         checkSubList(subject.subList(fullLength, fullLength), FloatArray(0))
@@ -233,12 +238,13 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun subListForFirstHalf() {
+        // Given
         var startIndex: Int = 0
-        var endIndex: Int = numberOfPoints() / 2
-        var firstHalf: FloatArray = copyPoints(startIndex, endIndex)
+        var endIndex: Int = values.size / 2
+        var firstHalf: FloatArray = Arrays.copyOfRange(values, startIndex, endIndex)
 
         // When
-        var subList: PointList = subject.subList(startIndex, endIndex)
+        var subList: FloatList = subject.subList(startIndex, endIndex)
 
         // Then
         checkSubList(subList, firstHalf)
@@ -246,12 +252,13 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun subListForSecondHalf() {
-        var startIndex: Int = numberOfPoints() / 2
-        var endIndex: Int = numberOfPoints()
-        var secondHalf: FloatArray = copyPoints(startIndex, endIndex)
+        // Given
+        var startIndex: Int = values.size / 2
+        var endIndex: Int = values.size
+        var secondHalf: FloatArray = Arrays.copyOfRange(values, startIndex, endIndex)
 
         // When
-        var subList: PointList = subject.subList(startIndex, endIndex)
+        var subList: FloatList = subject.subList(startIndex, endIndex)
 
         // Then
         checkSubList(subList, secondHalf)
@@ -259,13 +266,14 @@ abstract class PointListTestSuite<T : PointList>(clazz: Class<T>) : HashableTest
 
     @Test
     fun subListForMidHalf() {
-        var halfLength: Int = numberOfPoints() / 2
+        // Given
+        var halfLength: Int = values.size / 2
         var startIndex: Int = halfLength / 2
         var endIndex: Int = startIndex + halfLength
-        var midHalf: FloatArray = copyPoints(startIndex, endIndex)
+        var midHalf: FloatArray = Arrays.copyOfRange(values, startIndex, endIndex)
 
         // When
-        var subList: PointList = subject.subList(startIndex, endIndex)
+        var subList: FloatList = subject.subList(startIndex, endIndex)
 
         // Then
         checkSubList(subList, midHalf)

@@ -32,8 +32,8 @@ class BidiPairTest : HashableTestSuite<BidiPair>(BidiPair::class.java) {
     private var actualCodePoint: Int = '('.code
     private var pairingCodePoint: Int = ')'.code
 
-    protected override fun buildIdentical(bidiPair: BidiPair): BidiPair {
-        return BidiPair(bidiPair.charIndex, bidiPair.actualCodePoint, bidiPair.pairingCodePoint)
+    protected override fun buildIdentical(obj: BidiPair): BidiPair {
+        return BidiPair(obj.charIndex, obj.actualCodePoint, obj.pairingCodePoint)
     }
 
     @Before

@@ -67,6 +67,7 @@ class TTextViewLineCullingScaleTest {
 
     @Test
     fun cullingMatchesTheOldLinearScanAtTopMiddleAndBottomOfALongDocument() {
+        // Given
         host.show(spannedOf { append(arabicText(500)) })
 
         val lineCount = host.lines.size
@@ -76,6 +77,7 @@ class TTextViewLineCullingScaleTest {
         assertTrue(maxScroll > host.height)
         host.awaitFullyFramed()
 
+        // Then
         for (offset in listOf(0, 1, maxScroll / 4, maxScroll / 2, (maxScroll * 3) / 4, maxScroll - 1, maxScroll)) {
             assertVisibleLinesMatch(offset)
         }

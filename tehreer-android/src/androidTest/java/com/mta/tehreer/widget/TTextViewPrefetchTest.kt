@@ -83,26 +83,33 @@ class TTextViewPrefetchTest {
 
     @Test
     fun aViewFarBelowTheScreenIsNotMadeByDefault() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
+        // Then
         assertEquals(0, onMain { host.view.viewAttachmentPrefetchDistance })
 
+        // When
         // 300 px below the bottom of the screen.
         scrollSoThatLineIsAt(start, host.height + 300)
 
+        // Then
         assertNull(span.view)
         assertEquals(0, host.spanViews().size)
     }
 
     @Test
     fun aViewWithinThePrefetchDistanceIsAttachedBeforeItIsOnTheScreen() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
+        // When
         onMain { host.view.viewAttachmentPrefetchDistance = 500 }
         scrollSoThatLineIsAt(start, host.height + 300)
 
+        // Then
         // It is attached and laid out where it is, below the screen.
         val view = span.view
         assertNotNull(view)
@@ -114,51 +121,77 @@ class TTextViewPrefetchTest {
         assertTrue(originY + rectOf(span).top >= host.height)
         assertEquals(1, span.views.size)
 
+        // When
         // It is the same view, that was made to be measured, and stays while the reader comes near.
         scrollSoThatLineIsAt(start, host.height - 200)
+
+        // Then
         assertSame(view, span.view)
         assertEquals(1, span.views.size)
     }
 
     @Test
     fun aViewFurtherThanThePrefetchDistanceIsNotAttached() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
+        // When
         onMain { host.view.viewAttachmentPrefetchDistance = 200 }
         scrollSoThatLineIsAt(start, host.height + 300)
+
+        // Then
         assertNull(span.view)
 
+        // When
         scrollSoThatLineIsAt(start, host.height + 150)
+
+        // Then
         assertNotNull(span.view)
 
+        // When
         // Far above the screen it is let go of, as well.
         val line = lineOf(start)
         val bottom = onMain { (line.originY + line.descent + line.leading).roundToInt() }
 
         host.scrollTo(bottom + 150)
+
+        // Then
         assertNotNull(span.view)
 
+        // When
         host.scrollTo(bottom + 300)
+
+        // Then
         assertNull(span.view)
     }
 
     @Test
     fun theDistanceIsAppliedToTheTextThatIsShown() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
         scrollSoThatLineIsAt(start, host.height + 300)
         assertNull(span.view)
 
+        // When
         onMain { host.view.viewAttachmentPrefetchDistance = 500 }
+
+        // Then
         assertNotNull(span.view)
 
+        // When
         onMain { host.view.viewAttachmentPrefetchDistance = 0 }
+
+        // Then
         assertNull(span.view)
 
+        // When
         // A negative distance is none.
         onMain { host.view.viewAttachmentPrefetchDistance = -40 }
+
+        // Then
         assertEquals(0, onMain { host.view.viewAttachmentPrefetchDistance })
     }
 
@@ -179,6 +212,7 @@ class TTextViewPrefetchTest {
 
     @Test
     fun aViewThatIsNotOnTheScreenIsNotHiddenWhileItResizes() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
@@ -186,12 +220,14 @@ class TTextViewPrefetchTest {
         scrollSoThatLineIsAt(start, host.height + 300)
         assertNotNull(span.view)
 
+        // When
         onMain { (span.view as FlexibleView).contentHeight = 400 }
         span.contentHeight = 400
         span.requestResize()
 
         val seen = visibilitiesUntilResized(span, start, 400)
 
+        // Then
         assertFalse("seen $seen", seen.contains(View.INVISIBLE))
         assertEquals(400, rectOf(span).height())
         assertEquals(View.VISIBLE, onMain { span.view!!.visibility })
@@ -199,16 +235,19 @@ class TTextViewPrefetchTest {
 
     @Test
     fun aViewThatIsOnTheScreenIsHiddenWhileItResizesByDefault() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f)
         val start = showViewInLongText(span)
 
         scrollSoThatLineIsAt(start, 100)
         assertNotNull(span.view)
 
+        // When
         onMain { (span.view as FlexibleView).contentHeight = 400 }
         span.contentHeight = 400
         span.requestResize()
 
+        // Then
         // It is out of sight until the frame that has the new height is in place, as it always was.
         host.awaitUntil("the resize is seen") { span.view!!.visibility == View.INVISIBLE }
         host.awaitUntil("the frame has the new height") {
@@ -220,12 +259,14 @@ class TTextViewPrefetchTest {
 
     @Test
     fun aSpanThatDoesNotHideKeepsItsViewInSightWhileItResizes() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f, hides = false)
         val start = showViewInLongText(span)
 
         scrollSoThatLineIsAt(start, 100)
         assertNotNull(span.view)
 
+        // When
         onMain { (span.view as FlexibleView).contentHeight = 400 }
         span.contentHeight = 400
         span.requestResize()
@@ -238,6 +279,7 @@ class TTextViewPrefetchTest {
                 span.view?.height == 400
         }
 
+        // Then
         assertFalse("seen $seen", seen.contains(View.INVISIBLE))
         assertEquals(View.VISIBLE, onMain { span.view!!.visibility })
         assertEquals(400, rectOf(span).height())

@@ -54,6 +54,7 @@ class RendererTest {
 
     @Test
     fun initialValues() {
+        // Then
         assertEquals(subject.foregroundColor, Color.BLACK)
         assertEquals(subject.drawStyle, DrawStyle.FILL)
         assertEquals(subject.writingDirection, WritingDirection.LEFT_TO_RIGHT)
@@ -370,7 +371,8 @@ class RendererTest {
         subject.writingDirection = WritingDirection.RIGHT_TO_LEFT
         val rightToLeft = inkedColumns(drawGlyph(glyphId, 100.0f))
 
-        // Then: the pen moves left by the advance before the glyph is drawn.
+        // Then
+        // The pen moves left by the advance before the glyph is drawn.
         assertEquals((leftToRight[0] - rightToLeft[0]).toDouble(), 20.0, 1.0)
         assertEquals((leftToRight[1] - rightToLeft[1]).toDouble(), 20.0, 1.0)
     }
@@ -420,7 +422,8 @@ class RendererTest {
         val bounds = RectF()
         path.computeBounds(bounds, true)
 
-        // Then: the path points downward from the baseline.
+        // Then
+        // The path points downward from the baseline.
         assertNotNull(path)
         assertFalse(bounds.isEmpty())
         assertTrue(bounds.top < 0.0f || bounds.bottom > 0.0f)
@@ -442,7 +445,8 @@ class RendererTest {
         single.computeBounds(singleBounds, true)
         run.computeBounds(runBounds, true)
 
-        // Then: the second glyph is moved by the advance of the first one.
+        // Then
+        // The second glyph is moved by the advance of the first one.
         assertEquals(runBounds.right, singleBounds.right + 40.0f, 1.0f)
         assertEquals(runBounds.left, singleBounds.left, 1.0f)
         assertNotEquals(runBounds.width(), singleBounds.width(), 1.0f)
@@ -459,6 +463,7 @@ class RendererTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun renderScaleMustBePositive() {
+        // When
         subject.renderScale = 0.0f
     }
 
@@ -537,6 +542,7 @@ class RendererTest {
 
     @Test
     fun getGlyphImageWithoutTypefaceIsNull() {
+        // Then
         assertNull(subject.getGlyphImage(10))
     }
 
@@ -614,7 +620,8 @@ class RendererTest {
         subject.obliqueness = -0.5f
         val leftward = subject.computeInkBox(glyphId)
 
-        // Then, the part above the baseline moves to the side of the slant
+        // Then
+        // The part above the baseline moves to the side of the slant.
         assertTrue(rightward.right > upright.right + 1.0f)
         assertTrue(rightward.left >= upright.left - 1.0f)
         assertTrue(leftward.left < upright.left - 1.0f)

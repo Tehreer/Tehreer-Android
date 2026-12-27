@@ -39,31 +39,44 @@ class ScriptClassifierRunIteratorTest {
 
     @Test
     fun hasNextForValidIndexes() {
+        // When
         subject.index = 0
+
+        // Then
         assertTrue(subject.hasNext())
 
+        // When
         subject.index = 1
+
+        // Then
         assertTrue(subject.hasNext())
 
+        // When
         subject.index = 2
+
+        // Then
         assertTrue(subject.hasNext())
     }
 
     @Test
     fun hasNextForEndingIndex() {
+        // Given
         subject.index = scripts.size()
-        assertFalse(subject.hasNext())
+
+        // When
+        val hasNext = subject.hasNext()
+
+        // Then
+        assertFalse(hasNext)
     }
 
     @Test
     fun nextForFirstRun() {
-        var scriptRun: ScriptRun
-
         // Given
         subject.index = 0
 
         // When
-        scriptRun = subject.next()
+        val scriptRun = subject.next()
 
         // Then
         assertEquals(subject.index, 1)
@@ -74,13 +87,11 @@ class ScriptClassifierRunIteratorTest {
 
     @Test
     fun nextForMidRun() {
-        var scriptRun: ScriptRun
-
         // Given
         subject.index = 1
 
         // When
-        scriptRun = subject.next()
+        val scriptRun = subject.next()
 
         // Then
         assertEquals(subject.index, 2)
@@ -91,13 +102,11 @@ class ScriptClassifierRunIteratorTest {
 
     @Test
     fun nextForLastRun() {
-        var scriptRun: ScriptRun
-
         // Given
         subject.index = 2
 
         // When
-        scriptRun = subject.next()
+        val scriptRun = subject.next()
 
         // Then
         assertEquals(subject.index, 3)

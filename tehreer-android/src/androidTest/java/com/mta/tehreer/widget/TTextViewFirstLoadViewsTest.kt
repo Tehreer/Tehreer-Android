@@ -112,8 +112,10 @@ class TTextViewFirstLoadViewsTest {
 
     @Test
     fun setSpannedNeverShowsViewsBeforeTextOnFirstLoad() {
+        // Given
         val span = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
 
+        // Then
         assertNeverShowsViewsBeforeText(span) {
             host.view.spanned = spannedOf {
                 append("￼\n")
@@ -125,6 +127,7 @@ class TTextViewFirstLoadViewsTest {
 
     @Test
     fun setTypesetterNeverShowsViewsBeforeTextOnFirstLoad() {
+        // Given
         val span = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
 
         val spanned = spannedOf {
@@ -137,6 +140,7 @@ class TTextViewFirstLoadViewsTest {
         val defaultAttributes = listOf(Attribute.Typeface(typeface), Attribute.TypeSize(32.0f))
         val typesetter = Typesetter(spanned, defaultAttributes)
 
+        // Then
         assertNeverShowsViewsBeforeText(span) {
             host.view.typesetter = typesetter
         }
@@ -150,6 +154,7 @@ class TTextViewFirstLoadViewsTest {
      */
     @Test
     fun aSecondFirstLoadAlsoNeverShowsViewsBeforeText() {
+        // Given
         val firstSpan = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
         host.show(spannedOf {
             append("￼\n")
@@ -160,6 +165,7 @@ class TTextViewFirstLoadViewsTest {
 
         val secondSpan = TestViewAttachment(ViewAttachment.Placement.BLOCK, roomHeight = 200)
 
+        // Then
         assertNeverShowsViewsBeforeText(secondSpan) {
             host.view.spanned = spannedOf {
                 append("￼\n")

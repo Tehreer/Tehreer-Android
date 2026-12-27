@@ -165,9 +165,11 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aBlockViewFillsTheLineThatIsAsTallAsIt() {
+        // Given
         val span = block(height = 120, top = 30, bottom = 20)
         var start = 0
 
+        // When
         host.show(spannedOf {
             append(arabicText(6))
             append("\n")
@@ -175,6 +177,7 @@ class TTextViewViewAttachmentTest {
             append(arabicText(6))
         })
 
+        // Then
         val view = span.view
         assertNotNull(view)
         assertTrue(host.container === view!!.parent)
@@ -199,9 +202,11 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aBlockViewShorterThanTheTextHasNoBlankSpaceAround() {
+        // Given
         val span = block(height = 10)
         var start = 0
 
+        // When
         host.show(spannedOf {
             append(arabicText(2))
             append("\n")
@@ -209,17 +214,20 @@ class TTextViewViewAttachmentTest {
             append(arabicText(2))
         })
 
+        // Then
         assertEquals(10f, lineOf(start).height, 0.001f)
         assertEquals(10, rectOf(span).height())
     }
 
     @Test
     fun aBlockViewIsAtTheSamePlaceInLeftToRightAndRightToLeftText() {
+        // Given
         val ltr = block(height = 90)
         val rtl = block(height = 90)
         var ltrStart = 0
         var rtlStart = 0
 
+        // When
         host.show(spannedOf {
             append("Hello there. ".repeat(4))
             append("\n")
@@ -233,6 +241,7 @@ class TTextViewViewAttachmentTest {
             append(arabicText(4))
         })
 
+        // Then
         assertEquals(0, lineOf(ltrStart).paragraphLevel.toInt() and 1)
         assertEquals(1, lineOf(rtlStart).paragraphLevel.toInt() and 1)
 
@@ -249,9 +258,11 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aViewAttachmentWrittenInJavaWorks() {
+        // Given
         val span = JavaViewAttachment()
         var start = 0
 
+        // When
         host.show(spannedOf {
             append(arabicText(2))
             append("\n")
@@ -259,6 +270,7 @@ class TTextViewViewAttachmentTest {
             append(arabicText(2))
         })
 
+        // Then
         assertEquals(76f, lineOf(start).height, 0.001f)
         assertNotNull(span.view)
         assertEquals(64, rectOf(span).height())
@@ -283,9 +295,11 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun anInlineViewIsOnItsCharacterInRightToLeftText() {
+        // Given
         val span = inline(width = 80, height = 50)
         var start = 0
 
+        // When
         host.show(spannedOf {
             append(arabicText(1))
             start = appendView(span, inline = true)
@@ -294,6 +308,7 @@ class TTextViewViewAttachmentTest {
             append(arabicText(30))
         })
 
+        // Then
         assertEquals(1, lineOf(start).paragraphLevel.toInt() and 1)
         assertInlineViewIsOnItsCharacter(span, start, 0, 50)
         assertEquals(80, rectOf(span).width())
@@ -301,9 +316,11 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun anInlineViewIsOnItsCharacterInLeftToRightText() {
+        // Given
         val span = inline(width = 80, height = 50, offset = 12)
         var start = 0
 
+        // When
         host.show(spannedOf {
             append("Hello there. ")
             start = appendView(span, inline = true)
@@ -312,6 +329,7 @@ class TTextViewViewAttachmentTest {
             append(arabicText(30))
         })
 
+        // Then
         assertEquals(0, lineOf(start).paragraphLevel.toInt() and 1)
         assertInlineViewIsOnItsCharacter(span, start, 12, 50)
         assertEquals(80, rectOf(span).width())
@@ -319,11 +337,13 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aLineGrowsToHoldAnInlineViewTallerThanTheText() {
+        // Given
         val tall = inline(width = 60, height = 200, offset = 40)
         val small = inline(width = 60, height = 8)
         var tallStart = 0
         var smallStart = 0
 
+        // When
         host.show(spannedOf {
             append("Hello there. ")
             tallStart = appendView(tall, inline = true)
@@ -334,6 +354,7 @@ class TTextViewViewAttachmentTest {
             append(arabicText(30))
         })
 
+        // Then
         // The room above the baseline is 160 and below it 40, the line at least that.
         val tallLine = lineOf(tallStart)
         assertTrue(tallLine.ascent >= 160f)
@@ -365,6 +386,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun theViewsStayOverTheirRoomsWhileTheTextScrolls() {
+        // Given
         val first = block()
         val last = block()
         val (firstStart, lastStart) = showLongTextWithViews(first, last)
@@ -379,13 +401,18 @@ class TTextViewViewAttachmentTest {
             }
         }
 
+        // When
         host.scrollTo(0)
+
+        // Then
         assertNotNull(first.view)
         assertNull(last.view)
 
         for (offset in listOf(0, 1, 37, 90, 150)) {
+            // When
             host.scrollTo(offset)
 
+            // Then
             val line = lineOf(firstStart)
             val shown = inViewCoordinates(first)
 
@@ -393,13 +420,18 @@ class TTextViewViewAttachmentTest {
             assertEquals(shown, onMain { host.view.getSpanBounds(first) })
         }
 
+        // When
         host.scrollTo(maxScroll)
+
+        // Then
         assertNull(first.view)
         assertNotNull(last.view)
 
         for (offset in listOf(maxScroll, maxScroll - 1, maxScroll - 60, maxScroll - 140)) {
+            // When
             host.scrollTo(offset)
 
+            // Then
             val line = lineOf(lastStart)
             val shown = inViewCoordinates(last)
 
@@ -409,6 +441,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aViewIsMadeWhenItsLineComesNearAndRemovedWhenItLeaves() {
+        // Given
         val first = block()
         val last = block()
         showLongTextWithViews(first, last)
@@ -417,35 +450,48 @@ class TTextViewViewAttachmentTest {
         val maxScroll = onMain { host.container.height - host.height }
         assertTrue(maxScroll > host.height)
 
+        // When
         // Only what is on the screen has a view: the far one is not even made.
         host.scrollTo(0)
+
+        // Then
         assertEquals(1, first.created.size)
         assertEquals(0, last.created.size)
         assertEquals(listOf<View>(first.view!!), host.spanViews())
 
+        // When
         host.scrollTo(maxScroll)
+
+        // Then
         assertEquals(1, first.created.size)
         assertEquals(1, last.created.size)
         assertNull(first.view)
         assertEquals(listOf<View>(last.view!!), host.spanViews())
 
+        // When
         // It is made again on return, a new one.
         host.scrollTo(0)
+
+        // Then
         assertEquals(2, first.created.size)
         assertNotSame(first.created[0], first.created[1])
         assertSame(first.created[1], first.view)
         assertNull(last.view)
         assertEquals(1, host.spanViews().size)
 
+        // When
         // A view that is still there is not made again by every scroll.
         for (offset in 0..40 step 5) {
             host.scrollTo(offset)
         }
+
+        // Then
         assertEquals(2, first.created.size)
     }
 
     @Test
     fun aRetainedViewStaysAndIsLaidOutWhileItIsFarAway() {
+        // Given
         val first = block(retain = true)
         val last = block()
         val (firstStart, _) = showLongTextWithViews(first, last)
@@ -455,8 +501,10 @@ class TTextViewViewAttachmentTest {
         assertNotNull(original)
         val before = rectOf(first)
 
+        // When
         host.scrollTo(maxScroll)
 
+        // Then
         // The same view, still attached, and where it was, which is well above the screen.
         assertSame(original, first.view)
         assertSame(original, host.spanViews().first { it === original })
@@ -467,7 +515,10 @@ class TTextViewViewAttachmentTest {
         val line = lineOf(firstStart)
         assertEquals((line.originY - line.ascent).roundToInt(), rectOf(first).top)
 
+        // When
         host.scrollTo(0)
+
+        // Then
         assertSame(original, first.view)
         assertEquals(1, first.created.size)
     }
@@ -476,6 +527,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aNewFrameLeavesExactlyTheRightViewsAttached() {
+        // Given
         val first = block()
         val second = block()
         host.show(spannedOf {
@@ -492,10 +544,12 @@ class TTextViewViewAttachmentTest {
         val firstView = first.view
         val secondView = second.view
 
+        // When
         // A narrower text is a new frame.
         onMain { host.view.setPadding(30, 0, 30, 0) }
         host.awaitUntil("the text is framed for the padding") { host.view.composedFrame?.width == 540f }
 
+        // Then
         assertEquals(2, host.spanViews().size)
         assertEquals(setOf(firstView, secondView), host.spanViews().toSet())
         assertSame(firstView, first.view)
@@ -503,10 +557,12 @@ class TTextViewViewAttachmentTest {
         assertEquals(540, rectOf(second).width())
         assertEquals(1, first.created.size)
 
+        // When
         // So is a change of the line spacing, and the views follow the lines.
         onMain { host.view.extraLineSpacing = 25f }
         host.awaitUntil("the lines are spaced") { (host.view.composedFrame?.lines?.get(0)?.leading ?: 0f) >= 25f }
 
+        // Then
         assertEquals(2, host.spanViews().size)
         assertEquals(1, first.created.size)
         assertEquals(1, second.created.size)
@@ -520,6 +576,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun newTextRemovesTheOldViewsAndMakesTheNewOnes() {
+        // Given
         val old = block()
         host.show(spannedOf {
             append(arabicText(2))
@@ -530,6 +587,8 @@ class TTextViewViewAttachmentTest {
         assertNotNull(old.view)
 
         val fresh = block(height = 70)
+
+        // When
         host.show(spannedOf {
             append(arabicText(3))
             append("\n")
@@ -538,6 +597,8 @@ class TTextViewViewAttachmentTest {
         })
 
         host.awaitUntil("the new view is attached") { fresh.view != null }
+
+        // Then
         assertNull(old.view)
         assertEquals(listOf<View>(fresh.view!!), host.spanViews())
         assertEquals(70, rectOf(fresh).height())
@@ -545,6 +606,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun noViewIsLeftWhenTheTextIsRemoved() {
+        // Given
         val span = block()
         val inlineSpan = inline()
         host.show(spannedOf {
@@ -556,9 +618,11 @@ class TTextViewViewAttachmentTest {
         })
         assertEquals(2, host.spanViews().size)
 
+        // When
         onMain { host.view.spanned = null }
         host.awaitUntil("the text is gone") { host.spanViews().isEmpty() && host.lineViews().isEmpty() }
 
+        // Then
         assertNull(span.view)
         assertNull(inlineSpan.view)
         assertEquals(0, host.container.childCount)
@@ -568,6 +632,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun aClickOnTheViewReachesIt() {
+        // Given
         val span = block(height = 120)
         val link = RecordingLink()
         host.show(spannedOf {
@@ -582,15 +647,22 @@ class TTextViewViewAttachmentTest {
         val (ox, oy) = host.containerOrigin()
         val rect = rectOf(span)
 
+        // When
         host.tap(ox + rect.centerX().toFloat(), oy + rect.centerY().toFloat())
+
+        // Then
         assertEquals(1, span.created[0].clicks)
 
+        // When
         host.tap(ox + rect.left + 5f, oy + rect.top + 5f)
+
+        // Then
         assertEquals(2, span.created[0].clicks)
     }
 
     @Test
     fun aClickOnTheMarginOfAViewIsNotOnTheViewOrOnAnySpan() {
+        // Given
         val span = block(height = 120, top = 40, bottom = 40)
         host.show(spannedOf {
             append(arabicText(6))
@@ -603,13 +675,17 @@ class TTextViewViewAttachmentTest {
         val (ox, oy) = host.containerOrigin()
         val rect = rectOf(span)
 
+        // When
         host.tap(ox + rect.centerX().toFloat(), oy + rect.top - 20f)
         host.tap(ox + rect.centerX().toFloat(), oy + rect.bottom + 20f)
+
+        // Then
         assertEquals(0, span.created[0].clicks)
     }
 
     @Test
     fun aTapOnTheTextAroundAViewStillClicksALink() {
+        // Given
         val span = block(height = 120)
         val before = RecordingLink()
         val after = RecordingLink()
@@ -626,16 +702,21 @@ class TTextViewViewAttachmentTest {
         })
 
         for (link in listOf(before, after)) {
+            // When
             val rects = onMain { host.view.getSpanRects(link) }
             host.tap(rects[0].centerX(), rects[0].centerY())
+
+            // Then
             assertEquals(1, link.clicks)
         }
 
+        // Then
         assertEquals(0, span.created[0].clicks)
     }
 
     @Test
     fun aDragThatStartsOnAViewScrollsTheText() {
+        // Given
         val span = block(height = 200)
         host.show(spannedOf {
             append(arabicText(2))
@@ -649,8 +730,10 @@ class TTextViewViewAttachmentTest {
         val x = ox + rect.centerX().toFloat()
         val y = oy + rect.centerY().toFloat()
 
+        // When
         host.drag(x, y, y - 150)
 
+        // Then
         // The view wanted the touch, and lost it to the scroll, which is no click.
         assertEquals(
             listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL),
@@ -664,6 +747,7 @@ class TTextViewViewAttachmentTest {
 
     @Test
     fun theBoundsOfAViewAttachmentAreTheRectOfItsViewInViewCoordinates() {
+        // Given
         val span = block(height = 120, top = 30, bottom = 30)
         val inlineSpan = inline(width = 70, height = 40)
         onMain { host.view.setPadding(20, 50, 10, 0) }
@@ -678,9 +762,11 @@ class TTextViewViewAttachmentTest {
         })
 
         for (offset in listOf(0, 25)) {
+            // When
             host.scrollTo(offset)
             val (ox, oy) = host.containerOrigin()
 
+            // Then
             for (viewSpan in listOf(span, inlineSpan)) {
                 val expected = rectOf(viewSpan).also { it.offset(ox, oy) }
                 val bounds = onMain { host.view.getSpanBounds(viewSpan) }
@@ -691,6 +777,7 @@ class TTextViewViewAttachmentTest {
             }
         }
 
+        // Then
         // The block runs from the left to the right edge of the text, whatever the padding.
         val bounds = onMain { host.view.getSpanBounds(span) }!!
         assertEquals(20, bounds.left)

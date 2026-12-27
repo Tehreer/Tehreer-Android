@@ -68,6 +68,7 @@ class TTextViewReframeBufferingTest {
 
     @Test
     fun aReframeNeverShowsAZeroLineFrame() {
+        // Given
         host.show(spannedOf { append(arabicText(2200)) })
 
         val oldFrame = onMain { host.view.composedFrame!! }
@@ -93,6 +94,7 @@ class TTextViewReframeBufferingTest {
             }
         }
 
+        // When
         onMain { host.view.textSize = 20.0f }
         host.awaitUntil("the reframe completes") {
             host.view.composedFrame != null && host.view.composedFrame !== oldFrame
@@ -102,6 +104,7 @@ class TTextViewReframeBufferingTest {
         watcher.join()
         host.awaitFullyFramed()
 
+        // Then
         assertFalse(
             "a re-frame must never be observed with zero lines on screen",
             observedBadState.get()
@@ -115,6 +118,7 @@ class TTextViewReframeBufferingTest {
 
     @Test
     fun hitTestingDuringThePendingWindowAnswersAgainstTheOldFrame() {
+        // Given
         host.show(spannedOf { append(arabicText(2200)) })
 
         val oldFrame = onMain { host.view.composedFrame!! }
@@ -139,6 +143,7 @@ class TTextViewReframeBufferingTest {
             }
         }
 
+        // When
         onMain { host.view.textSize = 20.0f }
         host.awaitUntil("the reframe completes") {
             host.view.composedFrame != null && host.view.composedFrame !== oldFrame
@@ -148,6 +153,7 @@ class TTextViewReframeBufferingTest {
         watcher.join()
         host.awaitFullyFramed()
 
+        // Then
         assertTrue(
             "the old frame should still have been displayed at some point during the reframe",
             observedOldFrameStillDisplayed.get()
@@ -160,6 +166,7 @@ class TTextViewReframeBufferingTest {
 
     @Test
     fun aSupersededReframeLeavesTheOldFrameUntouchedUntilTheNewerOneSwaps() {
+        // Given
         host.show(spannedOf { append(arabicText(2200)) })
 
         val oldFrame = onMain { host.view.composedFrame!! }
@@ -178,6 +185,7 @@ class TTextViewReframeBufferingTest {
             }
         }
 
+        // When
         // The second request supersedes the first (cancelling its background task via layoutID),
         // whether or not the first had already completed and swapped in by the time this runs.
         onMain { host.view.textSize = 20.0f }
@@ -193,6 +201,7 @@ class TTextViewReframeBufferingTest {
         watcher.join()
         host.awaitFullyFramed()
 
+        // Then
         assertFalse("no bad state during the superseded-then-final reframe", observedBadState.get())
         assertNotSame(oldFrame, onMain { host.view.composedFrame })
         assertEquals(24.0f, onMain { host.view.textSize })
@@ -204,6 +213,7 @@ class TTextViewReframeBufferingTest {
      */
     @Test
     fun brandNewTextStillBlanksImmediately() {
+        // Given
         host.show(spannedOf { append(arabicText(2200)) })
 
         val oldLines = onMain {
@@ -211,6 +221,7 @@ class TTextViewReframeBufferingTest {
         }
         assertTrue(oldLines.isNotEmpty())
 
+        // When
         onMain { host.view.spanned = spannedOf { append(arabicText(300)) } }
 
         host.awaitUntil("the new text is there, with none of the old text's lines") {
@@ -218,6 +229,7 @@ class TTextViewReframeBufferingTest {
                 host.lineViews().none { it.line in oldLines }
         }
 
+        // Then
         assertEquals(0, host.scrollY)
         host.awaitFullyFramed()
     }
@@ -233,6 +245,7 @@ class TTextViewReframeBufferingTest {
      */
     @Test
     fun aViewAttachmentStaysAtItsOldRectDuringAPendingReframe() {
+        // Given
         val span = FlexibleSpan(ratio = 0.2f, hides = false)
         var start = 0
 
@@ -271,6 +284,7 @@ class TTextViewReframeBufferingTest {
             }
         }
 
+        // When
         onMain { host.view.textSize = 20.0f }
 
         host.awaitUntil("the reframe completes") {
@@ -280,6 +294,7 @@ class TTextViewReframeBufferingTest {
         stop.set(true)
         watcher.join()
 
+        // Then
         assertTrue(
             "the old frame should still have been displayed at some point during the reframe",
             observedOldFrameStillDisplayed.get()

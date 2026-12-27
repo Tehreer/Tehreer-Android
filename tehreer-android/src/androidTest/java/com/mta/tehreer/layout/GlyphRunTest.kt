@@ -73,24 +73,30 @@ class GlyphRunTest {
 
     @Test
     fun foregroundColor() {
+        // Given
         val line = line()
 
+        // Then
         assertEquals(Color.RED, runAt(line, "red").foregroundColor)
         assertNull(runAt(line, "plain").foregroundColor)
     }
 
     @Test
     fun backgroundColor() {
+        // Given
         val line = line()
 
+        // Then
         assertEquals(Color.YELLOW, runAt(line, "back").backgroundColor)
         assertNull(runAt(line, "plain").backgroundColor)
     }
 
     @Test
     fun decorations() {
+        // Given
         val line = line()
 
+        // Then
         assertTrue(runAt(line, "under").hasUnderline)
         assertFalse(runAt(line, "under").hasStrikethrough)
         assertTrue(runAt(line, "strike").hasStrikethrough)
@@ -100,16 +106,20 @@ class GlyphRunTest {
 
     @Test
     fun decorationColor() {
+        // Given
         val line = line()
 
+        // Then
         assertEquals(Color.BLUE, runAt(line, "deco").decorationColor)
         assertNull(runAt(line, "under").decorationColor)
     }
 
     @Test
     fun scales() {
+        // Given
         val line = line()
 
+        // Then
         assertEquals(2.0f, runAt(line, "scaled").scaleX, DELTA)
         assertEquals(1.0f, runAt(line, "scaled").scaleY, DELTA)
         assertEquals(1.0f, runAt(line, "plain").scaleX, DELTA)
@@ -117,21 +127,26 @@ class GlyphRunTest {
 
     @Test
     fun leftToRightRunIsNotBackward() {
+        // Given
         val run = line().runs[0]
 
+        // Then
         assertEquals(WritingDirection.LEFT_TO_RIGHT, run.writingDirection)
         assertFalse(run.isBackward)
     }
 
     @Test
     fun rightToLeftRunIsNotBackward() {
+        // Given
         val text = "تحریر"
         val spanned = SpannableStringBuilder(text)
         spanned.setSpan(TypefaceSpan(TypefaceStore.nafeesWeb), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         spanned.setSpan(TypeSizeSpan(18.0f), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
+        // When
         val run = Typesetter(spanned).createSimpleLine(0, text.length).runs[0]
 
+        // Then
         // The glyphs of the run are written the way its characters go, so it is not shaped backward.
         assertEquals(WritingDirection.RIGHT_TO_LEFT, run.writingDirection)
         assertFalse(run.isBackward)
@@ -139,16 +154,20 @@ class GlyphRunTest {
 
     @Test
     fun heightIsSumOfMetrics() {
+        // Given
         val run = line().runs[0]
 
+        // Then
         assertEquals(run.ascent + run.descent + run.leading, run.height, DELTA)
     }
 
     @Test
     fun clusterAndDistanceNames() {
+        // Given
         val line = line()
         val run = line.runs[0]
 
+        // Then
         assertEquals(run.startIndex, run.getClusterStart(run.startIndex))
         assertEquals(run.startIndex + 1, run.getClusterEnd(run.startIndex))
         assertEquals(0.0f, run.getCharDistance(run.startIndex), DELTA)
@@ -157,13 +176,16 @@ class GlyphRunTest {
 
     @Test
     fun computeInkBox() {
+        // Given
         val run = line().runs[0]
         val renderer = Renderer()
         renderer.typeface = FontFileStore.sudo.typefaces[0]
         renderer.typeSize = 18.0f
 
+        // When
         val box = run.computeInkBox(renderer)
 
+        // Then
         assertTrue(box.width() > 0.0f)
         assertTrue(box.height() > 0.0f)
     }

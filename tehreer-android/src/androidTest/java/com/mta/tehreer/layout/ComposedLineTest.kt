@@ -43,38 +43,50 @@ class ComposedLineTest {
 
     @Test
     fun heightIsSumOfMetrics() {
+        // Given
         val line = typesetter().createSimpleLine(0, TEXT.length)
 
+        // Then
         assertEquals(line.ascent + line.descent + line.leading, line.height, DELTA)
     }
 
     @Test
     fun simpleLineIsNotTruncated() {
-        assertFalse(typesetter().createSimpleLine(0, TEXT.length).isTruncated)
+        // When
+        val line = typesetter().createSimpleLine(0, TEXT.length)
+
+        // Then
+        assertFalse(line.isTruncated)
     }
 
     @Test
     fun simpleLineWithLayoutWidth() {
+        // When
         val line = typesetter().createSimpleLine(0, TEXT.length, 200.0f)
 
+        // Then
         assertEquals(0, line.startIndex)
         assertEquals(TEXT.length, line.endIndex)
     }
 
     @Test
     fun truncatedLineIsTruncated() {
+        // When
         val line = typesetter().createTruncatedLine(
             0, TEXT.length, 100.0f, BreakMode.LINE, TruncationPlace.END
         )
 
+        // Then
         assertTrue(line.isTruncated)
         assertTrue(line.width <= 100.0f + 1.0f)
     }
 
     @Test
     fun charDistances() {
+        // Given
         val line = typesetter().createSimpleLine(0, TEXT.length)
 
+        // Then
         assertEquals(0.0f, line.getCharDistance(0), DELTA)
         assertEquals(line.width, line.getCharDistance(TEXT.length), 1.0f)
         assertTrue(line.getCharDistance(10) > line.getCharDistance(5))
@@ -82,9 +94,11 @@ class ComposedLineTest {
 
     @Test
     fun charIndexAtDistance() {
+        // Given
         val line = typesetter().createSimpleLine(0, TEXT.length)
         val distance = line.getCharDistance(10)
 
+        // Then
         assertEquals(10, line.getCharIndexAtDistance(distance))
         assertEquals(0, line.getCharIndexAtDistance(-10.0f))
         assertEquals(TEXT.length, line.getCharIndexAtDistance(line.width + 100.0f))
@@ -92,9 +106,11 @@ class ComposedLineTest {
 
     @Test
     fun clusterStartAtDistance() {
+        // Given
         val line = typesetter().createSimpleLine(0, TEXT.length)
         val middle = (line.getCharDistance(10) + line.getCharDistance(11)) / 2.0f
 
+        // Then
         assertEquals(10, line.getClusterStartAtDistance(middle))
         assertEquals(0, line.getClusterStartAtDistance(0.0f))
         assertEquals(-1, line.getClusterStartAtDistance(-10.0f))
@@ -104,10 +120,13 @@ class ComposedLineTest {
 
     @Test
     fun visualEdges() {
+        // Given
         val line = typesetter().createSimpleLine(0, TEXT.length)
 
+        // When
         val edges = line.getVisualEdges(4, 9)
 
+        // Then
         assertEquals(2, edges.size)
         assertEquals(line.getCharDistance(4), edges[0], DELTA)
         assertEquals(line.getCharDistance(9), edges[1], DELTA)
@@ -115,18 +134,22 @@ class ComposedLineTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun visualEdgesOutOfRange() {
+        // When
         typesetter().createSimpleLine(0, 10).getVisualEdges(0, 20)
     }
 
     @Test
     fun computeInkBox() {
+        // Given
         val line = typesetter().createSimpleLine(0, TEXT.length)
         val renderer = Renderer()
         renderer.typeface = FontFileStore.sudo.typefaces[0]
         renderer.typeSize = 18.0f
 
+        // When
         val box = line.computeInkBox(renderer)
 
+        // Then
         assertTrue(box.width() > 0.0f)
         assertTrue(box.height() > 0.0f)
     }

@@ -23,6 +23,7 @@ import org.junit.Test
 class BaseDirectionTest {
     @Test
     fun values() {
+        // Then
         assertEquals(BaseDirection.LEFT_TO_RIGHT.value, 0)
         assertEquals(BaseDirection.RIGHT_TO_LEFT.value, 1)
         assertEquals(BaseDirection.DEFAULT_LEFT_TO_RIGHT.value, 0xFE)

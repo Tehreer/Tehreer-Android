@@ -18,9 +18,7 @@ package com.mta.tehreer.collections
 
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 
-@Ignore
 internal class UInt8BufferIntListTest : IntListTestSuite<UInt8BufferIntList>(
     UInt8BufferIntList::class.java
 ) {
@@ -38,17 +36,17 @@ internal class UInt8BufferIntListTest : IntListTestSuite<UInt8BufferIntList>(
     }
 
     private fun buildList(values: IntArray): UInt8BufferIntList {
-        val pointer = Memory.allocate(values.size.toLong())
+        val pointer = Raw.allocate(values.size.toLong())
         pointers.add(pointer)
 
-        val buffer = Memory.buffer(pointer, values.size.toLong())
+        val buffer = Raw.createByteBuffer(pointer, values.size.toLong())
         buffer.put(toByteArray(values))
 
         return UInt8BufferIntList(this, pointer, values.size)
     }
 
-    override fun buildIdentical(list: UInt8BufferIntList): UInt8BufferIntList {
-        return buildList(list.toArray())
+    override fun buildIdentical(obj: UInt8BufferIntList): UInt8BufferIntList {
+        return buildList(obj.toArray())
     }
 
     @Before
@@ -62,7 +60,7 @@ internal class UInt8BufferIntListTest : IntListTestSuite<UInt8BufferIntList>(
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Memory.dispose(pointer)
+            Raw.dispose(pointer)
         }
     }
 }

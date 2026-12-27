@@ -18,20 +18,18 @@ package com.mta.tehreer.collections
 
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 
 import java.nio.ByteOrder
 
-@Ignore
 internal class FloatBufferPointListTest : PointListTestSuite<FloatBufferPointList>(FloatBufferPointList::class.java) {
     private val pointers = mutableListOf<Long>()
 
     private fun buildList(values: FloatArray): FloatBufferPointList {
         val byteSize = values.size.toLong() * Raw.FLOAT_SIZE
-        val pointer = Memory.allocate(byteSize)
+        val pointer = Raw.allocate(byteSize)
         pointers.add(pointer)
 
-        val buffer = Memory.buffer(pointer, byteSize).order(ByteOrder.nativeOrder())
+        val buffer = Raw.createByteBuffer(pointer, byteSize).order(ByteOrder.nativeOrder())
         for (value in values) {
             buffer.putFloat(value)
         }
@@ -52,7 +50,7 @@ internal class FloatBufferPointListTest : PointListTestSuite<FloatBufferPointLis
     @After
     fun tearDown() {
         for (pointer in pointers) {
-            Memory.dispose(pointer)
+            Raw.dispose(pointer)
         }
     }
 }

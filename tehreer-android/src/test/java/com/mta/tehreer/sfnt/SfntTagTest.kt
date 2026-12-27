@@ -28,16 +28,19 @@ class SfntTagTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun makeForLessCharacters() {
+        // When
         SfntTag.make("URD")
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun makeForMoreCharacters() {
+        // When
         SfntTag.make("ISLAM")
     }
 
     @Test
     fun makeForInvalidCharacters() {
+        // Then
         assertThrows(IllegalArgumentException::class.java,
                      { SfntTag.make("\nrab") })
         assertThrows(IllegalArgumentException::class.java,
@@ -50,6 +53,7 @@ class SfntTagTest {
 
     @Test
     fun makeForValidTags() {
+        // Then
         assertEquals(SfntTag.make("arab"), ARAB)
         assertEquals(SfntTag.make("trir"), TRIR)
         assertEquals(SfntTag.make("URD "), URDU)
@@ -57,6 +61,7 @@ class SfntTagTest {
 
     @Test
     fun describesItself() {
+        // Then
         assertEquals(SfntTag.toString(ARAB), "arab")
         assertEquals(SfntTag.toString(TRIR), "trir")
         assertEquals(SfntTag.toString(URDU), "URD ")

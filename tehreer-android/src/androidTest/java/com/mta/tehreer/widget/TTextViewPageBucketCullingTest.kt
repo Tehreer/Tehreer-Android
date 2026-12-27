@@ -73,6 +73,7 @@ class TTextViewPageBucketCullingTest {
 
     @Test
     fun cullingMatchesTheBruteForceScanAtTopMiddleAndBottomOfALongDocument() {
+        // Given
         host.show(spannedOf { append(arabicText(500)) })
 
         val lineCount = host.lines.size
@@ -83,6 +84,7 @@ class TTextViewPageBucketCullingTest {
 
         awaitFullyFramed(lineCount)
 
+        // Then
         for (offset in listOf(0, 1, maxScroll / 4, maxScroll / 2, (maxScroll * 3) / 4, maxScroll - 1, maxScroll)) {
             assertCullingMatchesBruteForce(offset)
         }
@@ -91,11 +93,13 @@ class TTextViewPageBucketCullingTest {
     /** Fewer lines than fit in one page - the single-page case. */
     @Test
     fun aShortDocumentFewerLinesThanOnePageStillWorksCorrectly() {
+        // Given
         host.show(spannedOf { append(arabicText(2)) })
 
         val lineCount = host.lines.size
         assertTrue("$lineCount lines is not short enough for this test", lineCount in 1..31)
 
+        // Then
         assertCullingMatchesBruteForce(0)
 
         val maxScroll = host.maxScrollY

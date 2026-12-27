@@ -69,12 +69,12 @@ class BidiLineMirrorIteratorTest {
 
     @Test
     fun nextForAvailablePair() {
+        // Given
         val firstPair = BidiPair(0, '('.code, ')'.code)
         val secondPair = BidiPair(1, ')'.code, '('.code)
 
         `when`(locator.nextPair()).thenReturn(secondPair)
 
-        // Given
         subject.pair = firstPair
 
         // When

@@ -182,6 +182,7 @@ class BidiLineTest : SubjectTestSuite<BidiLine>(BidiLineBuilder()) {
     @Test
     fun describesItself() {
         buildSubject({ subject ->
+            // Given
             val description = DescriptionBuilder
                     .of(BidiLine::class.java)
                     .put("startIndex", startIndex)

@@ -71,9 +71,11 @@ class FrameResolverTest {
 
     @Test
     fun linesCoverTheRange() {
+        // When
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val lines: List<ComposedLine> = frame.lines
 
+        // Then
         assertEquals(0, frame.startIndex)
         assertEquals(TEXT.length, frame.endIndex)
         assertEquals(200.0f, frame.width, DELTA)
@@ -95,12 +97,15 @@ class FrameResolverTest {
 
     @Test
     fun leadingMargins() {
+        // Given
         val spanned = styled(TEXT)
         spanned.setSpan(LeadingMarginSpan.Standard(30, 12), 0, TEXT.length,
                         Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
+        // When
         val lines: List<ComposedLine> = frameOf(spanned, resolver(200.0f, 1000.0f)).lines
 
+        // Then
         // The first line of each paragraph is indented more than the others.
         for (line in lines) {
             val isParagraphStart = (line.startIndex == 0 || TEXT[line.startIndex - 1] == '\n')
@@ -110,6 +115,7 @@ class FrameResolverTest {
 
     @Test
     fun alignmentSpanWinsOverTheResolver() {
+        // Given
         val plain = styled(TEXT)
         val centered = styled(TEXT)
         centered.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), 0, TEXT.length,
@@ -118,9 +124,11 @@ class FrameResolverTest {
         val trailing = resolver(200.0f, 1000.0f)
         trailing.textAlignment = TextAlignment.TRAILING
 
+        // When
         val plainLine = frameOf(plain, trailing).lines.get(0)
         val centeredLine = frameOf(centered, trailing).lines.get(0)
 
+        // Then
         val room: Float = 200.0f - (plainLine.width - plainLine.trailingWhitespaceExtent)
         assertEquals(room, plainLine.originX, DELTA)
         assertEquals(room / 2.0f, centeredLine.originX, DELTA)
@@ -128,17 +136,24 @@ class FrameResolverTest {
 
     @Test
     fun maxLinesAndTruncation() {
+        // Given
         val resolver = resolver(200.0f, 1000.0f)
         resolver.maxLines = 2
 
+        // When
         var frame = frameOf(styled(TEXT), resolver)
+
+        // Then
         assertEquals(2, frame.lines.size)
         assertTrue(frame.endIndex < TEXT.length)
 
-        // A truncated frame still covers all of the text that it was asked for.
+        // When
         resolver.truncationPlace = TruncationPlace.END
         resolver.isTruncationEnabled = true
         frame = frameOf(styled(TEXT), resolver)
+
+        // Then
+        // A truncated frame still covers all of the text that it was asked for.
         assertEquals(2, frame.lines.size)
         assertEquals(0, frame.startIndex)
         assertEquals(TEXT.length, frame.endIndex)
@@ -146,12 +161,19 @@ class FrameResolverTest {
 
     @Test
     fun maxLinesRequiresAtLeastOneLine() {
+        // Given
         val resolver = FrameResolver()
 
+        // When
         resolver.maxLines = 1
+
+        // Then
         assertEquals(1, resolver.maxLines)
 
+        // When
         resolver.maxLines = null
+
+        // Then
         assertNull(resolver.maxLines)
 
         assertThrows(IllegalArgumentException::class.java) { resolver.maxLines = 0 }
@@ -161,22 +183,27 @@ class FrameResolverTest {
 
     @Test
     fun fittingChangesTheSizeOfTheFrame() {
+        // Given
         val resolver = resolver(400.0f, 1000.0f)
         resolver.fitsHorizontally = true
         resolver.fitsVertically = true
 
+        // When
         val frame = frameOf(styled(TEXT), resolver)
         val last = frame.lines.get(frame.lines.size - 1)
 
+        // Then
         assertTrue(frame.width <= 400.0f)
         assertEquals(last.originY + last.descent + last.leading, frame.height, DELTA)
     }
 
     @Test
     fun lineLookups() {
+        // Given
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val lines: List<ComposedLine> = frame.lines
 
+        // Then
         for (i in 0 until lines.size) {
             val line = lines.get(i)
 
@@ -192,11 +219,13 @@ class FrameResolverTest {
 
     @Test
     fun clusterStartAtPosition() {
+        // Given
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val line = frame.lines.get(1)
         val y = line.originY + (line.descent - line.ascent) / 2.0f
         val x = line.originX + line.getCharDistance(line.startIndex + 1) - 0.5f
 
+        // Then
         assertEquals(line.startIndex, frame.getClusterStartAtPosition(x, y))
         assertEquals(-1, frame.getClusterStartAtPosition(x, -5000.0f))
         assertEquals(-1, frame.getClusterStartAtPosition(-5000.0f, y))
@@ -204,16 +233,19 @@ class FrameResolverTest {
 
     @Test
     fun selectionPath() {
+        // Given
         val frame = frameOf(styled(TEXT), resolver(200.0f, 1000.0f))
         val lines: List<ComposedLine> = frame.lines
 
         val first = lines.get(0)
         val third = lines.get(2)
 
+        // When
         val path = frame.generateSelectionPath(first.startIndex + 2, third.endIndex - 2)
         val bounds = RectF()
         path.computeBounds(bounds, true)
 
+        // Then
         assertEquals(first.originY - first.ascent, bounds.top, DELTA)
         assertEquals(third.originY + third.descent + third.leading, bounds.bottom, DELTA)
         assertTrue(bounds.left >= 0.0f)
@@ -224,11 +256,15 @@ class FrameResolverTest {
 
     @Test
     fun subrangeFrame() {
+        // Given
         val spanned = styled(TEXT)
         val resolver = resolver(200.0f, 1000.0f)
         resolver.typesetter = Typesetter(spanned)
 
+        // When
         val frame = resolver.createFrame(10, 60)
+
+        // Then
         assertEquals(10, frame.startIndex)
         assertEquals(60, frame.endIndex)
         assertEquals(10, frame.lines.get(0).startIndex)
@@ -237,8 +273,10 @@ class FrameResolverTest {
 
     @Test
     fun propertiesAreReadFromCore() {
+        // Given
         val resolver = FrameResolver()
 
+        // Then
         assertFalse(resolver.fitsHorizontally)
         assertFalse(resolver.fitsVertically)
         assertEquals(TextAlignment.LEADING, resolver.textAlignment)
@@ -252,6 +290,7 @@ class FrameResolverTest {
         assertEquals(0.0f, resolver.extraLineSpacing, 0.0f)
         assertEquals(1.0f, resolver.lineHeightMultiplier, 0.0f)
 
+        // When
         resolver.frameWidth = 100.0f
         resolver.frameHeight = 50.0f
         resolver.fitsHorizontally = true
@@ -267,6 +306,7 @@ class FrameResolverTest {
         resolver.extraLineSpacing = 2.0f
         resolver.lineHeightMultiplier = 1.5f
 
+        // Then
         assertEquals(100.0f, resolver.frameWidth, 0.0f)
         assertEquals(50.0f, resolver.frameHeight, 0.0f)
         assertTrue(resolver.fitsHorizontally)
@@ -283,16 +323,25 @@ class FrameResolverTest {
         assertEquals(1.5f, resolver.lineHeightMultiplier, 0.0f)
 
         for (alignment in TextAlignment.entries) {
+            // When
             resolver.textAlignment = alignment
+
+            // Then
             assertEquals(alignment, resolver.textAlignment)
         }
 
         for (place in TruncationPlace.entries) {
+            // When
             resolver.truncationPlace = place
+
+            // Then
             assertEquals(place, resolver.truncationPlace)
         }
 
+        // When
         resolver.isTruncationEnabled = false
+
+        // Then
         assertFalse(resolver.isTruncationEnabled)
     }
 }
