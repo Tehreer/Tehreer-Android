@@ -18,7 +18,6 @@ package com.mta.tehreer.layout
 
 import android.graphics.Canvas
 import androidx.annotation.Keep
-import com.mta.tehreer.JniBridge
 
 /**
  * Holds a text replacement and the replacement of Core that stands for it, which asks for the room
@@ -83,9 +82,8 @@ internal class ReplacementHolder private constructor(
     companion object {
         private val interner = WeakInterner<ReplacementHolder>()
 
-        init {
-            JniBridge.loadLibrary()
-        }
+        // The library is not loaded from here, as loading it initializes this class: two threads that
+        // do both at once would wait for each other. A typesetter has always loaded it before.
 
         /** Returns the holder of a replacement. */
         fun of(replacement: TextReplacement): ReplacementHolder {

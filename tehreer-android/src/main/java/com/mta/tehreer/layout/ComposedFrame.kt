@@ -30,6 +30,9 @@ import com.mta.tehreer.collections.Description
 import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.Typeface
 
+/** The paragraph styles that apply to a line. */
+private typealias ParagraphStyles = Array<ParagraphStyle>
+
 /**
  * Represents a frame containing multiple lines of text. The frame object is the output resulting
  * from text-framing process performed by a typesetter object.
@@ -54,9 +57,7 @@ class ComposedFrame internal constructor(
 
     private val replacementDrawer = ReplacementDrawer(holders)
 
-    private val paint by lazy(LazyThreadSafetyMode.NONE) { Paint() }
-    private var lineSpans: Array<Array<ParagraphStyle>>? = null
-    private var firstLines: BooleanArray? = null
+    private val lineStyles by lazy { createLineStyles() }
 
     /**
      * Returns an unmodifiable list that contains all the lines of this frame.
@@ -185,14 +186,15 @@ class ComposedFrame internal constructor(
     }
 
     /**
-     * Finds the paragraph styles that apply to each line, and whether the line is among the first
-     * lines of its paragraph, which use the first leading margin.
+     * The paragraph styles that apply to each line, and whether the line is among the first lines of
+     * its paragraph, which use the first leading margin. It does not change once it is made.
      */
-    private fun loadLineStyles() {
-        if (lineSpans != null) {
-            return
-        }
+    private class LineStyles(val spans: Array<ParagraphStyles>, val firstLines: BooleanArray) {
+        /** Whether there is any style that a frame paints. */
+        val isPainted = spans.any { line -> line.any { it is LineBackgroundSpan || it is LeadingMarginSpan } }
+    }
 
+    private fun createLineStyles(): LineStyles {
         val frameStart = startIndex
         val frameEnd = endIndex
         val bounds = Paragraphs.boundsOf(source)
@@ -203,7 +205,7 @@ class ComposedFrame internal constructor(
         var firstLineCount = 1
         var lineInParagraph = 0
 
-        lineSpans = Array(lines.size) { i ->
+        val spans = Array(lines.size) { i ->
             val index = Paragraphs.indexOf(bounds, lines[i].startIndex)
 
             if (index != paragraphIndex) {
@@ -221,15 +223,16 @@ class ComposedFrame internal constructor(
             firstLines[i] = lineInParagraph++ < firstLineCount
             paragraphSpans
         }
-        this.firstLines = firstLines
+
+        return LineStyles(spans, firstLines)
     }
 
-    private fun drawBackground(canvas: Canvas, lineSpans: Array<Array<ParagraphStyle>>) {
+    private fun drawBackgrounds(canvas: Canvas, paint: Paint) {
         val frameLeft = 0
         val frameRight = (width + 0.5f).toInt()
 
         for ((i, composedLine) in lines.withIndex()) {
-            for (style in lineSpans[i]) {
+            for (style in lineStyles.spans[i]) {
                 if (style is LineBackgroundSpan) {
                     val lineStart = composedLine.startIndex
                     val lineEnd = composedLine.endIndex
@@ -251,33 +254,15 @@ class ComposedFrame internal constructor(
         }
     }
 
-    /**
-     * Draws this frame onto the given `canvas` using the given `renderer`.
-     *
-     * @param renderer The renderer to use for drawing this frame.
-     * @param canvas The canvas onto which to draw this frame.
-     * @param x The x- position at which to draw this frame.
-     * @param y The y- position at which to draw this frame.
-     */
-    fun draw(renderer: Renderer, canvas: Canvas, x: Float, y: Float) {
-        loadLineStyles()
-
-        val lineSpans = lineSpans!!
-        val firstLines = firstLines!!
-
-        canvas.translate(x, y)
-
-        drawBackground(canvas, lineSpans)
-
+    private fun drawLeadingMargins(canvas: Canvas, paint: Paint) {
         for ((i, composedLine) in lines.withIndex()) {
             var lineLeft = 0
             var lineRight = (width + 0.5f).toInt()
 
-            // Draw leading margins of this line.
-            for (style in lineSpans[i]) {
+            for (style in lineStyles.spans[i]) {
                 if (style is LeadingMarginSpan) {
                     val isLTR = (composedLine.paragraphLevel.toInt() and 1) == 0
-                    val isFirst = firstLines[i]
+                    val isFirst = lineStyles.firstLines[i]
 
                     val lineTop = (composedLine.originY - composedLine.ascent + 0.5f).toInt()
                     val lineBaseline = (composedLine.originY + 0.5f).toInt()
@@ -298,10 +283,27 @@ class ComposedFrame internal constructor(
                     }
                 }
             }
-
         }
+    }
 
-        canvas.translate(-x, -y)
+    /**
+     * Draws this frame onto the given `canvas` using the given `renderer`.
+     *
+     * @param renderer The renderer to use for drawing this frame.
+     * @param canvas The canvas onto which to draw this frame.
+     * @param x The x- position at which to draw this frame.
+     * @param y The y- position at which to draw this frame.
+     */
+    fun draw(renderer: Renderer, canvas: Canvas, x: Float, y: Float) {
+        if (lineStyles.isPainted) {
+            // The spans can change the paint, so it is not shared with a draw on another thread.
+            val paint = Paint()
+
+            canvas.translate(x, y)
+            drawBackgrounds(canvas, paint)
+            drawLeadingMargins(canvas, paint)
+            canvas.translate(-x, -y)
+        }
 
         nDraw(
             nativeFrame, renderer.nativeHandle, canvas, renderer.preparePaint(canvas),

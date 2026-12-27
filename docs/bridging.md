@@ -18,6 +18,7 @@ Each Kotlin class with `external` functions has **its own** `Name.h` + `Name.cpp
 - An `external` function must not be `internal`, as Kotlin mangles the name of an internal member and the registration cannot find it. Keep it `private`, or put it in a `private companion object`.
 - Static natives (`@JvmStatic` in the companion) receive a `jclass`, instance natives a `jobject`.
 - The companion calls `JniBridge.loadLibrary()` in its `init` when the class can be the first one to need the library.
+- A class that `JNI_OnLoad` initializes must **not** load the library from its own initializer: a thread that loads the library and one that first uses the class would wait for each other. `GetMethodID`, `GetStaticMethodID` and the field variants initialize the class that they are given; `FindClass` and `RegisterNatives` do not. This is why `ReplacementHolder` does not call `loadLibrary()`.
 - What native code finds by name, such as a method that is called from C++ (`ReplacementHolder.computeRoom`, `FloatCollector.add`), is marked `@Keep`, or a minified app loses it. Mark the method or the constructor, not the class: that keeps its class as well, and leaves the rest of it to R8.
 - A class with `external` functions needs no `@Keep`: `tehreer-android/consumer-rules.pro`, which ships with the library, keeps all native methods and their classes. The default rule of Android only keeps their names, so R8 would remove those that an app never calls, and `JNI_OnLoad` would fail.
 
@@ -39,7 +40,12 @@ private val finalizer = Finalizer(nativeFoo)
 
 - **Follow Core's ownership rule.** `Create`/`Copy` returns an owned reference, which `nDispose` releases. `Get` is not retained: retain it in JNI before Kotlin keeps it (a line of a frame, a typeface of a font file), or keep the **owner** referenced from Kotlin so that it outlives the child (a `GlyphRun` has its `ComposedLine`; a list over native memory has its `owner`).
 - When Core takes an attribute value, it retains it: release your own reference after setting it (replacement, font features).
-- Core objects are immutable and thread safe once made. `Renderer`, `ShapingEngine`, `FrameResolver` and `MutableTypesetter` are mutable and are not thread safe.
+
+## Thread safety
+
+- Core objects are immutable and thread safe once made, and so are the Kotlin classes over them. `Renderer`, `ShapingEngine`, `FrameResolver` and `MutableTypesetter` are mutable and are not thread safe; the widgets and the Compose states belong to the main thread. `TypefaceManager` and `GlyphCache` change, but can be used from any thread.
+- What an immutable class makes on first use is a `by lazy` of the default mode, which is synchronized, and its value does not change afterwards. Values that belong together are made as one object, not as several fields. `LazyThreadSafetyMode.NONE` and a nullable `var` as a cache are only for the classes that are not thread safe.
+- An immutable class does not keep a scratch object, such as a `Paint` or a `RectF`, in a field: two threads would share it. It is made in the call that needs it.
 
 ## Mapping rules (Core → Kotlin)
 
