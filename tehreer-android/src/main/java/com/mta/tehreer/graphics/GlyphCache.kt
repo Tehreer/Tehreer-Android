@@ -30,14 +30,14 @@ class GlyphCache private constructor(
     internal val nativeCache: Long,
     @Suppress("unused") isOwned: Boolean
 ) {
-    private class Finalizable(private val nativeCache: Long) {
+    private class Finalizer(private val nativeCache: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeCache)
         }
     }
 
-    private val finalizable = Finalizable(nativeCache)
+    private val finalizer = Finalizer(nativeCache)
 
     /**
      * Creates a cache.

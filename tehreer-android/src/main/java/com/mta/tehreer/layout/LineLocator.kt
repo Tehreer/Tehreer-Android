@@ -41,7 +41,7 @@ import com.mta.tehreer.graphics.Renderer
  *         are placed billions of units apart.
  */
 internal class LineLocator(frame: ComposedFrame, renderer: Renderer) {
-    private class Finalizable(private val nativeLocator: Long) {
+    private class Finalizer(private val nativeLocator: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeLocator)
@@ -49,12 +49,12 @@ internal class LineLocator(frame: ComposedFrame, renderer: Renderer) {
     }
 
     private val nativeLocator = nCreate(frame.nativeFrame, renderer.nativeHandle)
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     init {
         check(nativeLocator != 0L) { "Could not create the line locator" }
 
-        finalizable = Finalizable(nativeLocator)
+        finalizer = Finalizer(nativeLocator)
     }
 
     /**

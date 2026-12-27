@@ -24,7 +24,7 @@ import com.mta.tehreer.graphics.Typeface
  * The `ShapingEngine` class represents text shaping engine.
  */
 class ShapingEngine {
-    private class Finalizable(private val nativeEngine: Long) {
+    private class Finalizer(private val nativeEngine: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeEngine)
@@ -32,7 +32,7 @@ class ShapingEngine {
     }
 
     internal val nativeEngine: Long
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
     private var currentTypeface: Typeface? = null
     private var currentFeatures: Set<FontFeature> = emptySet()
 
@@ -41,7 +41,7 @@ class ShapingEngine {
      */
     constructor() {
         nativeEngine = nCreate()
-        finalizable = Finalizable(nativeEngine)
+        finalizer = Finalizer(nativeEngine)
     }
 
     /**

@@ -34,7 +34,7 @@ import com.mta.tehreer.sfnt.WritingDirection
  * paths and images, measure their ink boxes and draw them on a `Canvas` object.
  */
 class Renderer {
-    private class Finalizable(private val nativeRenderer: Long) {
+    private class Finalizer(private val nativeRenderer: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeRenderer)
@@ -42,7 +42,7 @@ class Renderer {
     }
 
     private val nativeRenderer = nCreate()
-    private val finalizable = Finalizable(nativeRenderer)
+    private val finalizer = Finalizer(nativeRenderer)
 
     private val paint = Paint()
 

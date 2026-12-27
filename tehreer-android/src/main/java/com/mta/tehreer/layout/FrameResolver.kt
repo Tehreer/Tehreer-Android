@@ -23,7 +23,7 @@ import com.mta.tehreer.JniBridge
  * This class resolves text frames by using a typesetter object.
  */
 class FrameResolver {
-    private class Finalizable(private val nativeResolver: Long) {
+    private class Finalizer(private val nativeResolver: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeResolver)
@@ -31,7 +31,7 @@ class FrameResolver {
     }
 
     private val nativeResolver = nCreate()
-    private val finalizable = Finalizable(nativeResolver)
+    private val finalizer = Finalizer(nativeResolver)
 
     /**
      * The typesetter to use for resolving frames.

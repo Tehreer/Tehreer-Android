@@ -33,7 +33,7 @@ class ScriptClassifier(
      */
     val text: String
 ) {
-    private class Finalizable(private val nativeScripts: Long) {
+    private class Finalizer(private val nativeScripts: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeScripts)
@@ -41,7 +41,7 @@ class ScriptClassifier(
     }
 
     private val nativeScripts = nClassify(text)
-    private val finalizable = Finalizable(nativeScripts)
+    private val finalizer = Finalizer(nativeScripts)
 
     /**
      * Returns a list containing the resolved scripts of all characters in source text. The valid

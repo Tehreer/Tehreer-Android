@@ -33,7 +33,7 @@ internal class ReplacementHolder private constructor(
     val replacement: TextReplacement,
     val isBlock: Boolean
 ) {
-    private class Finalizable(private val handle: Long) {
+    private class Finalizer(private val handle: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nRelease(handle)
@@ -43,12 +43,12 @@ internal class ReplacementHolder private constructor(
     /** The handle of the replacement of Core, which this holds a reference to. */
     val handle: Long = nCreate(this, isBlock)
 
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     init {
         check(handle != 0L) { "Could not create the replacement" }
 
-        finalizable = Finalizable(handle)
+        finalizer = Finalizer(handle)
     }
 
     /** Fills the ascent, the descent and the extent of the room, for a frame of the given width. */

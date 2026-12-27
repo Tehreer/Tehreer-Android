@@ -27,14 +27,14 @@ import com.mta.tehreer.JniBridge
  * bitmap font is the one of its nearest strike, which is not scaled to the type size.
  */
 class GlyphImage internal constructor(private val nativeImage: Long) {
-    private class Finalizable(private val nativeImage: Long) {
+    private class Finalizer(private val nativeImage: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeImage)
         }
     }
 
-    private val finalizable = Finalizable(nativeImage)
+    private val finalizer = Finalizer(nativeImage)
 
     /**
      * The pixel format of this image.

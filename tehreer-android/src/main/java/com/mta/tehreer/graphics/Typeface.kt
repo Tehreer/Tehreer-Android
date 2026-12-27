@@ -33,7 +33,7 @@ import com.mta.tehreer.sfnt.SfntTag
  * how text appears when drawn (and measured).
  */
 class Typeface {
-    private class Finalizable(private val nativeTypeface: Long) {
+    private class Finalizer(private val nativeTypeface: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeTypeface)
@@ -107,18 +107,18 @@ class Typeface {
     internal val nativeTypeface: Long
 
     private val defaults: DefaultProperties
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     internal constructor(nativeTypeface: Long) {
         this.nativeTypeface = nativeTypeface
         this.defaults = DefaultProperties(this)
-        this.finalizable = Finalizable(nativeTypeface)
+        this.finalizer = Finalizer(nativeTypeface)
     }
 
     private constructor(parent: Typeface, nativeTypeface: Long) {
         this.nativeTypeface = nativeTypeface
         this.defaults = parent.defaults
-        this.finalizable = Finalizable(nativeTypeface)
+        this.finalizer = Finalizer(nativeTypeface)
     }
 
     /**

@@ -27,7 +27,7 @@ import com.mta.tehreer.collections.Int8BufferByteList
  * of a paragraph and provides the facility to query them or iterate over their runs.
  */
 class BidiParagraph {
-    private class Finalizable(
+    private class Finalizer(
         private val nativeBuffer: Long,
         private val nativeParagraph: Long
     ) {
@@ -40,12 +40,12 @@ class BidiParagraph {
 
     internal val nativeBuffer: Long
     internal val nativeParagraph: Long
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     internal constructor(nativeBuffer: Long, nativeParagraph: Long) {
         this.nativeBuffer = BidiBuffer.retain(nativeBuffer)
         this.nativeParagraph = nativeParagraph
-        this.finalizable = Finalizable(this.nativeBuffer, nativeParagraph)
+        this.finalizer = Finalizer(this.nativeBuffer, nativeParagraph)
     }
 
     /**

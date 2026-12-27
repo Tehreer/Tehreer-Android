@@ -24,17 +24,17 @@ Each Kotlin class with `external` functions has **its own** `Name.h` + `Name.cpp
 ## Handles and lifetimes
 
 - A native handle is a `Long`. For most classes it is the Core (or SheenBidi) object itself, cast to `jlong`, with a `toXxx` helper and no wrapper struct. A C++ struct is used only where the wrapper has state of its own next to the object, as `ShapingResult` has the shaped range.
-- A class releases its handle in a private nested `Finalizable` object, which it holds in a field:
+- A class releases its handle in a private nested `Finalizer` object, which it holds in a field:
 
 ```kotlin
-private class Finalizable(private val nativeFoo: Long) {
+private class Finalizer(private val nativeFoo: Long) {
     @Suppress("unused")
     protected fun finalize() {
         nDispose(nativeFoo)
     }
 }
 
-private val finalizable = Finalizable(nativeFoo)
+private val finalizer = Finalizer(nativeFoo)
 ```
 
 - **Follow Core's ownership rule.** `Create`/`Copy` returns an owned reference, which `nDispose` releases. `Get` is not retained: retain it in JNI before Kotlin keeps it (a line of a frame, a typeface of a font file), or keep the **owner** referenced from Kotlin so that it outlives the child (a `GlyphRun` has its `ComposedLine`; a list over native memory has its `owner`).

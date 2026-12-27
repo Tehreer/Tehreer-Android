@@ -31,7 +31,7 @@ import com.mta.tehreer.collections.UIntPtrBufferIntList
  * and advances.
  */
 class ShapingResult {
-    private class Finalizable(private val nativeResult: Long) {
+    private class Finalizer(private val nativeResult: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeResult)
@@ -39,11 +39,11 @@ class ShapingResult {
     }
 
     internal val nativeResult: Long
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     internal constructor() {
         nativeResult = nCreate()
-        finalizable = Finalizable(nativeResult)
+        finalizer = Finalizer(nativeResult)
     }
 
     /**

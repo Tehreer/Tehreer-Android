@@ -27,7 +27,7 @@ import com.mta.tehreer.collections.checkElementIndex
  * if required.
  */
 class BidiLine {
-    private class Finalizable(
+    private class Finalizer(
         private val nativeBuffer: Long,
         private val nativeLine: Long
     ) {
@@ -40,12 +40,12 @@ class BidiLine {
 
     internal val nativeBuffer: Long
     internal val nativeLine: Long
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     internal constructor(nativeBuffer: Long, nativeLine: Long) {
         this.nativeBuffer = BidiBuffer.retain(nativeBuffer)
         this.nativeLine = nativeLine
-        this.finalizable = Finalizable(this.nativeBuffer, nativeLine)
+        this.finalizer = Finalizer(this.nativeBuffer, nativeLine)
     }
 
     /**

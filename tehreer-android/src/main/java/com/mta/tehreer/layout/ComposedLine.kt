@@ -33,14 +33,14 @@ class ComposedLine internal constructor(
     typefaces: Map<Long, Typeface>,
     holders: Map<Long, ReplacementHolder>
 ) {
-    private class Finalizable(private val nativeLine: Long) {
+    private class Finalizer(private val nativeLine: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeLine)
         }
     }
 
-    private val finalizable = Finalizable(nativeLine)
+    private val finalizer = Finalizer(nativeLine)
 
     private val replacementDrawer = ReplacementDrawer(holders)
 

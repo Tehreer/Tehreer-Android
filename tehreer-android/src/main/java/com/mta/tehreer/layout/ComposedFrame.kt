@@ -40,14 +40,14 @@ class ComposedFrame internal constructor(
     typefaces: Map<Long, Typeface>,
     holders: Map<Long, ReplacementHolder>
 ) {
-    private class Finalizable(private val nativeFrame: Long) {
+    private class Finalizer(private val nativeFrame: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeFrame)
         }
     }
 
-    private val finalizable = Finalizable(nativeFrame)
+    private val finalizer = Finalizer(nativeFrame)
 
     /** The text with its spans, of which the frame paints the margins and the line backgrounds. */
     private val source by source

@@ -30,7 +30,7 @@ import com.mta.tehreer.collections.UInt8BufferIntList
  * embedding levels of characters can be queried from it.
  */
 class BidiAlgorithm {
-    private class Finalizable(
+    private class Finalizer(
         private val nativeBuffer: Long,
         private val nativeAlgorithm: Long
     ) {
@@ -44,7 +44,7 @@ class BidiAlgorithm {
     internal val nativeBuffer: Long
     internal val nativeAlgorithm: Long
     private val text: String
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     /**
      * Constructs a bidi algorithm object for the given text.
@@ -59,7 +59,7 @@ class BidiAlgorithm {
         this.nativeBuffer = BidiBuffer.create(text)
         this.nativeAlgorithm = nCreate(nativeBuffer)
         this.text = text
-        this.finalizable = Finalizable(nativeBuffer, nativeAlgorithm)
+        this.finalizer = Finalizer(nativeBuffer, nativeAlgorithm)
     }
 
     private fun checkSubRange(fromIndex: Int, toIndex: Int) {

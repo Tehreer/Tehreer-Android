@@ -98,19 +98,19 @@ open class Typesetter internal constructor(
     private val spannedLock = Any()
     private var cachedSpanned: Spanned? = null
 
-    private class Finalizable(private val nativeTypesetter: Long) {
+    private class Finalizer(private val nativeTypesetter: Long) {
         @Suppress("unused")
         protected fun finalize() {
             nDispose(nativeTypesetter)
         }
     }
 
-    private val finalizable: Finalizable
+    private val finalizer: Finalizer
 
     init {
         check(nativeTypesetter != 0L) { "Could not create the typesetter" }
 
-        finalizable = Finalizable(nativeTypesetter)
+        finalizer = Finalizer(nativeTypesetter)
     }
 
     /**
