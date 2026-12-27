@@ -19,6 +19,7 @@ Each Kotlin class with `external` functions has **its own** `Name.h` + `Name.cpp
 - Static natives (`@JvmStatic` in the companion) receive a `jclass`, instance natives a `jobject`.
 - The companion calls `JniBridge.loadLibrary()` in its `init` when the class can be the first one to need the library.
 - What native code finds by name, such as a method that is called from C++ (`ReplacementHolder.computeRoom`, `FloatCollector.add`), is marked `@Keep`, or a minified app loses it.
+- A class with `external` functions needs no `@Keep`: `tehreer-android/consumer-rules.pro`, which ships with the library, keeps all native methods and their classes. The default rule of Android only keeps their names, so R8 would remove those that an app never calls, and `JNI_OnLoad` would fail.
 
 ## Handles and lifetimes
 
