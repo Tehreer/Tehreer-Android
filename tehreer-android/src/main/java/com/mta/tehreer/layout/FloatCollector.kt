@@ -22,7 +22,6 @@ import androidx.annotation.Keep
  * Collects the floats that native code hands over one by one, so that it does not have to fill an
  * array of a size that it cannot know beforehand.
  */
-@Keep
 internal class FloatCollector {
     private var values = FloatArray(16)
 

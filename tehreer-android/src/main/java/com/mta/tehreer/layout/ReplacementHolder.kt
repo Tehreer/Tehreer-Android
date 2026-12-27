@@ -29,7 +29,6 @@ import com.mta.tehreer.JniBridge
  *
  * @property isBlock Whether the replacement has a line of its own.
  */
-@Keep
 internal class ReplacementHolder private constructor(
     val replacement: TextReplacement,
     val isBlock: Boolean
@@ -109,7 +108,6 @@ internal class ReplacementHolder private constructor(
  * replacement is looked up by the handle that its run has, so it does not matter where in the text
  * it is, or whether the text was edited after the replacement was set.
  */
-@Keep
 internal class ReplacementDrawer(private val holders: Map<Long, ReplacementHolder>) {
     /** Draws the replacement of a run whose start is at the given position on its baseline. */
     @Keep
