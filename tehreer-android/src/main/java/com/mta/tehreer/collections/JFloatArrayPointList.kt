@@ -43,7 +43,7 @@ internal class JFloatArrayPointList(
     }
 
     override fun copyTo(array: FloatArray, atIndex: Int) {
-        System.arraycopy(this.array, offset, array, atIndex, size * FIELD_COUNT)
+        System.arraycopy(this.array, offset * FIELD_COUNT, array, atIndex, size * FIELD_COUNT)
     }
 
     override fun subList(fromIndex: Int, toIndex: Int): PointList {
