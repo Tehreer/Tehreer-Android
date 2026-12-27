@@ -16,6 +16,7 @@
 package com.mta.tehreer.layout
 
 import android.content.Context
+import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -515,6 +516,34 @@ class TypesetterTest {
 
         // Then
         assertEquals(Attribute.FontFeatures(set), subject.getAttribute(Attribute.Name.FONT_FEATURES, 0))
+    }
+
+    @Test
+    fun absoluteSizeSpanInDipIsScaledByTheDensity() {
+        // Given
+        val density = Resources.getSystem().displayMetrics.density
+        assumeTrue(density != 1.0f)
+        val spanned = SpannableString("Hello")
+        spanned.setSpan(AbsoluteSizeSpan(16, true), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        // When
+        val subject = Typesetter(spanned, defaults)
+
+        // Then
+        assertEquals(Attribute.TypeSize(16 * density), subject.getAttribute(Attribute.Name.TYPE_SIZE, 0))
+    }
+
+    @Test
+    fun absoluteSizeSpanInPixelsIsNotScaled() {
+        // Given
+        val spanned = SpannableString("Hello")
+        spanned.setSpan(AbsoluteSizeSpan(16), 0, 5, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+        // When
+        val subject = Typesetter(spanned, defaults)
+
+        // Then
+        assertEquals(Attribute.TypeSize(16.0f), subject.getAttribute(Attribute.Name.TYPE_SIZE, 0))
     }
 
     @Test

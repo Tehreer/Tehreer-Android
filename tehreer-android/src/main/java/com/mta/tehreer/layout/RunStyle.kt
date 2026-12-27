@@ -16,6 +16,7 @@
 
 package com.mta.tehreer.layout
 
+import android.content.res.Resources
 import android.graphics.Typeface.BOLD
 import android.graphics.Typeface.BOLD_ITALIC
 import android.graphics.Typeface.ITALIC
@@ -108,7 +109,7 @@ internal class RunStyle private constructor(
                     resolveTypeface(span.family ?: "", TypeWidth.NORMAL)
                 }
                 is AbsoluteSizeSpan -> {
-                    typeSize = span.size.toFloat()
+                    typeSize = if (span.dip) span.size * density else span.size.toFloat()
                 }
                 is RelativeSizeSpan -> {
                     typeSize *= span.sizeChange
@@ -181,6 +182,10 @@ internal class RunStyle private constructor(
     }
 
     companion object {
+        // A typesetter has no context, so this is the density of the default display.
+        private val density: Float
+            get() = Resources.getSystem().displayMetrics.density
+
         /** The type size of Core for text that has none. */
         private const val DEFAULT_TYPE_SIZE = 16.0f
 
