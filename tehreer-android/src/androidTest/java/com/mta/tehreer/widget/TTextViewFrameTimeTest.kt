@@ -309,9 +309,15 @@ class TTextViewFrameTimeTest {
         val calls = span.measureCalls.get()
         val typesetter = onMain { host.view.typesetter }
         span.contentHeight = 400
-        onMain { (span.view as FlexibleView).contentHeight = 400 }
+        onMain {
+            (span.view as FlexibleView).contentHeight = 400
 
-        Thread { repeat(5) { span.requestResize() } }.start()
+            // The main thread waits for all of the requests, or a slow device handles them one by one.
+            val requests = Thread { repeat(5) { span.requestResize() } }
+            requests.start()
+            requests.join()
+        }
+
         // It is kept out of sight until the frame that has its height is in place. Seeing it hidden is the
         // check, as the frame may already be in place again by the time the next line would look.
         host.awaitUntil("the resize is seen") { span.view!!.visibility == View.INVISIBLE }
