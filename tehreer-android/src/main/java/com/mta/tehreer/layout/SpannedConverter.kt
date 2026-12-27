@@ -82,7 +82,7 @@ internal class SpannedConverter(
             }
 
             style.replacement?.let { span ->
-                val replacement = replacements.getOrPut(span) { makeReplacement(span, typeface, style.typeSize) }
+                val replacement = replacements.getOrPut(span) { createReplacement(span, typeface, style.typeSize) }
                 set(Attribute.Replacement(replacement), start, end)
             }
 
@@ -90,7 +90,7 @@ internal class SpannedConverter(
         }
     }
 
-    private fun makeReplacement(span: ReplacementSpan, typeface: Typeface, typeSize: Float): TextReplacement {
+    private fun createReplacement(span: ReplacementSpan, typeface: Typeface, typeSize: Float): TextReplacement {
         val sizeByEm = typeSize / typeface.unitsPerEm
         val text = spanned.subSequence(spanned.getSpanStart(span), spanned.getSpanEnd(span)).toString()
 

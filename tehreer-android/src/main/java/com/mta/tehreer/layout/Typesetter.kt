@@ -147,7 +147,7 @@ open class Typesetter internal constructor(
      * @throws IllegalArgumentException if `text` is empty.
      */
     constructor(text: String, typeface: Typeface, typeSize: Float) : this(
-        makeSpanned(text, typeface, typeSize)
+        createSpanned(text, typeface, typeSize)
     )
 
     /**
@@ -162,7 +162,7 @@ open class Typesetter internal constructor(
      */
     @JvmOverloads
     constructor(spanned: Spanned, defaultAttributes: List<Attribute> = emptyList()) : this(
-        makeMutable(spanned, defaultAttributes)
+        createMutable(spanned, defaultAttributes)
     )
 
     // The temporary typesetter shares the shaping of its paragraphs with the copy, and hands over
@@ -240,7 +240,7 @@ open class Typesetter internal constructor(
         val attributes = ArrayList<Attribute>(items.size / 2)
 
         for (i in 0 until items.size step 2) {
-            makeAttribute(items[i].toInt(), items[i + 1])?.let { attributes.add(it) }
+            createAttribute(items[i].toInt(), items[i + 1])?.let { attributes.add(it) }
         }
 
         return AttributeRun(attributes, runLength[0])
@@ -261,7 +261,7 @@ open class Typesetter internal constructor(
         val items = nGetAttributes(nativeTypesetter, index, IntArray(1)) ?: return null
         val item = (0 until items.size step 2).firstOrNull { items[it].toInt() == name.type } ?: return null
 
-        return makeAttribute(name.type, items[item + 1])
+        return createAttribute(name.type, items[item + 1])
     }
 
     /**
@@ -299,13 +299,13 @@ open class Typesetter internal constructor(
      * only once, so one that was set on separate ranges is on the last of them.
      */
     fun toSpanned(): Spanned = synchronized(spannedLock) {
-        cachedSpanned ?: makeSpanned().also { cachedSpanned = it }
+        cachedSpanned ?: createSpanned().also { cachedSpanned = it }
     }
 
     /** Forgets the spanned text, which an edit makes stale. */
     internal fun discardSpanned() = synchronized(spannedLock) { cachedSpanned = null }
 
-    private fun makeSpanned(): Spanned {
+    private fun createSpanned(): Spanned {
         val ranges = ArrayList<SpanRange>()
         var open = emptyMap<Any, SpanRange>()
         var index = 0
@@ -316,7 +316,7 @@ open class Typesetter internal constructor(
             val current = HashMap<Any, SpanRange>()
 
             // A span that the run before had as well goes on.
-            for ((key, span) in makeSpans(run.attributes)) {
+            for ((key, span) in createSpans(run.attributes)) {
                 val range = open[key] ?: current[key] ?: SpanRange(span, index, end).also { ranges.add(it) }
                 range.end = end
                 current[key] = range
@@ -356,7 +356,7 @@ open class Typesetter internal constructor(
         }
     }
 
-    private fun makeAttribute(type: Int, value: Long): Attribute? {
+    private fun createAttribute(type: Int, value: Long): Attribute? {
         val number = Float.fromBits(value.toInt())
 
         return when (type) {
@@ -404,7 +404,7 @@ open class Typesetter internal constructor(
      * Makes the spans of the attributes of a run, each with the key that tells its value. A span
      * object that was set is its own key, so that it is found again in the runs that follow.
      */
-    private fun makeSpans(attributes: List<Attribute>): List<Pair<Any, Any>> {
+    private fun createSpans(attributes: List<Attribute>): List<Pair<Any, Any>> {
         val spans = ArrayList<Pair<Any, Any>>()
         var firstIndent = 0.0f
         var headIndent = 0.0f
@@ -592,7 +592,7 @@ open class Typesetter internal constructor(
     fun createSimpleLine(fromIndex: Int, toIndex: Int, layoutWidth: Float = 0.0f): ComposedLine {
         checkSubRange(fromIndex, toIndex)
 
-        return makeLine(nCreateSimpleLine(nativeTypesetter, fromIndex, toIndex, layoutWidth))
+        return createLine(nCreateSimpleLine(nativeTypesetter, fromIndex, toIndex, layoutWidth))
     }
 
     /**
@@ -617,7 +617,7 @@ open class Typesetter internal constructor(
     ): ComposedLine {
         checkSubRange(fromIndex, toIndex)
 
-        val token = makeLine(
+        val token = createLine(
             nCreateTruncationToken(nativeTypesetter, fromIndex, toIndex, truncationPlace.ordinal, null)
         )
 
@@ -648,7 +648,7 @@ open class Typesetter internal constructor(
         checkSubRange(fromIndex, toIndex)
         require(truncationToken.isNotEmpty()) { "Truncation token is empty" }
 
-        val token = makeLine(
+        val token = createLine(
             nCreateTruncationToken(
                 nativeTypesetter, fromIndex, toIndex, truncationPlace.ordinal, truncationToken
             )
@@ -702,7 +702,7 @@ open class Typesetter internal constructor(
     ): ComposedLine {
         checkSubRange(fromIndex, toIndex)
 
-        return makeLine(
+        return createLine(
             nCreateJustifiedLine(
                 nativeTypesetter, fromIndex, toIndex, justificationFactor, justificationWidth
             )
@@ -713,7 +713,7 @@ open class Typesetter internal constructor(
         fromIndex: Int, toIndex: Int, maxWidth: Float, breakMode: BreakMode,
         truncationPlace: TruncationPlace, token: ComposedLine
     ): ComposedLine {
-        return makeLine(
+        return createLine(
             nCreateTruncatedLine(
                 nativeTypesetter, fromIndex, toIndex, maxWidth, breakMode.ordinal,
                 truncationPlace.ordinal, token.nativeLine, token
@@ -721,7 +721,7 @@ open class Typesetter internal constructor(
         )
     }
 
-    private fun makeLine(nativeLine: Long): ComposedLine {
+    private fun createLine(nativeLine: Long): ComposedLine {
         if (nativeLine == 0L) {
             throw RuntimeException(
                 "Could not create the line: the range may have no typeface, or the typesetter is in " +
@@ -735,7 +735,7 @@ open class Typesetter internal constructor(
     /**
      * Wraps a frame of Core, which is made from this typesetter.
      */
-    internal fun makeFrame(nativeFrame: Long): ComposedFrame {
+    internal fun createFrame(nativeFrame: Long): ComposedFrame {
         if (nativeFrame == 0L) {
             throw RuntimeException(
                 "Could not create the frame: the range may have no typeface, or the typesetter is in " +
@@ -788,7 +788,7 @@ open class Typesetter internal constructor(
             JniBridge.loadLibrary()
         }
 
-        private fun makeSpanned(text: String, typeface: Typeface, typeSize: Float): Spanned {
+        private fun createSpanned(text: String, typeface: Typeface, typeSize: Float): Spanned {
             require(text.isNotEmpty()) { "Text is empty" }
 
             val spanned = SpannableString(text)
@@ -798,7 +798,7 @@ open class Typesetter internal constructor(
             return spanned
         }
 
-        private fun makeMutable(spanned: Spanned, defaultAttributes: List<Attribute>): MutableTypesetter {
+        private fun createMutable(spanned: Spanned, defaultAttributes: List<Attribute>): MutableTypesetter {
             require(spanned.isNotEmpty()) { "Text is empty" }
 
             return MutableTypesetter(spanned, defaultAttributes)

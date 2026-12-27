@@ -261,7 +261,7 @@ class FrameResolver {
 
         val nativeFrame = nCreateFrame(nativeResolver, fromIndex, toIndex)
 
-        return typesetter.makeFrame(nativeFrame)
+        return typesetter.createFrame(nativeFrame)
     }
 
     private external fun nSetTypesetter(nativeResolver: Long, nativeTypesetter: Long)
