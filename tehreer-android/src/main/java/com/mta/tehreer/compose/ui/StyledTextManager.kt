@@ -47,7 +47,6 @@ internal class StyledTextManager {
         properties.renderer.apply(renderer)
 
         resolver.typesetter = typesetter
-        resolver.fitsHorizontally = true
         resolver.fitsVertically = true
     }
 
@@ -77,6 +76,7 @@ internal class StyledTextManager {
 
         resolver.frameWidth = containerWidth.toFloat()
         resolver.frameHeight = containerHeight.toFloat()
+        resolver.fitsHorizontally = true
 
         if (typesetter.length == 0) {
             return null
@@ -101,8 +101,11 @@ internal class StyledTextManager {
             return
         }
 
+        // The frame is as wide as the layout, which can be wider than the text, so that the lines are
+        // aligned in all of it.
         resolver.frameWidth = containerWidth
         resolver.frameHeight = containerHeight
+        resolver.fitsHorizontally = false
 
         textFrame = resolver.createFrame(0, typesetter.length)
     }

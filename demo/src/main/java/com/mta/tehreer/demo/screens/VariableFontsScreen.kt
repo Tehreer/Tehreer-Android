@@ -201,8 +201,6 @@ internal fun VariableFontsContent(
             } else {
                 // Each line is its own label, since a line break has no glyph in most fonts.
                 PREVIEW_LINES.forEach { line ->
-                    // A label as wide as its text is left where the column puts it. With a modifier that
-                    // fills the width, it would be centered in the space.
                     StyledText(
                         modifier = Modifier.padding(horizontal = SectionInset),
                         text = line,

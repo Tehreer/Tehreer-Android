@@ -36,6 +36,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.sp
 import com.mta.tehreer.graphics.DrawStyle
 import com.mta.tehreer.graphics.StrokeCap
@@ -369,10 +371,14 @@ private fun StyledTextLayout(
 
             val frameSize = manager.determineFrameSize(containerWidth, containerHeight)
 
-            val widthPx = frameSize?.x
-                ?: (if (constraints.hasBoundedWidth) constraints.maxWidth else 0)
-            val heightPx = frameSize?.y
-                ?: (if (constraints.hasBoundedHeight) constraints.maxHeight else 0)
+            // A layout that is smaller than its constraints is centered in them, and the text would
+            // not be at the position that the state answers for.
+            val widthPx = constraints.constrainWidth(
+                frameSize?.x ?: (if (constraints.hasBoundedWidth) constraints.maxWidth else 0)
+            )
+            val heightPx = constraints.constrainHeight(
+                frameSize?.y ?: (if (constraints.hasBoundedHeight) constraints.maxHeight else 0)
+            )
 
             val placeable = measurables.firstOrNull()?.measure(
                 Constraints.fixed(widthPx, heightPx)

@@ -66,8 +66,9 @@ class StyledTextState {
 
     /**
      * Returns the rectangles that the chars from `fromIndex` up to `toIndex` cover, one for each
-     * line they occupy (and one for each piece of a line, when the range crosses a change of
-     * direction), in the order of the lines. The list is empty when the range is not in the text.
+     * line they occupy (and one for each separate piece of a line, when the range crosses a
+     * change of direction), in the order of the lines. The list is empty when the range is not in
+     * the text.
      */
     fun getSelectionRects(fromIndex: Int, toIndex: Int): List<RectF> {
         return frame?.selectionRects(fromIndex, toIndex) ?: emptyList()

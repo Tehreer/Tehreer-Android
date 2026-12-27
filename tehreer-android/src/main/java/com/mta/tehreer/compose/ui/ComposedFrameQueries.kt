@@ -30,10 +30,13 @@ internal fun ComposedFrame.charIndexAt(x: Float, y: Float): Int? {
     return getClusterStartAtPosition(x, y).takeIf { it >= 0 }
 }
 
+/** How far apart two pieces of a line can be, in pixels, because of the rounding of their edges. */
+private const val EDGE_TOLERANCE = 0.01f
+
 /**
  * The rectangles that the chars from `fromIndex` up to `toIndex` cover, one for each line, and one
- * for each piece of a line when the range crosses a change of direction. The list is empty when
- * the range is not in the frame.
+ * for each separate piece of a line when the range crosses a change of direction. The list is empty
+ * when the range is not in the frame.
  */
 internal fun ComposedFrame.selectionRects(fromIndex: Int, toIndex: Int): List<RectF> {
     if (fromIndex < startIndex || toIndex > endIndex || toIndex <= fromIndex) {
@@ -50,9 +53,20 @@ internal fun ComposedFrame.selectionRects(fromIndex: Int, toIndex: Int): List<Re
 
         val top = line.originY - line.ascent
         val bottom = top + line.height
+        // There is a pair of edges for each glyph run, from left to right. The runs that touch each
+        // other are one piece.
         val edges = line.getVisualEdges(start, end)
+        var piece: RectF? = null
         for (i in 0 until edges.size step 2) {
-            rects.add(RectF(line.originX + edges[i], top, line.originX + edges[i + 1], bottom))
+            val left = line.originX + edges[i]
+            val right = line.originX + edges[i + 1]
+
+            if (piece != null && left <= piece.right + EDGE_TOLERANCE) {
+                piece.right = maxOf(piece.right, right)
+            } else {
+                piece = RectF(left, top, right, bottom)
+                rects.add(piece)
+            }
         }
     }
 
