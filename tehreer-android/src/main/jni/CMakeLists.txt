@@ -197,7 +197,6 @@ set(FILE_LIST
     ReplacementHolder.cpp
     ScopedEnv.cpp
     ScriptClassifier.cpp
-    SfntTables.cpp
     ShapingEngine.cpp
     ShapingResult.cpp
     StreamUtils.cpp

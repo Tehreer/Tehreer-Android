@@ -34,7 +34,6 @@
 #include "Miscellaneous.h"
 #include "Raw.h"
 #include "ScriptClassifier.h"
-#include "SfntTables.h"
 #include "Renderer.h"
 #include "CustomAttributes.h"
 #include "ReplacementHolder.h"

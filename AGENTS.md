@@ -48,7 +48,7 @@ tehreer-android/src/main/
     layout/        Typesetter, MutableTypesetter, Attribute, TextReplacement, ViewAttachment, FrameResolver,
                    ComposedFrame/Line, GlyphRun, LineLocator (internal)
     layout/style/  TypefaceSpan, TypeSizeSpan, DecorationColorSpan, FontFeaturesSpan
-    sfnt/          ShapingEngine, ShapingResult, SfntTag, FontFeature, tables/
+    sfnt/          ShapingEngine, ShapingResult, SfntTag, FontFeature
     unicode/       SheenBidi wrappers (Bidi*, Script, CodePoint, BidiClass, GeneralCategory)
     widget/        TLabel, TTextView
     compose/ui/    StyledText, ScrollableText and their states

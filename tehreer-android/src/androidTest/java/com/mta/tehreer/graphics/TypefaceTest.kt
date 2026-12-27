@@ -16,11 +16,14 @@
 
 package com.mta.tehreer.graphics
 
+import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.FontFileStore
 import com.mta.tehreer.util.TypefaceStore
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +57,37 @@ class TypefaceTest {
     @Test
     fun styleNameIsNotEmpty() {
         assertTrue(typeface.styleName.isNotEmpty())
+    }
+
+    @Test
+    fun tableDataIsReadWholeOrInPart() {
+        // Given
+        val nafeesWeb = TypefaceStore.nafeesWeb
+        val tag = SfntTag.make("head")
+
+        // When
+        val data = nafeesWeb.getTableData(tag)!!
+        val magicNumber = nafeesWeb.getTableData(tag, 12, 4)
+
+        // Then
+        assertEquals(54, data.size)
+        assertEquals(54, nafeesWeb.getTableSize(tag))
+        assertArrayEquals(byteArrayOf(0x5F, 0x0F, 0x3C, 0xF5.toByte()), magicNumber)
+        assertArrayEquals(data.copyOfRange(12, 16), magicNumber)
+    }
+
+    @Test
+    fun missingTableHasNoData() {
+        // Given
+        val tag = SfntTag.make("ZZZZ")
+
+        // Then
+        assertNull(TypefaceStore.nafeesWeb.getTableData(tag))
+        assertEquals(0, TypefaceStore.nafeesWeb.getTableSize(tag))
+    }
+
+    @Test
+    fun glyphNameComesFromTheFont() {
+        assertEquals(".notdef", TypefaceStore.nafeesWeb.getGlyphName(0))
     }
 }

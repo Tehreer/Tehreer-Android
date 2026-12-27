@@ -5,7 +5,7 @@ description: Keep the public API of Tehreer-Android on par with Tehreer-Cocoa. U
 
 # Parity with Cocoa
 
-Public API stays on par with [`Tehreer-Cocoa`](https://github.com/Tehreer/Tehreer-Cocoa) (`Source/`, branch `main`), in Android terms: Typeface (+tables, bitmap strikes, glyph names, variants), FontFile, TypefaceManager/TypeFamily, Renderer, GlyphCache/GlyphImage, ShapingEngine/Result, Typesetter, FrameResolver, ComposedFrame/Line, GlyphRun, BidiAlgorithm/Paragraph/Line/Run/Pair, ScriptClassifier/Run, CodePoint/BidiClass/GeneralCategory/Script, SFNT tables (Head, Hhea, Maxp, OS/2, Post, Name), widgets and Compose functions (UIKit and SwiftUI views there). To check after a change, list the public members of the Kotlin class and compare them with the Swift ones, then compare behaviour: defaults, what is thrown, what counts as equal. Both wrappers must be on the same Core, or the difference may be Core's.
+Public API stays on par with [`Tehreer-Cocoa`](https://github.com/Tehreer/Tehreer-Cocoa) (`Source/`, branch `main`), in Android terms: Typeface (+table data, bitmap strikes, glyph names, variants), FontFile, TypefaceManager/TypeFamily, Renderer, GlyphCache/GlyphImage, ShapingEngine/Result, Typesetter, FrameResolver, ComposedFrame/Line, GlyphRun, BidiAlgorithm/Paragraph/Line/Run/Pair, ScriptClassifier/Run, CodePoint/BidiClass/GeneralCategory/Script, widgets and Compose functions (UIKit and SwiftUI views there). To check after a change, list the public members of the Kotlin class and compare them with the Swift ones, then compare behaviour: defaults, what is thrown, what counts as equal. Both wrappers must be on the same Core, or the difference may be Core's.
 
 ## Differences that are deliberate
 
@@ -13,6 +13,7 @@ Public API stays on par with [`Tehreer-Cocoa`](https://github.com/Tehreer/Tehree
 - `Spanned` stands where Cocoa has `NSAttributedString`: a typesetter is made from one and gives one back with `toSpanned()`. Android also has attributes of its own for the spans that Core does not know (clickable spans, leading margins, line backgrounds).
 - What Swift does with value types (immutable structs) and `Sendable` is not ported.
 - `Typeface.getVariationInstance` and `getColorInstance` throw for a typeface without axes or palettes (`IllegalStateException`) and for a wrong count (`IllegalArgumentException`); Cocoa returns `nil` and fails a precondition.
+- There are no classes for the SFNT tables (Head, Hhea, Maxp, OS/2, Post, Name): `Typeface.getTableData` gives the bytes of a table.
 - Coordinates and colors are `FloatArray` and `IntArray`.
 - A font feature is the `FontFeature` type and `ShapingEngine` has `fontFeatures`; Cocoa has dictionaries of tags, and its shaping engine has `openTypeFeatures`.
 - `TextReplacement` has no `leading`, as the room that Core takes has none. Cocoa's protocol still declares one, which nothing reads.

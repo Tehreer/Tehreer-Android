@@ -13,7 +13,7 @@ Each Kotlin class with `external` functions has **its own** `Name.h` + `Name.cpp
 
 ## Declaring natives
 
-- Native functions of a wrapper are named `n` + PascalCase, and their first parameter is the handle, named after the object (`nativeRun`, `nativeLine`). The stateless helpers (`Raw`, `Unicode`, `BidiBuffer`, `SfntTables`) do not use the prefix.
+- Native functions of a wrapper are named `n` + PascalCase, and their first parameter is the handle, named after the object (`nativeRun`, `nativeLine`). The stateless helpers (`Raw`, `Unicode`, `BidiBuffer`) do not use the prefix.
 - A function is matched by its name and JNI signature when the library loads. A mismatch with the table fails the load, not the call: after renaming or retyping a native, change the Kotlin declaration, the C++ function **and** the table entry.
 - An `external` function must not be `internal`, as Kotlin mangles the name of an internal member and the registration cannot find it. Keep it `private`, or put it in a `private companion object`.
 - Static natives (`@JvmStatic` in the companion) receive a `jclass`, instance natives a `jobject`.
