@@ -267,10 +267,28 @@ class TypesetterTest {
         assertEquals(STRING.length + 9, subject.createSimpleLine(0, subject.length).endIndex)
     }
 
-    @Test(expected = IllegalArgumentException::class)
-    fun typesetterOfEmptySpannedFails() {
-        // When
-        Typesetter(SpannableStringBuilder(""))
+    @Test
+    fun typesetterOfEmptySpannedIsEmpty() {
+        // Given
+        val defaults = listOf(Attribute.Typeface(typeface), Attribute.TypeSize(20.0f))
+        val styled = SpannableStringBuilder("")
+        styled.setSpan(UnderlineSpan(), 0, 0, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+        styled.setSpan(LeadingMarginSpan.Standard(10), 0, 0, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+
+        for (spanned in listOf(SpannableStringBuilder(""), styled)) {
+            // When
+            val subject = Typesetter(spanned, defaults)
+            val withoutTypeface = Typesetter(spanned)
+
+            // Then
+            assertEquals(0, subject.length)
+            assertEquals("", subject.string)
+            assertNull(subject.getAttributes(0))
+            assertEquals("", subject.toSpanned().toString())
+            assertEquals(defaults, subject.defaultAttributes)
+            assertEquals(Typesetter("", defaults), subject)
+            assertEquals(0, withoutTypeface.length)
+        }
     }
 
     @Test(expected = IllegalStateException::class)

@@ -85,7 +85,8 @@ internal class ParagraphInput(
                 .filter { it is AlignmentSpan || it is LeadingMarginSpan }
             val paragraphs = sortedMapOf<Int, ParagraphInput>()
 
-            if (spans.isNotEmpty()) {
+            // An empty text can have spans, but it has no paragraph that they apply to.
+            if (spans.isNotEmpty() && spanned.isNotEmpty()) {
                 val bounds = Paragraphs.boundsOf(spanned)
 
                 for (span in spans) {

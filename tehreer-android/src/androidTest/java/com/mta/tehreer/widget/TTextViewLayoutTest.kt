@@ -18,10 +18,12 @@ package com.mta.tehreer.widget
 
 import android.graphics.Color
 import android.text.SpannableStringBuilder
+import android.text.SpannedString
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import com.mta.tehreer.layout.Typesetter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -47,6 +49,18 @@ class TTextViewLayoutTest {
         assertTrue("$lineCount lines is not a good length for these tests", lineCount in 20..63)
 
         return text
+    }
+
+    @Test
+    fun typesetterOfAnEmptyTextClearsTheView() {
+        // Given
+        showLongText()
+
+        // When
+        onMain { host.view.typesetter = Typesetter(SpannedString("")) }
+
+        // Then
+        host.awaitUntil("the text is gone") { host.view.composedFrame == null && host.lineViews().isEmpty() }
     }
 
     private fun assertVisibleLinesExist() {

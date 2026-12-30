@@ -180,7 +180,7 @@ open class TLabel : View {
         textWidth = 0
         textHeight = 0
 
-        currentTypesetter?.let { typesetter ->
+        currentTypesetter?.takeIf { it.length > 0 }?.let { typesetter ->
             frameLeft = paddingLeft
             frameTop = paddingTop
 
@@ -209,7 +209,9 @@ open class TLabel : View {
 
         if (text != null) {
             if (typeface != null && text.isNotEmpty()) {
-                currentTypesetter = Typesetter(text, typeface, textSize)
+                currentTypesetter = Typesetter(
+                    text, listOf(Attribute.Typeface(typeface), Attribute.TypeSize(textSize))
+                )
             }
         } else if (spanned != null) {
             if (spanned.isNotEmpty()) {

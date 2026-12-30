@@ -23,7 +23,9 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.util.Size
 import android.view.View
+import com.mta.tehreer.layout.Attribute
 import com.mta.tehreer.layout.ComposedLine
+import com.mta.tehreer.layout.Typesetter
 import com.mta.tehreer.layout.ViewAttachment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -502,7 +504,11 @@ class TTextViewFrameTimeTest {
 
         // When
         host.scrollTo(300)
-        onMain { host.view.typesetter = com.mta.tehreer.layout.Typesetter(arabicText(55), host.view.typeface!!, 32f) }
+        onMain {
+            host.view.typesetter = Typesetter(
+                arabicText(55), listOf(Attribute.Typeface(host.view.typeface!!), Attribute.TypeSize(32f))
+            )
+        }
         host.awaitUntil("the typesetter is new") { host.view.composedFrame?.endIndex == arabicText(55).length }
 
         // Then

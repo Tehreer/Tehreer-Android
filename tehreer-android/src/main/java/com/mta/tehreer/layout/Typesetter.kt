@@ -138,19 +138,6 @@ open class Typesetter internal constructor(
     )
 
     /**
-     * Constructs the typesetter object using given text, typeface and type size.
-     *
-     * @param text The text to typeset.
-     * @param typeface The typeface to use.
-     * @param typeSize The type size to apply.
-     *
-     * @throws IllegalArgumentException if `text` is empty.
-     */
-    constructor(text: String, typeface: Typeface, typeSize: Float) : this(
-        createSpanned(text, typeface, typeSize)
-    )
-
-    /**
      * Constructs the typesetter object using a spanned text. The attributes that its spans stand
      * for are set on the ranges that the spans cover, see the table in [Typesetter].
      *
@@ -158,11 +145,11 @@ open class Typesetter internal constructor(
      * @param defaultAttributes The attributes that apply where the text does not set its own. A text
      *        replacement is not used as a default.
      *
-     * @throws IllegalArgumentException if `spanned` is empty, or a part of it has no typeface.
+     * @throws IllegalArgumentException if a part of `spanned` has no typeface.
      */
     @JvmOverloads
     constructor(spanned: Spanned, defaultAttributes: List<Attribute> = emptyList()) : this(
-        createMutable(spanned, defaultAttributes)
+        MutableTypesetter(spanned, defaultAttributes)
     )
 
     // The temporary typesetter shares the shaping of its paragraphs with the copy, and hands over
@@ -781,22 +768,6 @@ open class Typesetter internal constructor(
     internal companion object {
         init {
             JniBridge.loadLibrary()
-        }
-
-        private fun createSpanned(text: String, typeface: Typeface, typeSize: Float): Spanned {
-            require(text.isNotEmpty()) { "Text is empty" }
-
-            val spanned = SpannableString(text)
-            spanned.setSpan(TypefaceSpan(typeface), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
-            spanned.setSpan(TypeSizeSpan(typeSize), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
-
-            return spanned
-        }
-
-        private fun createMutable(spanned: Spanned, defaultAttributes: List<Attribute>): MutableTypesetter {
-            require(spanned.isNotEmpty()) { "Text is empty" }
-
-            return MutableTypesetter(spanned, defaultAttributes)
         }
 
         @JvmStatic external fun nCreate(string: String, types: IntArray, values: LongArray): Long

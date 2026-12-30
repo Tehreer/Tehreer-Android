@@ -128,7 +128,9 @@ internal class TypesettingTask(
             val typeface = properties.typeface
 
             if (typeface != null && text.isNotEmpty()) {
-                properties.typesetter = Typesetter(text, typeface, properties.textSize)
+                properties.typesetter = Typesetter(
+                    text, listOf(Attribute.Typeface(typeface), Attribute.TypeSize(properties.textSize))
+                )
             }
         } else if (spanned != null && spanned.isNotEmpty()) {
             val defaultAttributes = listOfNotNull(
@@ -157,7 +159,7 @@ internal class FrameResolvingTask(
         val input = properties.typesetter
         properties.resolvedFrame = null
 
-        if (input != null) {
+        if (input != null && input.length > 0) {
             val resolver = FrameResolver()
             resolver.apply {
                 typesetter = input

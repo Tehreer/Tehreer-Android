@@ -373,7 +373,7 @@ private fun ScrollableText(
     // The frame resolves in the background, and the last layout stays until the next is ready.
     val layout by produceState<ScrollableTextLayout?>(null, resolvedSource, frameWidth, frameSettings) {
         val text = resolvedSource?.typesetter
-        if (text == null || frameWidth <= 0.0f) {
+        if (text == null || text.length == 0 || frameWidth <= 0.0f) {
             value = null
         } else {
             value = withContext(Dispatchers.Default) {

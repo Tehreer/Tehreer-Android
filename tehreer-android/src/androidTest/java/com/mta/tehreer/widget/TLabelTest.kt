@@ -17,12 +17,16 @@
 package com.mta.tehreer.widget
 
 import android.content.Context
+import android.text.SpannedString
 import android.util.AttributeSet
 import android.util.Xml
+import android.view.View
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mta.tehreer.graphics.DrawStyle
 import com.mta.tehreer.graphics.StrokeJoin
+import com.mta.tehreer.layout.Typesetter
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.xmlpull.v1.XmlPullParser
@@ -59,6 +63,24 @@ class TLabelTest {
 
         // Then
         assertEquals(-1, index)
+    }
+
+    @Test
+    fun typesetterOfAnEmptyTextShowsNothing() {
+        // Given
+        val label = onMain { TLabel(context) }
+        val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+
+        // When
+        onMain {
+            label.typesetter = Typesetter(SpannedString(""))
+            label.measure(unspecified, unspecified)
+        }
+
+        // Then
+        assertNull(label.composedFrame)
+        assertEquals(0, label.measuredWidth)
+        assertEquals(0, label.measuredHeight)
     }
 
     @Test

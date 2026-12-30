@@ -91,7 +91,7 @@ internal class StyledTextManager {
     }
 
     private fun updateTextFrame(containerWidth: Float, containerHeight: Float) {
-        val typesetter = typesetter ?: run {
+        val typesetter = typesetter?.takeIf { it.length > 0 } ?: run {
             textFrame = null
             return
         }

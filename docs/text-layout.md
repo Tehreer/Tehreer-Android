@@ -86,7 +86,7 @@ Android describes styled text with a `Spanned`, so a typesetter can be made from
 
 Some of these spans depend on what is around them: a `RelativeSizeSpan` needs a size to be relative to. They are resolved when the typesetter is made, against the default attributes, and come back from `toSpanned()` as what they led to. Attributes that have no span, and the default attributes, do not come back at all.
 
-A typesetter that is made from a `Spanned` needs a typeface on every character, either from its spans or from the default attributes. The text cannot be empty.
+A typesetter that is made from a `Spanned` needs a typeface on every character, either from its spans or from the default attributes. An empty text needs none, and gives an empty typesetter. There is nothing to lay out in it, so `createFrame` does not accept it, and the views show nothing.
 
 ### Attributes that hold spans
 

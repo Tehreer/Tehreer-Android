@@ -17,10 +17,13 @@
 package com.mta.tehreer.compose.ui
 
 import android.graphics.Point
+import android.text.SpannedString
 import com.mta.tehreer.layout.TextAlignment
+import com.mta.tehreer.layout.Typesetter
 import com.mta.tehreer.util.TypefaceStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,6 +57,26 @@ class StyledTextManagerTest {
         assertNotNull(size)
         assertTrue(size!!.x in 1 until 600)
         assertTrue(size.y in 1 until 400)
+    }
+
+    @Test
+    fun typesetterOfAnEmptyTextHasNoFrame() {
+        // Given
+        val manager = StyledTextManager()
+        manager.setupProperties(
+            TextProperties(
+                source = TextSource.TypesetterSource(Typesetter(SpannedString(""))),
+                frame = FrameSettings(),
+                renderer = RendererSettings(textColor = 0)
+            )
+        )
+
+        // When
+        manager.refreshLayout(Point(600, 400))
+
+        // Then
+        assertNull(manager.determineFrameSize(600, 400))
+        assertNull(manager.textFrame)
     }
 
     @Test
