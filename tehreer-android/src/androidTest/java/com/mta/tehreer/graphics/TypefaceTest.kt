@@ -16,6 +16,7 @@
 
 package com.mta.tehreer.graphics
 
+import android.graphics.RectF
 import com.mta.tehreer.sfnt.SfntTag
 import com.mta.tehreer.util.FontFileStore
 import com.mta.tehreer.util.TypefaceStore
@@ -50,6 +51,64 @@ class TypefaceTest {
 
         // Then
         assertTrue(instance.isVariable)
+    }
+
+    @Test
+    fun variationInstanceKeepsItsCoordinatesAsGiven() {
+        // Given
+        val axes = typeface.variationAxes!!
+        val limits = FloatArray(axes.size) { axes[it].maxValue }
+        val beyond = FloatArray(axes.size) { axes[it].maxValue + 100.5f }
+        val glyphId = typeface.getGlyphId('a'.code)
+
+        // When
+        val instance = typeface.getVariationInstance(beyond)!!
+        val limited = typeface.getVariationInstance(limits)!!
+
+        // Then
+        assertArrayEquals(beyond, instance.variationCoordinates, 0.0f)
+        // The glyphs are those of the limited coordinates.
+        val expected = RectF().also { limited.getGlyphPath(glyphId, 1000.0f, null).computeBounds(it, true) }
+        val actual = RectF().also { instance.getGlyphPath(glyphId, 1000.0f, null).computeBounds(it, true) }
+        val regular = RectF().also { typeface.getGlyphPath(glyphId, 1000.0f, null).computeBounds(it, true) }
+        assertEquals(expected, actual)
+        assertNotEquals(regular, actual)
+    }
+
+    @Test
+    fun variationCoordinatesCannotBeChangedThroughTheirArrays() {
+        // Given
+        val given = floatArrayOf(1.0f, 900.0f)
+        val instance = typeface.getVariationInstance(given)!!
+
+        // When
+        given.fill(0.0f)
+        instance.variationCoordinates!!.fill(0.0f)
+
+        // Then
+        assertArrayEquals(floatArrayOf(1.0f, 900.0f), instance.variationCoordinates, 0.0f)
+    }
+
+    @Test
+    fun derivedInstancesHaveTheRightCoordinates() {
+        // Given
+        val rocher = FontFileStore.rocherColor.typefaces[0]
+        val original = rocher.variationCoordinates!!
+        val beyond = FloatArray(original.size) { rocher.variationAxes!![it].maxValue + 50.0f }
+        val other = FloatArray(original.size) { rocher.variationAxes!![it].minValue }
+        val colors = rocher.associatedColors!!
+
+        // When
+        val variation = rocher.getVariationInstance(beyond)!!
+        val colorOfVariation = variation.getColorInstance(colors)!!
+        val colorOfOriginal = rocher.getColorInstance(colors)!!
+        val variationOfVariation = variation.getVariationInstance(other)!!
+
+        // Then
+        assertArrayEquals(beyond, colorOfVariation.variationCoordinates, 0.0f)
+        assertArrayEquals(original, colorOfOriginal.variationCoordinates, 0.0f)
+        assertArrayEquals(other, variationOfVariation.variationCoordinates, 0.0f)
+        assertArrayEquals(original, rocher.variationCoordinates, 0.0f)
     }
 
     @Test

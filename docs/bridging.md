@@ -113,7 +113,7 @@ These lists are not a `java.util.List`, which would box every number. If you nee
 
 `VariationAxis`, `NamedStyle`, `ColorPalette` and `BitmapStrike` are the opposite: plain classes that copy what they need and do not depend on the typeface. There are only a few of each in a font, and an app often wants to keep them around.
 
-A typeface shares its axes, named styles and palettes with every variation and color instance that is derived from it, because they describe the font and not the instance. They are read only once. `variationCoordinates` and `associatedColors` do differ between instances. The coordinates are those that Core uses, which are limited to the range of their axis.
+A typeface shares its axes, named styles and palettes with every variation and color instance that is derived from it, because they describe the font and not the instance. They are read only once. `variationCoordinates` and `associatedColors` do differ between instances. An instance gives back the coordinates that it was created with, even those outside the range of their axis, which Core limits before it uses them. A typeface of a font file reads its own from Core.
 
 When a font lacks one of the optional features, the answer is `null` and not an empty list. A font that is not variable has no list of axes at all.
 
@@ -140,6 +140,7 @@ The wrapper asks Core instead of keeping copies, because two copies of the same 
 - **The Kotlin object behind a Core pointer.** Core knows a `TRTypeface`, not your `Typeface`. Each typesetter keeps small tables of the typefaces, the replacements and the spans that it was given, by their handles, and hands on to its lines and frames what they need. `TypefaceManager` has a similar table of the registered typefaces.
 - **The default attributes of a typesetter**, as they were given. Core applies them, but does not report them.
 - **The spans of a text.** The result of `toSpanned()` is kept until the text is edited, and a frame keeps the one whose margins and backgrounds it paints.
+- **The coordinates of a variation instance**, as they were given. Core has them limited to the range of their axis.
 - **Objects that were assigned to a property**, such as the typesetter of a `FrameResolver`, or the typeface and the glyph cache of a `Renderer`.
 - **The `Paint`** of a renderer.
 

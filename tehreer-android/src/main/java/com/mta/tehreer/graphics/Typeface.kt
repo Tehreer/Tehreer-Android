@@ -107,17 +107,23 @@ class Typeface {
     internal val nativeTypeface: Long
 
     private val defaults: DefaultProperties
+
+    /** The coordinates that a variation instance was made with, or `null` to ask Core for them. */
+    private val instanceCoordinates: FloatArray?
+
     private val finalizer: Finalizer
 
     internal constructor(nativeTypeface: Long) {
         this.nativeTypeface = nativeTypeface
         this.defaults = DefaultProperties(this)
+        this.instanceCoordinates = null
         this.finalizer = Finalizer(nativeTypeface)
     }
 
-    private constructor(parent: Typeface, nativeTypeface: Long) {
+    private constructor(parent: Typeface, nativeTypeface: Long, instanceCoordinates: FloatArray?) {
         this.nativeTypeface = nativeTypeface
         this.defaults = parent.defaults
+        this.instanceCoordinates = instanceCoordinates
         this.finalizer = Finalizer(nativeTypeface)
     }
 
@@ -130,7 +136,9 @@ class Typeface {
         get() = nIsVariable(nativeTypeface)
 
     /**
-     * Returns a variation instance of this typeface with the specified design coordinates.
+     * Returns a variation instance of this typeface with the specified design coordinates. A
+     * coordinate that is out of the range of its axis is limited to it when the instance is used,
+     * while [variationCoordinates] of the instance stays as given.
      *
      * @param coordinates The variation design coordinates.
      * @return A variation instance of this typeface with the specified design coordinates.
@@ -147,7 +155,10 @@ class Typeface {
             "The number of coordinates does not match with variation axes."
         }
 
-        return Typeface(this, nGetVariationInstance(nativeTypeface, coordinates))
+        // The array of the caller can change later.
+        val instanceCoordinates = coordinates.copyOf()
+
+        return Typeface(this, nGetVariationInstance(nativeTypeface, instanceCoordinates), instanceCoordinates)
     }
 
     /**
@@ -168,13 +179,14 @@ class Typeface {
 
     /**
      * Returns the design variation coordinates of this typeface if it supports OpenType font
-     * variations.
+     * variations. A variation instance tells the ones that it was created with, as they were given.
+     * Changing the returned array has no effect on this typeface.
      *
      * @return The design variation coordinates of this typeface if it supports OpenType font
      *         variations.
      */
     val variationCoordinates: FloatArray?
-        get() = variationAxes?.let {
+        get() = instanceCoordinates?.copyOf() ?: variationAxes?.let {
             FloatBufferList(this, nGetVariationCoordinatesPtr(nativeTypeface), it.size).toArray()
         }
 
@@ -224,7 +236,7 @@ class Typeface {
         val count = paletteEntryNames.size
         require(colors.size == count) { "Palette should have exactly $count colors" }
 
-        return Typeface(this, nGetColorInstance(nativeTypeface, colors))
+        return Typeface(this, nGetColorInstance(nativeTypeface, colors), instanceCoordinates)
     }
 
     /**
