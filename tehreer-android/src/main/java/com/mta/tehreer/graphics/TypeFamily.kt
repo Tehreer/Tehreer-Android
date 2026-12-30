@@ -63,14 +63,20 @@ class TypeFamily internal constructor(
 
         other as TypeFamily
 
-        return familyName == other.familyName && typefaces == other.typefaces
+        return familyName == other.familyName
+            && familyId == other.familyId
+            && typefaces == other.typefaces
     }
 
     override fun hashCode(): Int {
-        return 31 * familyName.hashCode() + typefaces.hashCode()
+        var result = familyName.hashCode()
+        result = 31 * result + familyId
+        result = 31 * result + typefaces.hashCode()
+
+        return result
     }
 
     override fun toString(): String {
-        return "TypeFamily{familyName=$familyName, typefaces=$typefaces}"
+        return "TypeFamily{familyName=$familyName, familyId=$familyId, typefaces=$typefaces}"
     }
 }

@@ -205,7 +205,18 @@ object TypefaceManager {
         }
     }
 
-    internal fun getTypefaceByFamilyId(
+    /**
+     * Returns the typeface of a family that is closest to the given style. The family is the one of
+     * the typefaces that were registered with the same ID.
+     *
+     * @param familyId The ID of the family.
+     * @param typeWidth The typographic width of desired typeface.
+     * @param typeWeight The typographic weight of desired typeface.
+     * @param typeSlope The typographic slope of desired typeface.
+     * @return The best matching typeface, or `null` if no typeface has the family ID, which is always
+     *         the case for zero.
+     */
+    fun getTypefaceByFamilyId(
         familyId: Int, typeWidth: TypeWidth, typeWeight: TypeWeight, typeSlope: TypeSlope
     ): Typeface? {
         synchronized(this) {

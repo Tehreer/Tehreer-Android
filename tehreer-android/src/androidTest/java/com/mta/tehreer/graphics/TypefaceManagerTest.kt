@@ -18,6 +18,7 @@ package com.mta.tehreer.graphics
 import com.mta.tehreer.util.FontFileStore
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -90,6 +91,60 @@ class TypefaceManagerTest {
 
         // Then
         assertEquals(77, TypefaceManager.getTypefaceFamilyId(typeface))
+    }
+
+    @Test
+    fun matchingByFamilyId() {
+        // Given
+        TypefaceManager.registerTypeface(typeface, 4001, 77)
+
+        // When
+        val match = TypefaceManager.getTypefaceByFamilyId(
+            77, TypeWidth.NORMAL, TypeWeight.REGULAR, TypeSlope.PLAIN
+        )
+        val unknown = TypefaceManager.getTypefaceByFamilyId(
+            78, TypeWidth.NORMAL, TypeWeight.REGULAR, TypeSlope.PLAIN
+        )
+
+        // Then
+        assertSame(typeface, match)
+        assertNull(unknown)
+    }
+
+    @Test
+    fun zeroIsNotAFamilyId() {
+        // Given
+        TypefaceManager.registerTypeface(typeface)
+
+        // When
+        val match = TypefaceManager.getTypefaceByFamilyId(
+            0, TypeWidth.NORMAL, TypeWeight.REGULAR, TypeSlope.PLAIN
+        )
+
+        // Then
+        assertNull(match)
+    }
+
+    @Test
+    fun familiesOfDifferentIdsAreNotEqual() {
+        // Given
+        fun familyOf(id: Int): TypeFamily {
+            TypefaceManager.registerTypeface(typeface, 4001, id)
+            val family = TypefaceManager.getTypeFamily(typeface.familyName)!!
+            TypefaceManager.unregisterTypeface(typeface)
+
+            return family
+        }
+
+        // When
+        val first = familyOf(77)
+        val same = familyOf(77)
+        val other = familyOf(78)
+
+        // Then
+        assertEquals(first, same)
+        assertEquals(first.hashCode(), same.hashCode())
+        assertNotEquals(first, other)
     }
 
     @Test
