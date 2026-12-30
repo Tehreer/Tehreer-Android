@@ -60,6 +60,27 @@ class ComposedFrameQueriesTest {
     }
 
     @Test
+    fun selectionRectsLeaveOutTheTrailingWhitespace() {
+        // Given
+        for (text in listOf("glyphs and glyphs   ", "اردو زبان   ")) {
+            val frame = frameOf(text)
+            val line = frame.lines.single()
+            val isRTL = line.paragraphLevel.toInt() and 1 == 1
+            assertTrue(line.trailingWhitespaceExtent > 0.0f)
+
+            // When
+            val rect = frame.selectionRects(0, text.length).single()
+            val whitespace = frame.selectionRects(text.length - 2, text.length)
+
+            // Then
+            val left = line.originX + if (isRTL) line.trailingWhitespaceExtent else 0.0f
+            assertEquals(left, rect.left, DELTA)
+            assertEquals(line.width - line.trailingWhitespaceExtent, rect.width(), DELTA)
+            assertTrue(whitespace.isEmpty())
+        }
+    }
+
+    @Test
     fun piecesThatAreApartHaveTheirOwnSelectionRects() {
         // Given
         val text = "اردو glyphs"

@@ -35,8 +35,8 @@ private const val EDGE_TOLERANCE = 0.01f
 
 /**
  * The rectangles that the chars from `fromIndex` up to `toIndex` cover, one for each line, and one
- * for each separate piece of a line when the range crosses a change of direction. The list is empty
- * when the range is not in the frame.
+ * for each separate piece of a line when the range crosses a change of direction. The whitespace at
+ * the end of a line is left out. The list is empty when the range is not in the frame.
  */
 internal fun ComposedFrame.selectionRects(fromIndex: Int, toIndex: Int): List<RectF> {
     if (fromIndex < startIndex || toIndex > endIndex || toIndex <= fromIndex) {
@@ -56,10 +56,18 @@ internal fun ComposedFrame.selectionRects(fromIndex: Int, toIndex: Int): List<Re
         // There is a pair of edges for each glyph run, from left to right. The runs that touch each
         // other are one piece.
         val edges = line.getVisualEdges(start, end)
+        // The whitespace at the end of a line hangs out of its margin, so it is not covered.
+        val hangingWidth = line.trailingWhitespaceExtent
+        val isRTL = (line.paragraphLevel.toInt() and 1) == 1
+        val minX = line.originX + if (isRTL) hangingWidth else 0.0f
+        val maxX = line.originX + line.width - if (isRTL) 0.0f else hangingWidth
         var piece: RectF? = null
         for (i in 0 until edges.size step 2) {
-            val left = line.originX + edges[i]
-            val right = line.originX + edges[i + 1]
+            val left = maxOf(line.originX + edges[i], minX)
+            val right = minOf(line.originX + edges[i + 1], maxX)
+            if (right <= left) {
+                continue
+            }
 
             if (piece != null && left <= piece.right + EDGE_TOLERANCE) {
                 piece.right = maxOf(piece.right, right)

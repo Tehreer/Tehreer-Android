@@ -30,9 +30,12 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.LineLocator
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 /**
  * A range of chars that [ScrollableText] covers with a color behind the text, such as a selected
@@ -179,14 +182,15 @@ class ScrollableTextState(initialScrollOffset: Float = 0.0f) {
     }
 
     /**
-     * Scrolls so that the line that has the specified char is at the top of the view.
+     * Scrolls so that the line that has the specified char is at the top of the view. If no text is
+     * laid out yet, the call waits until one is.
      *
      * @param charIndex The index of a char.
      * @param animate Whether to scroll smoothly.
      * @throws IllegalArgumentException if the char is not in the text that is laid out.
      */
     suspend fun scrollToCharIndex(charIndex: Int, animate: Boolean = false) {
-        val layout = layout ?: return
+        val layout = snapshotFlow { layout }.filterNotNull().first()
         val frame = layout.frame
         require(charIndex in frame.startIndex until frame.endIndex) {
             "Char Index: $charIndex, Frame Range: [${frame.startIndex}, ${frame.endIndex})"
