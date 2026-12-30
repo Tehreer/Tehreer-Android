@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2016-2021 Muhammad Tayyab Akram
+ * Copyright (C) 2016-2026 Muhammad Tayyab Akram
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,7 +47,7 @@ static void dispose(JNIEnv *env, jobject obj, jlong algorithmHandle)
     SBAlgorithmRelease(bidiAlgorithm);
 }
 
-static jlong getCharBidiClassesPtr(JNIEnv *env, jobject obj, jlong algorithmHandle)
+static jlong getBidiClassesPtr(JNIEnv *env, jobject obj, jlong algorithmHandle)
 {
     auto bidiAlgorithm = reinterpret_cast<SBAlgorithmRef>(algorithmHandle);
     const SBBidiType *bidiClasses = SBAlgorithmGetBidiTypesPtr(bidiAlgorithm);
@@ -88,7 +88,7 @@ static jlong createParagraph(JNIEnv *env, jobject obj,
 static JNINativeMethod JNI_METHODS[] = {
     { "nCreate", "(J)J", (void *)create },
     { "nDispose", "(J)V", (void *)dispose },
-    { "nGetCharBidiClassesPtr", "(J)J", (void *)getCharBidiClassesPtr },
+    { "nGetBidiClassesPtr", "(J)J", (void *)getBidiClassesPtr },
     { "nGetParagraphBoundary", "(JII)I", (void *)getParagraphBoundary },
     { "nCreateParagraph", "(JIII)J", (void *)createParagraph },
 };

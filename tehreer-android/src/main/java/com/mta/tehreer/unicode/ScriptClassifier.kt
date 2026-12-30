@@ -49,7 +49,7 @@ class ScriptClassifier(
      *
      * @return A list containing the resolved scripts of all characters in source text.
      */
-    val charScripts: IntList
+    val characterScripts: IntList
         get() = UInt8BufferIntList(this, nativeScripts, text.length)
 
     /**
@@ -72,12 +72,12 @@ class ScriptClassifier(
         require(toIndex <= text.length) { "To Index: $toIndex, Text Length: ${text.length}" }
         require(toIndex > fromIndex) { "Bad Range: [$fromIndex, $toIndex)" }
 
-        return RunIterator(charScripts, fromIndex, toIndex)
+        return RunIterator(characterScripts, fromIndex, toIndex)
     }
 
     override fun toString(): String {
         return "ScriptClassifier{text=$text" +
-            ", charScripts=${Description.forIntList(charScripts)}" +
+            ", characterScripts=${Description.forIntList(characterScripts)}" +
             ", scriptRuns=${Description.forIterator(scriptRuns)}" +
             "}"
     }

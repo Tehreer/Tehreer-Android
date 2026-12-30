@@ -73,14 +73,11 @@ class BidiParagraph {
         get() = nGetBaseLevel(nativeParagraph)
 
     /**
-     * Returns a list containing the levels of all characters in this paragraph.
+     * Returns a list containing the embedding levels of all characters in this paragraph.
      *
-     * **Note:** The returned list might exhibit undefined behavior if the paragraph object is
-     * disposed.
-     *
-     * @return A list containing the levels of all characters in this paragraph.
+     * @return A list containing the embedding levels of all characters in this paragraph.
      */
-    val charLevels: ByteList
+    val embeddingLevels: ByteList
         get() = Int8BufferByteList(this, nGetLevelsPtr(nativeParagraph), nGetCharCount(nativeParagraph))
 
     internal fun getOnwardRun(charIndex: Int): BidiRun? {
@@ -132,7 +129,7 @@ class BidiParagraph {
         return "BidiParagraph{startIndex=$startIndex" +
             ", endIndex=$endIndex" +
             ", baseLevel=$baseLevel" +
-            ", charLevels=${Description.forByteList(charLevels)}" +
+            ", embeddingLevels=${Description.forByteList(embeddingLevels)}" +
             ", logicalRuns=${Description.forIterator(logicalRuns)}" +
             "}"
     }

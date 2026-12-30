@@ -127,15 +127,15 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
     }
 
     @Test
-    fun getCharLevels() {
+    fun getEmbeddingLevels() {
         buildSubject({ subject ->
             // When
-            val charLevels = subject.charLevels
+            val embeddingLevels = subject.embeddingLevels
 
             // Then
-            assertTrue(charLevels is Int8BufferByteList)
-            assertEquals(charLevels.size(), text.length)
-            assertArrayEquals(charLevels.toArray(), DEFAULT_LEVELS)
+            assertTrue(embeddingLevels is Int8BufferByteList)
+            assertEquals(embeddingLevels.size(), text.length)
+            assertArrayEquals(embeddingLevels.toArray(), DEFAULT_LEVELS)
         })
     }
 
@@ -230,7 +230,7 @@ class BidiParagraphTest : SubjectTestSuite<BidiParagraph>(BidiParagraphBuilder()
                     .put("startIndex", startIndex)
                     .put("endIndex", endIndex)
                     .put("baseLevel", baseLevel)
-                    .put("charLevels", DEFAULT_LEVELS)
+                    .put("embeddingLevels", DEFAULT_LEVELS)
                     .put("logicalRuns", subject.logicalRuns)
                     .build()
 

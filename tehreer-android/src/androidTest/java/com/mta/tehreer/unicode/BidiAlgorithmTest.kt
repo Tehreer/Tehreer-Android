@@ -79,10 +79,10 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
-    fun getCharBidiClasses() {
+    fun getBidiClasses() {
         buildSubject({ subject ->
             // When
-            val bidiClasses = subject.charBidiClasses
+            val bidiClasses = subject.bidiClasses
 
             // Then
             assertTrue(bidiClasses is UInt8BufferIntList)
@@ -203,7 +203,7 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
             val description = DescriptionBuilder
                     .of(BidiAlgorithm::class.java)
                     .put("text", text)
-                    .put("charBidiClasses", values)
+                    .put("bidiClasses", values)
                     .build()
 
             // When

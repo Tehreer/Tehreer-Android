@@ -76,8 +76,8 @@ class BidiAlgorithm {
      *
      * @return A list containing the bidi classes of all characters in source text.
      */
-    val charBidiClasses: IntList
-        get() = UInt8BufferIntList(this, nGetCharBidiClassesPtr(nativeAlgorithm), text.length)
+    val bidiClasses: IntList
+        get() = UInt8BufferIntList(this, nGetBidiClassesPtr(nativeAlgorithm), text.length)
 
     /**
      * Returns the boundary of the first paragraph within the given range.
@@ -161,10 +161,10 @@ class BidiAlgorithm {
     }
 
     override fun toString(): String {
-        return "BidiAlgorithm{text=$text, charBidiClasses=$charBidiClasses}"
+        return "BidiAlgorithm{text=$text, bidiClasses=$bidiClasses}"
     }
 
-    private external fun nGetCharBidiClassesPtr(nativeAlgorithm: Long): Long
+    private external fun nGetBidiClassesPtr(nativeAlgorithm: Long): Long
     private external fun nGetParagraphBoundary(
         nativeAlgorithm: Long, fromIndex: Int, toIndex: Int
     ): Int

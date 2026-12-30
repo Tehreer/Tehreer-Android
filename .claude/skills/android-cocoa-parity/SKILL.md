@@ -19,7 +19,7 @@ To check after a change:
 - A typesetter is a class that does not change (`Typesetter`) and a subclass that can be edited (`MutableTypesetter`); Cocoa has one copy-on-write struct.
 - `Spanned` stands where Cocoa has `NSAttributedString`: a typesetter is made from one and gives one back with `toSpanned()`. Android also has attributes of its own for the spans that Core does not know (clickable spans, leading margins, line backgrounds).
 - What Swift does with value types (immutable structs) and `Sendable` is not ported. `substring` and `Range(codeUnitsOf:in:)` exist only in Cocoa, for `String.Index`; here the caller cuts the string by `startIndex` and `endIndex`.
-- Names follow the platform: `startIndex`/`endIndex` and "char" where Cocoa has `codeUnitRange` and "code unit", `create…` where it has `make…`, `BidiAlgorithm.text` and `charBidiClasses` where it has `string` and `bidiClasses`. All of them count UTF-16 code units.
+- Names follow the platform: `startIndex`/`endIndex` and "char" where Cocoa has `codeUnitRange` and "code unit", `create…` where it has `make…`, `BidiAlgorithm.text` where it has `string`. All of them count UTF-16 code units.
 - A query that finds no char gives `-1` here in the widgets, where Cocoa gives `nil`. The states of Compose give `null`.
 - `Typeface.getVariationInstance` and `getColorInstance` throw for a typeface without axes or palettes (`IllegalStateException`) and for a wrong count (`IllegalArgumentException`); Cocoa returns `nil` and fails a precondition.
 - `TypefaceManager.getTypefaceTag`, `getTypefaceFamilyId` and `unregisterTypeface` throw for a typeface that is not registered; Cocoa returns `0` and does nothing.

@@ -45,12 +45,12 @@ class ScriptClassifierTest {
     }
 
     @Test
-    fun getCharScripts() {
+    fun getCharacterScripts() {
         // When
-        val charScripts = subject.charScripts
+        val characterScripts = subject.characterScripts
 
         // Then
-        assertTrue(charScripts is UInt8BufferIntList)
+        assertTrue(characterScripts is UInt8BufferIntList)
     }
 
     @Test
@@ -113,7 +113,7 @@ class ScriptClassifierTest {
         val description = DescriptionBuilder
                 .of(ScriptClassifier::class.java)
                 .put("text", text)
-                .put("charScripts", subject.charScripts)
+                .put("characterScripts", subject.characterScripts)
                 .put("scriptRuns", subject.scriptRuns)
                 .build()
 
