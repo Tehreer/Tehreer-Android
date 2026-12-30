@@ -43,8 +43,10 @@ class BidiAlgorithm {
 
     internal val nativeBuffer: Long
     internal val nativeAlgorithm: Long
-    private val text: String
     private val finalizer: Finalizer
+
+    /** The text that this object was created with. */
+    val text: String
 
     /**
      * Constructs a bidi algorithm object for the given text.

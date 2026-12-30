@@ -71,6 +71,14 @@ class BidiAlgorithmTest : SubjectTestSuite<BidiAlgorithm>(BidiAlgorithmBuilder()
     }
 
     @Test
+    fun textProperty() {
+        buildSubject({ subject ->
+            // Then
+            assertEquals(text, subject.text)
+        })
+    }
+
+    @Test
     fun getCharBidiClasses() {
         buildSubject({ subject ->
             // When
