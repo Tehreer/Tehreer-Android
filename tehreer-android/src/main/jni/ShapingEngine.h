@@ -17,6 +17,7 @@
 #ifndef _TEHREER__SHAPING_ENGINE_H
 #define _TEHREER__SHAPING_ENGINE_H
 
+#include <algorithm>
 #include <jni.h>
 #include <vector>
 
@@ -24,7 +25,12 @@
 
 namespace Tehreer {
 
-/** Reads the settings of the OpenType features from the arrays of their tags and their values. */
+/**
+ * Reads the settings of the OpenType features from the arrays of their tags and their values, and
+ * puts them in the order of both. Core compares features in their order and applies the last one of
+ * a tag, while equal sets of Kotlin can give their elements in different orders. A negative value is
+ * taken as zero.
+ */
 inline std::vector<TROpenTypeFeature> readFontFeatures(JNIEnv *env, jintArray tags, jintArray values)
 {
     jsize count = env->GetArrayLength(tags);
@@ -37,10 +43,31 @@ inline std::vector<TROpenTypeFeature> readFontFeatures(JNIEnv *env, jintArray ta
 
     for (jsize i = 0; i < count; i++) {
         features[i].tag = static_cast<TRTag>(tagItems[i]);
-        features[i].value = static_cast<TRUInt32>(valueItems[i]);
+        features[i].value = static_cast<TRUInt32>(std::max(valueItems[i], 0));
     }
 
+    std::sort(features.begin(), features.end(),
+        [](const TROpenTypeFeature &first, const TROpenTypeFeature &second) {
+            return first.tag != second.tag ? first.tag < second.tag : first.value < second.value;
+        });
+
     return features;
+}
+
+/** Hands the tag and the value of each feature, one after the other. */
+inline jintArray writeFontFeatures(JNIEnv *env, const TROpenTypeFeature *features, TRUInteger count)
+{
+    std::vector<jint> values(count * 2);
+
+    for (TRUInteger i = 0; i < count; i++) {
+        values[i * 2] = static_cast<jint>(features[i].tag);
+        values[i * 2 + 1] = static_cast<jint>(features[i].value);
+    }
+
+    jintArray result = env->NewIntArray(static_cast<jsize>(values.size()));
+    env->SetIntArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
+
+    return result;
 }
 
 }

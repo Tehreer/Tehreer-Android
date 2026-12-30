@@ -28,3 +28,8 @@ data class FontFeature(val tag: Int, val value: Int) {
         return "FontFeature(tag=${SfntTag.toString(tag)}, value=$value)"
     }
 }
+
+/** Makes the features that the natives hand as the tag and the value of each, one after the other. */
+internal fun fontFeaturesOf(values: IntArray): Set<FontFeature> {
+    return (0 until values.size step 2).mapTo(LinkedHashSet()) { FontFeature(values[it], values[it + 1]) }
+}

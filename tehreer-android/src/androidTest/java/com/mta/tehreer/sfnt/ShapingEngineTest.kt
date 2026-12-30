@@ -27,6 +27,7 @@ import com.mta.tehreer.SubjectTestSuite
 import com.mta.tehreer.graphics.Typeface
 import com.mta.tehreer.subject.SubjectBuilder
 import com.mta.tehreer.util.DescriptionBuilder
+import com.mta.tehreer.util.FontFileStore
 import com.mta.tehreer.util.TypefaceStore
 
 import org.junit.Test
@@ -180,6 +181,47 @@ class ShapingEngineTest : SubjectTestSuite<ShapingEngine>(ShapingEngineBuilder()
 
             // Then
             assertEquals(subject.fontFeatures, features)
+        })
+    }
+
+    @Test
+    fun fontFeaturesPropertyForNegativeValue() {
+        buildSubject({ subject ->
+            // Given
+            val tag = SfntTag.make("liga")
+
+            // When
+            subject.fontFeatures = setOf(FontFeature(tag, -1))
+
+            // Then
+            assertEquals(setOf(FontFeature(tag, 0)), subject.fontFeatures)
+        })
+    }
+
+    @Test
+    fun greatestValueOfAFontFeatureIsUsed() {
+        // Given
+        typeface = FontFileStore.sudo.typefaces[0]
+
+        buildSubject({ subject ->
+            val off = FontFeature(SfntTag.make("zero"), 0)
+            val on = FontFeature(SfntTag.make("zero"), 1)
+
+            fun shapeZero(vararg features: FontFeature): Int {
+                subject.fontFeatures = linkedSetOf(*features)
+                return subject.shapeText("0", 0, 1).glyphIds[0]
+            }
+
+            // When
+            val plain = shapeZero(off)
+            val slashed = shapeZero(on)
+            val lastIsOn = shapeZero(off, on)
+            val lastIsOff = shapeZero(on, off)
+
+            // Then
+            assertNotEquals(plain, slashed)
+            assertEquals(slashed, lastIsOn)
+            assertEquals(slashed, lastIsOff)
         })
     }
 

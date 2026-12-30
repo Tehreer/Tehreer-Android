@@ -94,6 +94,14 @@ static void setLanguageTag(JNIEnv *env, jobject obj, jlong engineHandle, jint la
     TRShapingEngineSetLanguageTag(toEngine(engineHandle), static_cast<TRTag>(languageTag));
 }
 
+static jintArray getFontFeatures(JNIEnv *env, jobject obj, jlong engineHandle)
+{
+    TRShapingEngineRef engine = toEngine(engineHandle);
+
+    return writeFontFeatures(env, TRShapingEngineGetOpenTypeFeaturesPtr(engine),
+        TRShapingEngineGetOpenTypeFeatureCount(engine));
+}
+
 static void setFontFeatures(JNIEnv *env, jobject obj, jlong engineHandle, jintArray tags,
     jintArray values)
 {
@@ -146,6 +154,7 @@ static JNINativeMethod JNI_METHODS[] = {
     { "nSetScriptTag", "(JI)V", (void *)setScriptTag },
     { "nGetLanguageTag", "(J)I", (void *)getLanguageTag },
     { "nSetLanguageTag", "(JI)V", (void *)setLanguageTag },
+    { "nGetFontFeatures", "(J)[I", (void *)getFontFeatures },
     { "nSetFontFeatures", "(J[I[I)V", (void *)setFontFeatures },
     { "nMakeLanguageTag", "(Ljava/lang/String;)I", (void *)makeLanguageTag },
     { "nGetWritingDirection", "(J)I", (void *)getWritingDirection },

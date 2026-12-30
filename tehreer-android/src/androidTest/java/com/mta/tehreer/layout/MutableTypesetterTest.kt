@@ -278,6 +278,26 @@ class MutableTypesetterTest {
         }
     }
 
+    @Test
+    fun equalFontFeaturesDoNotSplitTheText() {
+        // Given
+        val liga = FontFeature(SfntTag.make("liga"), 0)
+        val kern = FontFeature(SfntTag.make("kern"), 1)
+        val smcp = FontFeature(SfntTag.make("smcp"), 1)
+        val subject = styled("Hello")
+        val other = styled("Hello")
+
+        // When
+        subject.setAttribute(Attribute.FontFeatures(linkedSetOf(liga, kern, smcp)), 0, 2)
+        subject.setAttribute(Attribute.FontFeatures(linkedSetOf(smcp, liga, kern)), 2, 5)
+        other.setAttribute(Attribute.FontFeatures(linkedSetOf(kern, smcp, liga)), 0, 5)
+
+        // Then
+        assertEquals(5, subject.getAttributes(0)!!.length)
+        assertEquals(1, subject.createSimpleLine(0, 5).runs.size)
+        assertEquals(other, subject)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun setAttributeOutOfRange() {
         // When

@@ -36,7 +36,7 @@ import com.mta.tehreer.layout.style.DecorationColorSpan
 import com.mta.tehreer.layout.style.FontFeaturesSpan
 import com.mta.tehreer.layout.style.TypeSizeSpan
 import com.mta.tehreer.layout.style.TypefaceSpan
-import com.mta.tehreer.sfnt.FontFeature
+import com.mta.tehreer.sfnt.fontFeaturesOf
 
 /**
  * The `Typesetter` class holds a text, which is UTF-16 characters along with the attributes of
@@ -373,12 +373,7 @@ open class Typesetter internal constructor(
             AttributeType.STRIKETHROUGH -> Attribute.Strikethrough(value != 0L)
             AttributeType.DECORATION_COLOR -> Attribute.DecorationColor(value.toInt())
             AttributeType.LANGUAGE -> Attribute.Language(value.toInt())
-            AttributeType.FONT_FEATURES -> {
-                val values = nGetFontFeatures(value)
-                Attribute.FontFeatures(
-                    (0 until values.size step 2).map { FontFeature(values[it], values[it + 1]) }.toSet()
-                )
-            }
+            AttributeType.FONT_FEATURES -> Attribute.FontFeatures(fontFeaturesOf(nGetFontFeatures(value)))
             AttributeType.TEXT_ALIGNMENT -> textAlignmentOf(value.toInt())?.let { Attribute.TextAlignment(it) }
             AttributeType.FIRST_LINE_HEAD_INDENT -> Attribute.FirstLineHeadIndent(number)
             AttributeType.HEAD_INDENT -> Attribute.HeadIndent(number)

@@ -34,7 +34,6 @@ class ShapingEngine {
     internal val nativeEngine: Long
     private val finalizer: Finalizer
     private var currentTypeface: Typeface? = null
-    private var currentFeatures: Set<FontFeature> = emptySet()
 
     /**
      * Constructs a shaping engine object.
@@ -91,13 +90,12 @@ class ShapingEngine {
      * If the value of a feature is set to zero, it would be disabled provided that it is not a
      * required feature of the chosen script. If the value of a feature is greater than zero, it
      * would be enabled. In case of an alternate feature, this value would be used to pick the
-     * alternate glyph at this position.
+     * alternate glyph at this position. If there are many values for the same feature, the greatest
+     * one is used.
      */
     var fontFeatures: Set<FontFeature>
-        get() = currentFeatures.toSet()
+        get() = fontFeaturesOf(nGetFontFeatures(nativeEngine))
         set(value) {
-            currentFeatures = LinkedHashSet(value)
-
             nSetFontFeatures(
                 nativeEngine,
                 value.map { it.tag }.toIntArray(),
@@ -176,6 +174,7 @@ class ShapingEngine {
     private external fun nSetScriptTag(nativeEngine: Long, scriptTag: Int)
     private external fun nGetLanguageTag(nativeEngine: Long): Int
     private external fun nSetLanguageTag(nativeEngine: Long, languageTag: Int)
+    private external fun nGetFontFeatures(nativeEngine: Long): IntArray
     private external fun nSetFontFeatures(nativeEngine: Long, tags: IntArray, values: IntArray)
     private external fun nGetWritingDirection(nativeEngine: Long): Int
     private external fun nSetWritingDirection(nativeEngine: Long, writingDirection: Int)

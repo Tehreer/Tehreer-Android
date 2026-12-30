@@ -80,7 +80,10 @@ sealed class Attribute(val name: Name) {
      */
     data class Language(val tag: Int) : Attribute(Name.LANGUAGE)
 
-    /** The OpenType feature settings. A value of zero turns a feature off. */
+    /**
+     * The OpenType feature settings. A value of zero turns a feature off. If there are many values
+     * for the same feature, the greatest one is used.
+     */
     data class FontFeatures(val features: Set<FontFeature>) : Attribute(Name.FONT_FEATURES)
 
     /** The address that the text links to. */

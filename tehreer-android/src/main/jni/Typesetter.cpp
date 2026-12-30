@@ -304,23 +304,11 @@ static jlongArray getAttributes(JNIEnv *env, jobject obj, jlong handle, jint ind
     return result;
 }
 
-/* Hands the tag and the value of each feature, one after the other. */
 static jintArray getFontFeatures(JNIEnv *env, jclass clazz, jlong featuresHandle)
 {
     auto features = reinterpret_cast<TRFontFeaturesRef>(featuresHandle);
-    TRUInteger count = TRFontFeaturesGetCount(features);
-    const TROpenTypeFeature *items = TRFontFeaturesGetItemsPtr(features);
-    vector<jint> values(count * 2);
 
-    for (TRUInteger i = 0; i < count; i++) {
-        values[i * 2] = static_cast<jint>(items[i].tag);
-        values[i * 2 + 1] = static_cast<jint>(items[i].value);
-    }
-
-    jintArray result = env->NewIntArray(static_cast<jsize>(values.size()));
-    env->SetIntArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
-
-    return result;
+    return writeFontFeatures(env, TRFontFeaturesGetItemsPtr(features), TRFontFeaturesGetCount(features));
 }
 
 /* Makes the features of an attribute, which the caller releases after giving it to Core. */
