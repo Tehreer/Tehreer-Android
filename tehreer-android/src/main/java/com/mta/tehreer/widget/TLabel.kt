@@ -90,7 +90,7 @@ open class TLabel : View {
         gravity = values.getInt(R.styleable.TLabel_gravity, Gravity.TOP or Gravity.START)
         maxLines = values.getInt(R.styleable.TLabel_maxLines, 0).takeIf { it >= 1 }
         extraLineSpacing = values.getDimension(R.styleable.TLabel_extraLineSpacing, 0.0f)
-        lineHeightMultiplier = values.getFloat(R.styleable.TLabel_lineHeightMultiplier, 0.0f)
+        lineHeightMultiplier = values.getFloat(R.styleable.TLabel_lineHeightMultiplier, 1.0f)
         shadowRadius = values.getDimension(R.styleable.TLabel_shadowRadius, 0.0f)
         shadowDx = values.getDimension(R.styleable.TLabel_shadowDx, 0.0f)
         shadowDy = values.getDimension(R.styleable.TLabel_shadowDy, 0.0f)
@@ -107,7 +107,7 @@ open class TLabel : View {
             2 -> StrokeCap.SQUARE
             else -> StrokeCap.BUTT
         }
-        strokeJoin = when (values.getInt(R.styleable.TLabel_strokeJoin, 0)) {
+        strokeJoin = when (values.getInt(R.styleable.TLabel_strokeJoin, 2)) {
             0 -> StrokeJoin.BEVEL
             1 -> StrokeJoin.MITER
             else -> StrokeJoin.ROUND
@@ -236,7 +236,7 @@ open class TLabel : View {
      *         character at this position.
      */
     fun hitTestPosition(x: Float, y: Float): Int {
-        val frame = composedFrame!!
+        val frame = composedFrame ?: return -1
         val adjustedX = x - frameLeft
         val adjustedY = y - frameTop
 
@@ -462,6 +462,7 @@ open class TLabel : View {
         get() = renderer.drawStyle
         set(value) {
             renderer.drawStyle = value
+            invalidate()
         }
 
     /**

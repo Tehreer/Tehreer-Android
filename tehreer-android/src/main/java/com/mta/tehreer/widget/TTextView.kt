@@ -166,9 +166,9 @@ open class TTextView : ScrollView {
     }
 
     private fun applyAttributes(values: TypedArray) {
-        setGravity(values.getInt(R.styleable.TTextView_gravity, Gravity.TOP or Gravity.START))
+        gravity = values.getInt(R.styleable.TTextView_gravity, Gravity.TOP or Gravity.START)
         extraLineSpacing = values.getDimension(R.styleable.TTextView_extraLineSpacing, 0.0f)
-        lineHeightMultiplier = values.getFloat(R.styleable.TTextView_lineHeightMultiplier, 0.0f)
+        lineHeightMultiplier = values.getFloat(R.styleable.TTextView_lineHeightMultiplier, 1.0f)
         textColor = values.getColor(R.styleable.TTextView_textColor, Color.BLACK)
         textSize = values.getDimension(R.styleable.TTextView_textSize, 16f)
         if (values.hasValue(R.styleable.TTextView_typeface)) {
@@ -187,7 +187,7 @@ open class TTextView : ScrollView {
             2 -> StrokeCap.SQUARE
             else -> StrokeCap.BUTT
         }
-        strokeJoin = when (values.getInt(R.styleable.TTextView_strokeJoin, 0)) {
+        strokeJoin = when (values.getInt(R.styleable.TTextView_strokeJoin, 2)) {
             0 -> StrokeJoin.BEVEL
             1 -> StrokeJoin.MITER
             else -> StrokeJoin.ROUND
@@ -419,14 +419,14 @@ open class TTextView : ScrollView {
         }
 
     /**
-     * Sets the horizontal alignment of the text. Only the horizontal part of the gravity is used:
-     * the text always starts at the top, as it scrolls.
-     *
-     * @param gravity The horizontal alignment.
+     * The horizontal alignment of the text. Only the horizontal part of the gravity is used: the
+     * text always starts at the top, as it scrolls.
      */
-    fun setGravity(gravity: Int) {
-        textContainer.setGravity(gravity)
-    }
+    var gravity: Int
+        get() = textContainer.gravity
+        set(value) {
+            textContainer.gravity = value
+        }
 
     /**
      * Returns the current composed frame that is being displayed.

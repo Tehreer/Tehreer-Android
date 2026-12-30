@@ -34,6 +34,7 @@ import com.mta.tehreer.graphics.Renderer
 import com.mta.tehreer.graphics.StrokeCap
 import com.mta.tehreer.graphics.StrokeJoin
 import com.mta.tehreer.graphics.Typeface
+import com.mta.tehreer.layout.BoundaryType
 import com.mta.tehreer.layout.ComposedFrame
 import com.mta.tehreer.layout.ComposedLine
 import com.mta.tehreer.layout.LineLocator
@@ -695,8 +696,16 @@ internal class TextContainer : ViewGroup {
             return -1
         }
 
-        // Make sure to provide character of this line.
-        return line.getCharIndexAtDistance(frameX - lineLeft).coerceAtMost(line.endIndex - 1)
+        val charIndex = line.getCharIndexAtDistance(frameX - lineLeft)
+        if (charIndex < line.endIndex) {
+            return charIndex
+        }
+
+        // The end of the line belongs to its last character, which can have more than one char.
+        val lastIndex = line.endIndex - 1
+        val lastRange = properties.typesetter?.getBoundaryRange(lastIndex, BoundaryType.GRAPHEME)
+
+        return maxOf(lastRange?.startIndex ?: lastIndex, line.startIndex)
     }
 
     /** The rects covered by [span] in the coordinates of the scroll view; see TTextView. */
@@ -739,19 +748,20 @@ internal class TextContainer : ViewGroup {
         }
     }
 
-    fun setGravity(gravity: Int) {
-        val horizontalGravity = gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
+    var gravity = Gravity.TOP or Gravity.START
+        set(value) {
+            field = value
 
-        properties.textAlignment = when (horizontalGravity) {
-            Gravity.LEFT -> TextAlignment.LEFT
-            Gravity.RIGHT -> TextAlignment.RIGHT
-            Gravity.CENTER_HORIZONTAL -> TextAlignment.CENTER
-            Gravity.END -> TextAlignment.TRAILING
-            else -> TextAlignment.LEADING
+            properties.textAlignment = when (value and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) {
+                Gravity.LEFT -> TextAlignment.LEFT
+                Gravity.RIGHT -> TextAlignment.RIGHT
+                Gravity.CENTER_HORIZONTAL -> TextAlignment.CENTER
+                Gravity.END -> TextAlignment.TRAILING
+                else -> TextAlignment.LEADING
+            }
+
+            requestComposedFrame()
         }
-
-        requestComposedFrame()
-    }
 
     val composedFrame: ComposedFrame?
         get() = if (isComposedFrameResolved) displayedFrame else null

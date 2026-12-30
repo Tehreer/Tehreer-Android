@@ -18,6 +18,7 @@ package com.mta.tehreer.widget
 
 import android.graphics.Color
 import android.text.SpannableStringBuilder
+import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -399,6 +400,40 @@ class TTextViewLayoutTest {
         // Then
         assertTrue("$atLeft for the start of ${line.startIndex}", atLeft in line.startIndex..line.startIndex + 1)
         assertTrue("$atRight for the end of ${line.endIndex}", atRight in line.endIndex - 3 until line.endIndex)
+    }
+
+    @Test
+    fun charIndexForPositionAtTheEndOfALineIsTheStartOfItsLastCharacter() {
+        // Given
+        // The last character is a pair of chars.
+        onMain { host.view.gravity = Gravity.LEFT }
+        host.show(SpannableStringBuilder("abc \uD83D\uDC4D"))
+
+        val line = host.lines.first()
+        val (originX, _) = host.containerOrigin()
+        val (_, y) = host.centerOf(line)
+        assertEquals(6, line.endIndex)
+
+        // When
+        val atEnd = onMain { host.view.getCharIndexForPosition(originX + line.originX + line.width - 0.01f, y) }
+
+        // Then
+        assertEquals(4, atEnd)
+    }
+
+    @Test
+    fun gravityIsReadBackAndAlignsTheText() {
+        // Given
+        val initial = onMain { host.view.gravity }
+
+        // When
+        onMain { host.view.gravity = Gravity.RIGHT }
+        host.show(SpannableStringBuilder("abc"))
+
+        // Then
+        assertEquals(Gravity.TOP or Gravity.START, initial)
+        assertEquals(Gravity.RIGHT, onMain { host.view.gravity })
+        assertTrue(host.lines.first().originX > 0.0f)
     }
 
     @Test
