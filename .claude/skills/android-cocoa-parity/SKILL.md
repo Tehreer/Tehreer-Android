@@ -32,14 +32,6 @@ To check after a change:
 - A `ReplacementSpan` is given only the characters that it replaces, so that typesetters with the same span can be equal.
 - The Compose functions use state objects that the caller holds; the SwiftUI views use modifiers, callbacks and a reader proxy. Compose `StyledText` has no highlights and no touch callback besides `onTap`: the caller draws from the rects of its state, and adds a `pointerInput` of its own.
 
-## Differences that are not decided
-
-These were found and left as they are. Ask before changing one side.
-
-- An empty `Spanned` throws when a `Typesetter` is made from it (`typesetterOfEmptySpannedFails`), where Cocoa accepts an empty attributed string. An empty plain string is accepted on both, and so is an empty `Spanned` by `MutableTypesetter`.
-- `Typeface.variationCoordinates` gives the coordinates that Core uses, limited to the range of their axis; Cocoa gives the ones that the instance was made with.
-- A highlight of `ScrollableText` covers the whole width between its first and its last line (`generateSelectionPath`), as a selection of Android does; Cocoa covers only the text of each line.
-
 ## Decisions that hold in both wrappers
 
 Check the code before relying on one of these.
@@ -54,5 +46,8 @@ Check the code before relying on one of these.
 - Composed frames, lines, glyph runs, shaping results, bidi paragraphs and bidi lines are equal by content only in Cocoa, where they are structs. On Android they are compared by identity; do not add `equals` to them. Typesetters are compared by Core on both (`TRTypesetterIsEqual`), so one replacement object is one Core replacement, and the `hashCode` of Android agrees with `equals`.
 - A text replacement is for a single character, and has no leading, as the room that Core takes has none.
 - The rects that `TTextView` gives for a range go on to the edge of the text where the range continues on another line. Those of the Compose states and the SwiftUI views cover only the text: one for each line, one more for each separate piece where the direction changes, and without the whitespace that hangs at the end of a line.
+- A highlight of `ScrollableText` covers the whole width between its first and its last character, as `generateSelectionPath` does (`selectionPath(forCodeUnitRange:)` in Cocoa).
+- An empty styled string gives an empty typesetter, as an empty plain string does. A view that is given one shows nothing.
+- `variationCoordinates` of a variation instance are the ones that it was created with, also where Core limits them to the range of their axis. A color instance that is made from it has them too.
 - Removing a paragraph attribute from a part of a paragraph does nothing.
 - Public doc comments say what a caller can observe.
